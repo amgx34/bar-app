@@ -267,13 +267,13 @@ export function salesTabHref(view: SalesView, start: string, today: string): str
   return `/app/sales?view=${view}&start=${p.start}&end=${p.end}`;
 }
 
-/** A sample bar has no trade today, so a bare visit to Sales opens its last night. Null: stay put. */
+/** A sample bar has no trade today, so a bare visit to Sales shows its last night. Null: the usual landing. */
 export function sampleSalesLanding(
   isSample: boolean, params: { view?: unknown; start?: unknown }, today: string,
-): string | null {
+): { start: string; end: string } | null {
   if (!isSample || params.view || params.start) return null;
   const night = addDays(today, -1);
-  return `/app/sales?view=day&start=${night}&end=${night}`;
+  return { start: night, end: night };
 }
 
 export function shiftSalesPeriod(

@@ -21,7 +21,6 @@ import {
   resolveSalesView, defaultSalesPeriod, shiftSalesPeriod,
   payPeriodFromParams, todayIso, salesStepView, salesTabHref, sampleSalesLanding, type SalesView,
 } from '@/lib/date-range';
-import { redirect } from 'next/navigation';
 import { localDate } from '@/lib/demo/universal';
 import { soldLine } from '@/lib/pos/sales-analytics';
 
@@ -57,26 +56,25 @@ export default async function SalesPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const params = await searchParams;
-  const view = resolveSalesView(params.view);
   // Used only to build hrefs for the OTHER period views below — a few hours
   // of server-clock drift there is a mistargeted link, never a rendered
   // number, so it does not need the bar's own clock the way the query below
   // does.
   const today = todayIso();
 
-  const explicitPeriod = payPeriodFromParams(params.start, params.end);
-
   const { org, role } = await getCurrentOrg();
   if (!org?.id) return <div className="p-6">Organization not found</div>;
 
   const cutoffHour = cutoffHourFromSettings(org.bar_settings ?? {});
 
+  // A redirect here, after the loading screen has streamed, crashed the browser (React error 310).
   // All three sample bars are in the Central time zone (lib/demo/universal.ts).
   const sampleNight = sampleSalesLanding(
     !!(org.bar_settings as { _universal_demo?: boolean } | null)?._universal_demo,
     params, localDate(new Date(), 'America/Chicago'),
   );
-  if (sampleNight) redirect(sampleNight);
+  const view = sampleNight ? 'day' : resolveSalesView(params.view);
+  const explicitPeriod = sampleNight ?? payPeriodFromParams(params.start, params.end);
 
   // A bare landing on Tonight with no explicit start/end: the server has no
   // way to know which business night "tonight" means for this bar (see
