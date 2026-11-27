@@ -54,13 +54,12 @@ describe('seed target guard', () => {
 });
 
 describe('buildBar', () => {
-  it('is relative to today: every night is within the last 14 days, none today or future', () => {
+  it('is relative to today: every past night back to the first of the month two months ago, none today', () => {
     for (const { bar } of bars) {
       const today = localDate(NOW, bar.tz);
-      for (const n of bar.nights) {
-        expect(n.date < today).toBe(true);
-        expect(n.date >= addDays(today, -14)).toBe(true);
-      }
+      expect(bar.nights[0].date).toBe('2026-09-01');
+      expect(bar.nights.at(-1)!.date).toBe(addDays(today, -1));
+      bar.nights.slice(1).forEach((n, i) => expect(n.date).toBe(addDays(bar.nights[i].date, 1)));
     }
   });
   it('moves with the clock', () => {
@@ -72,7 +71,8 @@ describe('buildBar', () => {
     const dow = (d: string) => new Date(`${d}T12:00:00Z`).getUTCDay();
     const sat = t.nights.filter((n) => dow(n.date) === 6);
     const sun = t.nights.filter((n) => dow(n.date) === 0);
-    expect(t.nights.some((n) => dow(n.date) === 2)).toBe(false);
+    const tue = t.nights.filter((n) => dow(n.date) === 2 && n !== t.nights.at(-1));
+    expect(Math.max(...tue.map((n) => n.sales))).toBeLessThan(Math.min(...sat.map((n) => n.sales)));
     expect(Math.min(...sat.map((n) => n.sales))).toBeGreaterThan(Math.max(...sun.map((n) => n.sales)));
   });
   it('keeps card tips equal to server tips and the cash and card split equal to sales', () => {
@@ -126,18 +126,13 @@ describe('buildBar', () => {
     expect(s.freight).toBeGreaterThan(0); expect(s.tax).toBeGreaterThan(0);
     for (const { bar } of bars) expect(bar.shipment === null || bar.shipment.lines.every((l) => bar.items.some((i) => i.name === l.item))).toBe(true);
   });
-  it('payroll: tavern submitted, lounge approved, corner none; snapshot matches shifts', () => {
+  it('payroll: tavern submitted, lounge approved, corner none; no hand-built figures in the plan', () => {
     expect(bars[0].bar.payrollRun?.status).toBe('pending_approval');
     expect(bars[1].bar.payrollRun?.status).toBe('approved');
     expect(bars[2].bar.payrollRun).toBeNull();
-    const run = bars[0].bar.payrollRun!;
-    expect(run.snapshot.length).toBeGreaterThan(0);
-    expect(run.period_end < localDate(NOW, bars[0].bar.tz)).toBe(true);
-    const emp = run.snapshot[0];
-    const hours = bars[0].bar.shifts
-      .filter((s) => s.employee === emp.employeeName && s.date >= run.period_start && s.date <= run.period_end)
-      .reduce((a, s) => a + s.regular_hours + s.overtime_hours, 0);
-    expect(emp.totalHours).toBeCloseTo(hours, 2);
+    // Figures come from the real pay run at seed time (universal-numbers.test.ts).
+    expect(bars[0].bar.payrollRun).not.toHaveProperty('snapshot');
+    expect(bars[0].bar.payrollRun!.period_end < localDate(NOW, bars[0].bar.tz)).toBe(true);
   });
   it('reps: three reps, a sent and a draft order, two messages', () => {
     const b = bars[0].bar;
