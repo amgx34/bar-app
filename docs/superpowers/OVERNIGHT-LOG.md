@@ -82,3 +82,7 @@ Fixes F1 to F5, demo prep, final gates, journey scores J1 to J14, the safe and a
 ## 2026-11-27: universal read-only demo
 
 One shared sample bar replaces per-visitor demos. Audit verdict: not ready to show an owner, and not safe to open on live until the direct-to-Supabase write path is closed. Load times, blockers, the owner's live seed and retire commands, and the safe and avoid lists are in `docs/superpowers/findings/2026-11-27-universal-demo-results.md`. Nothing was pushed, deployed or applied.
+
+## 2026-11-27: demo-ready cycle
+
+Final audit: ready for a guided walkthrough with an owner (skip Tax, stay with them), no P0, four P1s, not cleared for public launch. The read-only migration is written but not applied, and live may let the public key call direct deposit functions (unchecked: check first). Blockers, owner steps and the safe and avoid lists are in `docs/superpowers/findings/2026-11-27-demo-ready-results.md`; the walkthrough is `docs/demo/bar-owner-walkthrough.md`. Nothing was pushed, deployed or applied.
