@@ -169,39 +169,39 @@ export type LogSeed = { item: string; qty: number; reason: string; note: string 
 
 export const USAGE_LOGS: LogSeed[] = [
   // ── Deliveries (incoming stock) ──────────────────────────────────────────
-  { item:"Tito's Handmade Vodka 750ml",    qty:6,   reason:'delivery',    note:'Mon delivery — Southern Wine & Spirits — PO #SW-2847' },
-  { item:"Jack Daniel's Tennessee Whiskey",qty:4,   reason:'delivery',    note:'Tue delivery — Republic National — PO #RN-1103' },
-  { item:'Jameson Irish Whiskey 750ml',     qty:3,   reason:'delivery',    note:'Tue delivery — Republic National — PO #RN-1103' },
-  { item:'Bulleit Bourbon 750ml',           qty:3,   reason:'delivery',    note:'Tue delivery — Republic National — PO #RN-1103' },
-  { item:'Modelo Especial (case/24)',        qty:3,   reason:'delivery',    note:'Mon delivery — Craft Brew Distributors' },
-  { item:'Corona Extra (case/24)',           qty:2,   reason:'delivery',    note:'Mon delivery — Craft Brew Distributors' },
-  { item:'Heineken (case/24)',               qty:2,   reason:'delivery',    note:'Mon delivery — Craft Brew Distributors' },
+  { item:"Tito's Handmade Vodka 750ml",    qty:6,   reason:'delivery',    note:'Mon delivery, Southern Wine & Spirits, PO #SW-2847' },
+  { item:"Jack Daniel's Tennessee Whiskey",qty:4,   reason:'delivery',    note:'Tue delivery, Republic National, PO #RN-1103' },
+  { item:'Jameson Irish Whiskey 750ml',     qty:3,   reason:'delivery',    note:'Tue delivery, Republic National, PO #RN-1103' },
+  { item:'Bulleit Bourbon 750ml',           qty:3,   reason:'delivery',    note:'Tue delivery, Republic National, PO #RN-1103' },
+  { item:'Modelo Especial (case/24)',        qty:3,   reason:'delivery',    note:'Mon delivery, Craft Brew Distributors' },
+  { item:'Corona Extra (case/24)',           qty:2,   reason:'delivery',    note:'Mon delivery, Craft Brew Distributors' },
+  { item:'Heineken (case/24)',               qty:2,   reason:'delivery',    note:'Mon delivery, Craft Brew Distributors' },
   { item:'Fever-Tree Tonic Water (case/24)', qty:2,  reason:'delivery',    note:'Wed misc delivery' },
   { item:'Fever-Tree Club Soda (case/24)',   qty:2,  reason:'delivery',    note:'Wed misc delivery' },
-  { item:'Cocktail Straws (box/500)',         qty:2,  reason:'delivery',    note:'Wed misc delivery — resupply' },
+  { item:'Cocktail Straws (box/500)',         qty:2,  reason:'delivery',    note:'Wed misc delivery, resupply' },
 
   // ── Spillage / breakage (loss events) ───────────────────────────────────
-  { item:'Grey Goose Vodka 750ml',           qty:1,   reason:'spillage',    note:'Bottle knocked off back-bar shelf during Sat rush — shattered (full bottle loss, $29.99)' },
-  { item:"Tito's Handmade Vodka 750ml",     qty:0.2, reason:'spillage',    note:'Bar mat overflow during closing cleanup — approx 3 oz lost' },
-  { item:'Bulleit Bourbon 750ml',            qty:0.3, reason:'spillage',    note:'Overpouring documented by manager during busy Fri night — approx 4.5 oz over-served' },
-  { item:'Fresh Lime Juice',                 qty:1,   reason:'spillage',    note:'Full 1L container dropped during afternoon prep — complete loss' },
-  { item:'Absolut Vodka 1L',                 qty:0.15,reason:'spillage',    note:'Cocktail shaker exploded — ~2.25 oz lost (customer was fine, offered replacement)' },
+  { item:'Grey Goose Vodka 750ml',           qty:1,   reason:'spillage',    note:'Bottle knocked off back-bar shelf during Sat rush, shattered (full bottle loss, $29.99)' },
+  { item:"Tito's Handmade Vodka 750ml",     qty:0.2, reason:'spillage',    note:'Bar mat overflow during closing cleanup, approx 3 oz lost' },
+  { item:'Bulleit Bourbon 750ml',            qty:0.3, reason:'spillage',    note:'Overpouring documented by manager during busy Fri night, approx 4.5 oz over-served' },
+  { item:'Fresh Lime Juice',                 qty:1,   reason:'spillage',    note:'Full 1L container dropped during afternoon prep, complete loss' },
+  { item:'Absolut Vodka 1L',                 qty:0.15,reason:'spillage',    note:'Cocktail shaker exploded, ~2.25 oz lost (customer was fine, offered replacement)' },
 
   // ── Comps (guest recovery & VIP service) ────────────────────────────────
-  { item:'Don Julio Blanco Tequila 750ml',   qty:0.2, reason:'comp',        note:'Round comped for extended wait — 4 guests — Mgr auth. Lisa T. — Sat night table 7' },
-  { item:'Bacardi Superior Rum 750ml',       qty:0.2, reason:'comp',        note:'Comped 4 rum & cokes — off-taste complaint — Sun night — replaced immediately' },
-  { item:'Modelo Especial (case/24)',         qty:0.17,reason:'comp',        note:'4 beers comped for VIP birthday reservation — pre-approved by owner' },
-  { item:'Kim Crawford Sauvignon Blanc 750ml',qty:0.33,reason:'comp',       note:'Bottle comped for 2-top anniversary table — Wes B. authorization' },
-  { item:"Hendrick's Gin 750ml",             qty:0.1, reason:'comp',        note:"Negroni comped — guest's complaint about wait during Fri rush" },
+  { item:'Don Julio Blanco Tequila 750ml',   qty:0.2, reason:'comp',        note:'Round comped for extended wait, 4 guests, Mgr auth. Lisa T., Sat night table 7' },
+  { item:'Bacardi Superior Rum 750ml',       qty:0.2, reason:'comp',        note:'Comped 4 rum & cokes, off-taste complaint, Sun night, replaced immediately' },
+  { item:'Modelo Especial (case/24)',         qty:0.17,reason:'comp',        note:'4 beers comped for VIP birthday reservation, pre-approved by owner' },
+  { item:'Kim Crawford Sauvignon Blanc 750ml',qty:0.33,reason:'comp',       note:'Bottle comped for 2-top anniversary table, Wes B. authorization' },
+  { item:"Hendrick's Gin 750ml",             qty:0.1, reason:'comp',        note:"Negroni comped, guest's complaint about wait during Fri rush" },
 
   // ── Staff drinks (per house policy: 1 shift drink per closer) ────────────
-  { item:'Jameson Irish Whiskey 750ml',      qty:0.1, reason:'staff_drink', note:'Wes B. — Sat close (1 shift drink, house policy — 1.5 oz)' },
-  { item:"Tito's Handmade Vodka 750ml",     qty:0.1, reason:'staff_drink', note:'Kayla C. — Fri close (1 shift drink, house policy — 1.5 oz)' },
-  { item:'Bacardi Superior Rum 750ml',       qty:0.1, reason:'staff_drink', note:'Danny R. — Sat close (1 shift drink, house policy — 1.5 oz)' },
-  { item:"Maker's Mark Bourbon 750ml",       qty:0.1, reason:'staff_drink', note:'Alex T. — Sat close barback shift drink (1.5 oz)' },
+  { item:'Jameson Irish Whiskey 750ml',      qty:0.1, reason:'staff_drink', note:'Wes B., Sat close (1 shift drink, house policy, 1.5 oz)' },
+  { item:"Tito's Handmade Vodka 750ml",     qty:0.1, reason:'staff_drink', note:'Kayla C., Fri close (1 shift drink, house policy, 1.5 oz)' },
+  { item:'Bacardi Superior Rum 750ml',       qty:0.1, reason:'staff_drink', note:'Danny R., Sat close (1 shift drink, house policy, 1.5 oz)' },
+  { item:"Maker's Mark Bourbon 750ml",       qty:0.1, reason:'staff_drink', note:'Alex T., Sat close barback shift drink (1.5 oz)' },
 
   // ── Recount corrections (inventory discrepancies) ────────────────────────
-  { item:'Casamigos Blanco Tequila 750ml',   qty:3,   reason:'recount',     note:'Thu recount — expected 4 bottles on hand, physical count shows 1. -3 unaccounted for over past 2 weeks. Flagged for investigation — likely undocumented comps or spillage.' },
-  { item:"Hendrick's Gin 750ml",             qty:1,   reason:'recount',     note:'Weekly recount — 1 bottle short vs expected from last delivery. Possible vendor shortfall — notified Marcus Johnson (SWS). PO #SW-2847 claim filed.' },
-  { item:'White Claw Hard Seltzer Variety (case)',qty:0.5,reason:'recount', note:'Recount — 12 cans unaccounted for vs stocking records. Likely consumed without proper log during Sunday event. Staff reminded to log all consumption.' },
+  { item:'Casamigos Blanco Tequila 750ml',   qty:3,   reason:'recount',     note:'Thu recount, expected 4 bottles on hand, physical count shows 1. -3 unaccounted for over past 2 weeks. Flagged for investigation, likely undocumented comps or spillage.' },
+  { item:"Hendrick's Gin 750ml",             qty:1,   reason:'recount',     note:'Weekly recount, 1 bottle short vs expected from last delivery. Possible vendor shortfall, notified Marcus Johnson (SWS). PO #SW-2847 claim filed.' },
+  { item:'White Claw Hard Seltzer Variety (case)',qty:0.5,reason:'recount', note:'Recount, 12 cans unaccounted for vs stocking records. Likely consumed without proper log during Sunday event. Staff reminded to log all consumption.' },
 ];

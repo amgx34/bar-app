@@ -101,11 +101,11 @@ export function RepsTable({ reps: initialReps, role, defaultOrderId }: Props) {
                   <TableCell className="pl-5 whitespace-normal">
                     <p className="font-medium">{rep.name}</p>
                     <p className="text-xs text-muted-foreground sm:hidden">
-                      {rep.company ?? '—'}
+                      {rep.company ?? '-'}
                     </p>
                   </TableCell>
                   <TableCell className="hidden sm:table-cell text-muted-foreground text-sm">
-                    {rep.company ?? '—'}
+                    {rep.company ?? '-'}
                   </TableCell>
                   <TableCell className="hidden sm:table-cell">
                     <div className="space-y-0.5">
@@ -119,11 +119,11 @@ export function RepsTable({ reps: initialReps, role, defaultOrderId }: Props) {
                           <Phone className="h-3 w-3" /> {rep.phone}
                         </a>
                       )}
-                      {!rep.email && !rep.phone && <span className="text-xs text-muted-foreground">—</span>}
+                      {!rep.email && !rep.phone && <span className="text-xs text-muted-foreground">-</span>}
                     </div>
                   </TableCell>
                   <TableCell className="hidden md:table-cell max-w-[200px]">
-                    <p className="text-xs text-muted-foreground truncate">{rep.notes ?? '—'}</p>
+                    <p className="text-xs text-muted-foreground truncate">{rep.notes ?? '-'}</p>
                   </TableCell>
                   <TableCell className="text-center">
                     <Badge variant={rep.product_count > 0 ? 'secondary' : 'outline'} className="tabular-nums">

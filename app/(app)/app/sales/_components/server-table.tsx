@@ -20,7 +20,7 @@ export function ServerTable({ servers }: { servers: ServerPerformance[] }) {
 
   const caveat = anyHours && (
     <p className="border-t px-3 py-2 text-xs text-muted-foreground sm:px-4">
-      Sales per hour uses recorded shift hours. It is not a ranking — a well
+      Sales per hour uses recorded shift hours. It is not a ranking. A well
       and a front bar are not comparable, and the busier station is not the
       better bartender.
     </p>
@@ -52,14 +52,14 @@ export function ServerTable({ servers }: { servers: ServerPerformance[] }) {
               <div className="flex gap-1.5">
                 <dt>Avg</dt>
                 <dd className="tabular-nums text-foreground">
-                  {s.averageTicket === null ? '—' : money(s.averageTicket)}
+                  {s.averageTicket === null ? '-' : money(s.averageTicket)}
                 </dd>
               </div>
               {anyHours && (
                 <div className="flex gap-1.5">
                   <dt>Per hour</dt>
                   <dd className="tabular-nums text-foreground">
-                    {s.salesPerHour === null ? '—' : money(s.salesPerHour)}
+                    {s.salesPerHour === null ? '-' : money(s.salesPerHour)}
                   </dd>
                 </div>
               )}
@@ -98,11 +98,11 @@ export function ServerTable({ servers }: { servers: ServerPerformance[] }) {
                 {s.ticketCount.toLocaleString()}
               </td>
               <td className="hidden px-3 py-3 text-right tabular-nums text-muted-foreground sm:table-cell sm:px-4">
-                {s.averageTicket === null ? '—' : money(s.averageTicket)}
+                {s.averageTicket === null ? '-' : money(s.averageTicket)}
               </td>
               {anyHours && (
                 <td className="px-3 py-3 text-right tabular-nums sm:px-4">
-                  {s.salesPerHour === null ? '—' : money(s.salesPerHour)}
+                  {s.salesPerHour === null ? '-' : money(s.salesPerHour)}
                 </td>
               )}
             </tr>

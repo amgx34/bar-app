@@ -73,7 +73,7 @@ export default function EmployeeShiftsUpload() {
     }
 
     if (!shifts || shifts.length === 0) {
-      toast.error('No shifts found — check your data and try again');
+      toast.error('No shifts found. Check your data and try again');
       setState('idle');
       return;
     }
@@ -93,7 +93,7 @@ export default function EmployeeShiftsUpload() {
       if (res.newEmployees.length > 0) {
         parts.push(`${res.newEmployees.length} new employee${res.newEmployees.length > 1 ? 's' : ''} created`);
       }
-      toast.success(parts.join(' — '));
+      toast.success(parts.join('. '));
       reset();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to import');
@@ -121,7 +121,7 @@ export default function EmployeeShiftsUpload() {
         <>
           <Textarea
             aria-label="Employee shifts text"
-            placeholder={"Paste your Employee Worked Report or CSV here…\n\nSupports: POS text report, CSV (name, date, hours), or any shift export — AI fallback if format isn't recognised."}
+            placeholder={"Paste your Employee Worked Report or CSV here…\n\nSupports: POS text report, CSV (name, date, hours), or any shift export, AI fallback if format isn't recognised."}
             className="min-h-[180px] font-mono text-xs resize-none"
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -209,7 +209,7 @@ export default function EmployeeShiftsUpload() {
                       <td className="px-3 py-1.5 tabular-nums">{s.shiftDate}</td>
                       <td className="px-3 py-1.5 text-right tabular-nums">{s.regularHours.toFixed(2)}</td>
                       <td className="px-3 py-1.5 text-right tabular-nums text-amber-700 dark:text-amber-300">
-                        {s.overtimeHours > 0 ? s.overtimeHours.toFixed(2) : '—'}
+                        {s.overtimeHours > 0 ? s.overtimeHours.toFixed(2) : '-'}
                       </td>
                     </tr>
                   ))}

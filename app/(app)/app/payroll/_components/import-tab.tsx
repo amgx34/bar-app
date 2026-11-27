@@ -117,7 +117,7 @@ export default function ImportTab({ posProvider }: ImportTabProps) {
               <div>
                 <CardTitle className="text-base">Employee Worked Reports</CardTitle>
                 <CardDescription className="text-xs">
-                  CSV export or text Employee Worked Report (.txt) — auto-detected
+                  CSV export or text Employee Worked Report (.txt), auto-detected
                 </CardDescription>
               </div>
             </div>
@@ -137,7 +137,7 @@ export default function ImportTab({ posProvider }: ImportTabProps) {
               <div>
                 <CardTitle className="text-base">Daily Z Report</CardTitle>
                 <CardDescription className="text-xs">
-                  Full Z report (.txt) — captures individual server tips &amp; sales
+                  Full Z report (.txt), captures individual server tips &amp; sales
                 </CardDescription>
               </div>
             </div>
@@ -159,7 +159,7 @@ export default function ImportTab({ posProvider }: ImportTabProps) {
                   Z Report (CSV fallback)
                 </CardTitle>
                 <CardDescription className="text-xs">
-                  Aggregate totals only — no per-server data
+                  Aggregate totals only, no per-server data
                 </CardDescription>
               </div>
             </div>
@@ -177,7 +177,7 @@ export default function ImportTab({ posProvider }: ImportTabProps) {
         <CardContent className="grid gap-4 sm:grid-cols-3 text-sm">
           <div>
             <p className="font-medium mb-1.5">Employee Worked Reports</p>
-            <p className="text-xs text-muted-foreground mb-1">Text (.txt) — auto-detected:</p>
+            <p className="text-xs text-muted-foreground mb-1">Text (.txt), auto-detected:</p>
             <ul className="space-y-1 text-muted-foreground list-disc list-inside mb-2">
               <li>Full text export from POS</li>
               <li>All employees in one file</li>

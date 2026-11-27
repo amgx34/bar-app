@@ -126,7 +126,7 @@ export function EmployeeDaysPanel({
       return;
     }
     if (reasonMissing) {
-      toast.error('Give a short reason — it goes in the pay log');
+      toast.error('Give a short reason. It goes in the pay log');
       return;
     }
 
@@ -149,7 +149,7 @@ export function EmployeeDaysPanel({
           ),
         );
         setDrafts((prev) => { const next = { ...prev }; delete next[row.date]; return next; });
-        toast.success(`${employeeName} — ${row.weekday} ${fmtDate(row.date)} set to ${value.toFixed(2)} hrs`);
+        toast.success(`${employeeName}: ${row.weekday} ${fmtDate(row.date)} set to ${value.toFixed(2)} hrs`);
         onSaved();
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Could not save those hours');
@@ -163,7 +163,7 @@ export function EmployeeDaysPanel({
     <div className="space-y-3 rounded-lg border bg-background p-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          {employeeName} — every night in this period
+          {employeeName}: every night in this period
         </h4>
         <span className="text-xs text-muted-foreground">
           Each night is saved on its own.
@@ -226,7 +226,7 @@ export function EmployeeDaysPanel({
                     ) : row.source === 'pos' ? (
                       <span className="text-muted-foreground">POS</span>
                     ) : (
-                      <span className="text-muted-foreground">&mdash;</span>
+                      <span className="text-muted-foreground">-</span>
                     )}
                   </td>
 

@@ -28,7 +28,7 @@ const MAX_CODES_PER_HOUR = 5;
 const CONSENT_TEXT =
   'I authorize my employer to record and securely store my banking information ' +
   'in Rail for use with their designated payroll provider. I understand that ' +
-  'Rail does not process, initiate, or guarantee any direct deposit payments — ' +
+  'Rail does not process, initiate, or guarantee any direct deposit payments; ' +
   'actual payment processing is handled by my employer\'s bank or payroll service. ' +
   'I may request removal of this information at any time by notifying my employer.';
 
@@ -87,7 +87,7 @@ export async function initiateDirectDeposit(
 
   // Validate bank details
   if (!validateRoutingNumber(input.routingNumber))
-    throw new Error('Invalid routing number — please check the 9-digit ABA routing number.');
+    throw new Error('Invalid routing number. Please check the 9-digit ABA routing number.');
   if (!/^\d{1,17}$/.test(input.accountNumber))
     throw new Error('Account number must be 1–17 digits.');
   if (!input.bankName?.trim())

@@ -78,7 +78,7 @@ export default function ZReportTextUpload() {
     try {
       const res = await saveZReportText(parsed);
       if (isRefused(res)) { toast.error(res.error); setState('preview'); return; }
-      toast.success(`Saved Z report for ${res.reportDate} — ${res.serverCount} servers`);
+      toast.success(`Saved Z report for ${res.reportDate}, ${res.serverCount} servers`);
       reset();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to save');
@@ -92,7 +92,7 @@ export default function ZReportTextUpload() {
         <>
           <Textarea
             aria-label="Z report text"
-            placeholder={"Paste your full Z report text here…\n\nAny POS format is supported — text is parsed automatically, with AI as fallback."}
+            placeholder={"Paste your full Z report text here…\n\nAny POS format is supported. Text is parsed automatically, with AI as fallback."}
             className="min-h-[180px] font-mono text-xs resize-none"
             value={text}
             onChange={(e) => setText(e.target.value)}

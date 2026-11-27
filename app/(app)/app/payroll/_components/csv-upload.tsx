@@ -154,7 +154,7 @@ export default function CSVUpload({ reportType }: CSVUploadProps) {
             <CheckCircle className="h-5 w-5 text-green-600 dark:text-green-300 flex-shrink-0 mt-0.5" />
             <div>
               <p className="text-sm font-medium text-green-800 dark:text-green-200">
-                Ready to import — {totalParsed} row{totalParsed !== 1 ? 's' : ''} found
+                Ready to import: {totalParsed} row{totalParsed !== 1 ? 's' : ''} found
               </p>
               {totalParsed > previewData.length && (
                 <p className="text-xs text-green-700 dark:text-green-300">

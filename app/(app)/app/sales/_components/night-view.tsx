@@ -120,7 +120,7 @@ export function NightView({
           <CardTitle className="text-sm font-semibold">When the money came in</CardTitle>
           {data.daypart.peak && (
             <p className="text-xs text-muted-foreground">
-              Busiest hour {data.daypart.peak.label} — {money(data.daypart.peak.netSales)}
+              Busiest hour {data.daypart.peak.label}: {money(data.daypart.peak.netSales)}
             </p>
           )}
         </CardHeader>

@@ -68,7 +68,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       aria-label={`Theme: ${META[current].label}${
         current === 'system' && resolvedTheme ? ` (${resolvedTheme})` : ''
       }. Switch to ${META[next].label}.`}
-      title={`Theme: ${META[current].label} — switch to ${META[next].label}`}
+      title={`Theme: ${META[current].label}. Switch to ${META[next].label}`}
       className={cn(
         'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg',
         'text-muted-foreground hover:text-foreground hover:bg-muted',

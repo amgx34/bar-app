@@ -36,7 +36,7 @@ export const MENU_CLASS_LABEL: Record<MenuClass, string> = {
 };
 
 const ADVICE: Record<MenuClass, string> = {
-  star: 'Sells well and earns well. Protect it — never put this one on discount.',
+  star: 'Sells well and earns well. Protect it. Never put this one on discount.',
   plowhorse: 'Popular but thin. Work on what it costs you before you touch the price.',
   puzzle: 'Earns well but nobody orders it. Move it up the list or push it at the bar.',
   dog: 'Neither popular nor profitable. The first candidate to come off the menu.',

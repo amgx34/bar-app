@@ -36,7 +36,7 @@ const REASON_MAX = 300;
 function validate(regular: string, overtime: string, reason: string): string | null {
   const trimmed = reason.trim();
   if (trimmed.length === 0) {
-    return 'Give a reason for this change — it is shown in the adjustment log if anyone queries their pay later.';
+    return 'Give a reason for this change. It is shown in the adjustment log if anyone queries their pay later.';
   }
   if (trimmed.length < REASON_MIN) {
     return `That reason is too short. Write at least ${REASON_MIN} characters saying what happened.`;
@@ -194,7 +194,7 @@ function HoursForm({
           </div>
 
           {/* Said out loud because the pay run does not take this figure at
-              face value — it re-decides overtime across the whole week. Someone
+              face value, it re-decides overtime across the whole week. Someone
               typing 4 here on a quiet week would otherwise expect a premium
               that never arrives. */}
           <p className="text-xs text-muted-foreground">

@@ -103,7 +103,7 @@ export function BundlesPanel({ bundles, options, canEdit }: Props) {
 
         toast.success(
           notes.length
-            ? `Saved — also ${notes.join(' and ')}`
+            ? `Saved. Also ${notes.join(' and ')}`
             : `${name.trim()} saved`,
         );
         reset();
@@ -138,7 +138,7 @@ export function BundlesPanel({ bundles, options, canEdit }: Props) {
           A deal or a mixed drink rings up as one item but empties several. Tell Rail
           what it is made of and every sale draws down the real stock instead of
           creating a phantom item. Use <span className="font-medium">each</span> for
-          whole units — a bucket of five bottles — and{' '}
+          whole units, a bucket of five bottles, and{' '}
           <span className="font-medium">oz</span>{' '}for a measured pour, which is
           converted through the item&rsquo;s bottle size. Use this instead of excluding
           the deal: an excluded item is ignored entirely, so nothing gets depleted.
@@ -162,7 +162,7 @@ export function BundlesPanel({ bundles, options, canEdit }: Props) {
                   </span>
                   <span className="block text-xs text-muted-foreground">
                     {bundle.components.length === 0
-                      ? 'No components — this deal depletes nothing'
+                      ? 'No components, this deal depletes nothing'
                       : bundle.components
                           .map((c) =>
                             c.unit === 'oz'

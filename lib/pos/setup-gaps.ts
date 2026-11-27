@@ -136,7 +136,7 @@ export function classifyGap(
   recipeKeys: Set<string>,
 ): { kind: GapKind; detail: string } {
   if (recipeKeys.has(sold.matchKey)) {
-    return { kind: 'ok', detail: 'Has a recipe — depletes its real ingredients.' };
+    return { kind: 'ok', detail: 'Has a recipe, depletes its real ingredients.' };
   }
 
   const item = inventory.get(sold.matchKey);
@@ -161,7 +161,7 @@ export function classifyGap(
     if (!item.bottleSizeMl) {
       return {
         kind: 'needs-pour-size',
-        detail: 'Poured spirit with no container size — every sale removes a WHOLE bottle.',
+        detail: 'Poured spirit with no container size, every sale removes a WHOLE bottle.',
       };
     }
     if (!item.resolvedPourOz) {
@@ -177,7 +177,7 @@ export function classifyGap(
     if (!item.bottleSizeMl) {
       return {
         kind: 'needs-keg-size',
-        detail: 'Sold by the glass but held as a keg with no size — every pour removes a WHOLE keg.',
+        detail: 'Sold by the glass but held as a keg with no size, every pour removes a WHOLE keg.',
       };
     }
     if (!item.resolvedPourOz) {
@@ -191,7 +191,7 @@ export function classifyGap(
 
   // Beer in bottles and cans, seltzers, anything else sold as a sealed unit:
   // one sale, one unit is correct, and adding a conversion would BREAK it.
-  return { kind: 'ok', detail: 'Sold whole — one sale removes one unit, which is correct.' };
+  return { kind: 'ok', detail: 'Sold whole, one sale removes one unit, which is correct.' };
 }
 
 /** Worst first, then by how much it sold — the order to actually work through. */

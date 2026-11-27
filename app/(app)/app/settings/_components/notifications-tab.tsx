@@ -105,7 +105,7 @@ export function NotificationsTab({
                 </p>
                 {push.permission === 'denied' && (
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    Blocked in your browser settings — Rail cannot re-ask.
+                    Blocked in your browser settings. Rail cannot re-ask.
                   </p>
                 )}
               </div>

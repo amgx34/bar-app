@@ -257,7 +257,7 @@ export function TipPayTab({ role, settings }: Props) {
           <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-widest">Overtime</h3>
           <p className="text-xs text-muted-foreground mt-1">
             Hours past 40 in a week count as overtime. A long shift on its own does
-            not &mdash; a close that runs past midnight is an ordinary bar shift.
+            not, a close that runs past midnight is an ordinary bar shift.
           </p>
         </div>
 
@@ -265,7 +265,7 @@ export function TipPayTab({ role, settings }: Props) {
           <div className="min-w-0">
             <Label htmlFor="ot-enabled" className="text-sm">Pay an overtime premium</Label>
             <p className="mt-1 text-xs text-muted-foreground">
-              Turning this off does not stop overtime being paid &mdash; those hours were
+              Turning this off does not stop overtime being paid; those hours were
               worked and are still owed. They are paid at the base rate instead of a
               premium.
             </p>
@@ -301,7 +301,7 @@ export function TipPayTab({ role, settings }: Props) {
               className="max-w-32"
             />
             <p className="text-xs text-muted-foreground">
-              1.5 is federal time-and-a-half. Cannot go below 1 &mdash; overtime is never
+              1.5 is federal time-and-a-half. Cannot go below 1, overtime is never
               worth less than a normal hour.
             </p>
           </div>

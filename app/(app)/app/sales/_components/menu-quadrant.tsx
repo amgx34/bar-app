@@ -42,8 +42,8 @@ export function MenuQuadrant({ board }: { board: MenuBoard }) {
   return (
     <div className="space-y-4">
       <p className="text-xs text-muted-foreground">
-        Split at this bar&rsquo;s own median — {Math.round(board.medianUnits)} sold and{' '}
-        {board.medianMarginPct === null ? '—' : `${board.medianMarginPct.toFixed(0)}%`} margin.
+        Split at this bar&rsquo;s own median: {Math.round(board.medianUnits)} sold and{' '}
+        {board.medianMarginPct === null ? '-' : `${board.medianMarginPct.toFixed(0)}%`} margin.
         Not an industry target: a dive bar and a cocktail bar sit in different
         ranges and both have stars.
         {board.uncosted > 0 && (

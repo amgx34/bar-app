@@ -146,7 +146,7 @@ export async function submitPayrollForApproval(
 
   const entries = await computePayroll(periodStart, periodEnd);
   if (entries.length === 0) {
-    return { ok: false, error: 'Nothing to submit — this period has no payroll entries' };
+    return { ok: false, error: 'Nothing to submit. This period has no payroll entries' };
   }
 
   const snapshot = await freezeRun(org.id, periodStart, periodEnd, entries, true);
@@ -174,7 +174,7 @@ export async function submitPayrollForApproval(
   await dispatch(org.id, {
     eventType: 'payroll.approval_needed',
     title:     'Payroll needs approval',
-    body:      `${periodStart} to ${periodEnd} — ${snapshot.length} employees, ${total.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}.`,
+    body:      `${periodStart} to ${periodEnd}, ${snapshot.length} employees, ${total.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}.`,
     link:      `/app/payroll/review?startDate=${periodStart}&endDate=${periodEnd}`,
     payload:   { periodStart, periodEnd, total },
     // Keyed on the submission instant so a resubmission after a send-back

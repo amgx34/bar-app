@@ -148,8 +148,8 @@ export function SyncStatusStrip({ health }: { health: SyncHealth }) {
           {(health.summary.shiftsProtected ?? 0) > 0 && (
             <p className="mt-1.5 text-xs text-muted-foreground">
               {health.summary.shiftsProtected} corrected{' '}
-              {health.summary.shiftsProtected === 1 ? 'shift was' : 'shifts were'} kept
-              — the POS did not overwrite them.
+              {health.summary.shiftsProtected === 1 ? 'shift was' : 'shifts were'} kept;
+              the POS did not overwrite them.
             </p>
           )}
 

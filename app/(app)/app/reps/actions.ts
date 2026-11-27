@@ -163,7 +163,7 @@ export async function sendRepOrder(repId: string, raw: unknown): Promise<Refused
       items:        input.items,
     });
     try {
-      await sendEmail(rep.email, `Order from ${org.name} — PO ${poNumber}`, html);
+      await sendEmail(rep.email, `Order from ${org.name}, PO ${poNumber}`, html);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       emailFailed = true;
@@ -173,7 +173,7 @@ export async function sendRepOrder(repId: string, raw: unknown): Promise<Refused
 
   if (input.send_sms && rep.phone) {
     const itemList = input.items.map((i) => `${i.name} ×${i.quantity}`).join(', ');
-    const msg = `${org.name} Order — PO: ${poNumber}${deliveryFmt ? ` | Deliver by: ${deliveryFmt}` : ''} | ${itemList}${input.notes ? ` | Note: ${input.notes}` : ''}`;
+    const msg = `${org.name} Order. PO: ${poNumber}${deliveryFmt ? ` | Deliver by: ${deliveryFmt}` : ''} | ${itemList}${input.notes ? ` | Note: ${input.notes}` : ''}`;
     try {
       await sendOrderSms(rep.phone, msg);
     } catch (err) {
@@ -198,7 +198,7 @@ export async function sendRepOrder(repId: string, raw: unknown): Promise<Refused
       poNumber,
       itemCount:  input.items.length,
     });
-    sendEmail(user.email, `Order sent to ${rep.name} — ${org.name}`, html).catch(() => {});
+    sendEmail(user.email, `Order sent to ${rep.name}, ${org.name}`, html).catch(() => {});
   }
 
   revalidatePath('/app/reps');

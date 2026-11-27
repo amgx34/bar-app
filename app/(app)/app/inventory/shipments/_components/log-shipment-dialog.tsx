@@ -193,7 +193,7 @@ export function LogShipmentDialog({ open, onOpenChange }: Props) {
       const parsed = await parseShipmentText(text);
       if (isRefused(parsed)) { toast.error(parsed.error); setState('idle'); return; }
       if (parsed.lines.length === 0) {
-        toast.error('No line items found — try rephrasing or check your data');
+        toast.error('No line items found. Try rephrasing or check your data');
         setState('idle');
         return;
       }
@@ -344,7 +344,7 @@ export function LogShipmentDialog({ open, onOpenChange }: Props) {
             Log a shipment
           </DialogTitle>
           <DialogDescription>
-            Paste a supplier invoice — AI will read the header and line items, then you correct and post.
+            Paste a supplier invoice. AI will read the header and line items, then you correct and post.
           </DialogDescription>
         </DialogHeader>
 
@@ -352,7 +352,7 @@ export function LogShipmentDialog({ open, onOpenChange }: Props) {
         {state === 'idle' && (
           <div className="flex flex-col gap-4 px-6 py-5 overflow-y-auto">
             <Textarea
-              placeholder={`Paste the invoice text here — vendor, invoice #, date, line items, freight, tax, deposits, total…`}
+              placeholder={`Paste the invoice text here: vendor, invoice #, date, line items, freight, tax, deposits, total…`}
               className="min-h-[220px] font-mono text-sm resize-none"
               value={text}
               onChange={(e) => setText(e.target.value)}
@@ -455,7 +455,7 @@ export function LogShipmentDialog({ open, onOpenChange }: Props) {
                   <Input
                     id="ship-total"
                     type="number" min={0} step="0.01"
-                    placeholder="—"
+                    placeholder="-"
                     value={header.invoiceTotal ?? ''}
                     onChange={(e) => updateHeader('invoiceTotal', e.target.value === '' ? null : (parseFloat(e.target.value) || 0))}
                   />
@@ -518,8 +518,8 @@ export function LogShipmentDialog({ open, onOpenChange }: Props) {
                                 type="button"
                                 onClick={() => togglePack(index)}
                                 title={line.packApplied
-                                  ? `Fold back to ${line.unitsPerPack}-unit packs — the line total stays the same`
-                                  : `This invoice line is in packs — expand to singles (×${line.unitsPerPack}), splitting the unit cost so the line total is unchanged`}
+                                  ? `Fold back to ${line.unitsPerPack}-unit packs. The line total stays the same`
+                                  : `This invoice line is in packs. Expand to singles (×${line.unitsPerPack}), splitting the unit cost so the line total is unchanged`}
                                 className={`ml-1 rounded px-1 py-0.5 text-[10px] font-semibold tabular-nums border transition-colors ${
                                   line.packApplied
                                     ? 'border-primary/40 bg-primary/10 text-primary'
@@ -547,7 +547,7 @@ export function LogShipmentDialog({ open, onOpenChange }: Props) {
                               <span className="text-muted-foreground text-xs">$</span>
                               <input
                                 type="number" min={0} step="0.01"
-                                placeholder="—"
+                                placeholder="-"
                                 className={`w-16 bg-transparent border-0 focus:outline-none focus:ring-1 rounded px-1 py-0.5 text-sm tabular-nums ${
                                   line.unitCost !== null && (!Number.isFinite(line.unitCost) || line.unitCost < 0)
                                     ? 'ring-1 ring-destructive/50 focus:ring-destructive'
@@ -583,7 +583,7 @@ export function LogShipmentDialog({ open, onOpenChange }: Props) {
                                 </label>
                               </div>
                             ) : (
-                              <span className="text-xs text-muted-foreground">—</span>
+                              <span className="text-xs text-muted-foreground">-</span>
                             )}
                           </td>
                         </tr>
@@ -666,7 +666,7 @@ export function LogShipmentDialog({ open, onOpenChange }: Props) {
               <div>
                 <p className="font-semibold">Shipment posted</p>
                 <p className="text-sm text-muted-foreground">
-                  {result.linesPosted} line{result.linesPosted !== 1 ? 's' : ''} posted — stock and cost prices are updated.
+                  {result.linesPosted} line{result.linesPosted !== 1 ? 's' : ''} posted. Stock and cost prices are updated.
                 </p>
               </div>
             </div>

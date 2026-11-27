@@ -11,13 +11,13 @@ import type { BarSettings } from '@/lib/org';
 import type { Role } from '@/lib/permissions';
 
 const ALL_BOTTLE_SIZES = [
-  { ml: 50,   label: '50 ml — Mini' },
-  { ml: 200,  label: '200 ml — Half pint' },
-  { ml: 375,  label: '375 ml — Pint' },
-  { ml: 750,  label: '750 ml — Fifth' },
-  { ml: 1000, label: '1 L — Liter' },
-  { ml: 1140, label: '1.14 L — Quart' },
-  { ml: 1750, label: '1.75 L — Handle' },
+  { ml: 50,   label: '50 ml, Mini' },
+  { ml: 200,  label: '200 ml, Half pint' },
+  { ml: 375,  label: '375 ml, Pint' },
+  { ml: 750,  label: '750 ml, Fifth' },
+  { ml: 1000, label: '1 L, Liter' },
+  { ml: 1140, label: '1.14 L, Quart' },
+  { ml: 1750, label: '1.75 L, Handle' },
 ];
 
 const DEFAULT_SIZES = [375, 750, 1000, 1750];
@@ -80,7 +80,7 @@ export function InventoryTab({ role, settings }: Props) {
           {/* Live calculation preview */}
           <div className="rounded-lg bg-primary/5 border border-primary/20 p-4 space-y-2">
             <p className="text-xs font-semibold text-primary flex items-center gap-1.5">
-              <Calculator className="h-3.5 w-3.5" /> Preview — 750 ml bottle @ {pourOz} oz pour
+              <Calculator className="h-3.5 w-3.5" /> Preview: 750 ml bottle @ {pourOz} oz pour
             </p>
             <div className="space-y-1 text-xs text-muted-foreground">
               <div className="flex justify-between">

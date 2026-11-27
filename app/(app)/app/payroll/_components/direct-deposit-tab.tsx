@@ -98,7 +98,7 @@ export default function DirectDepositTab({ employees, accountsByEmployee, adminP
       a.download = `banking-info-${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
-      toast.success('Banking info exported — provide this file to your payroll provider.');
+      toast.success('Banking info exported. Provide this file to your payroll provider.');
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Export failed');
     } finally {
@@ -113,7 +113,7 @@ export default function DirectDepositTab({ employees, accountsByEmployee, adminP
       <div className="rounded-xl border border-amber-500/30 bg-amber-500/8 px-5 py-4 space-y-2">
         <p className="text-sm font-semibold text-amber-700 dark:text-amber-300 flex items-center gap-2">
           <AlertTriangle className="h-4 w-4 shrink-0" />
-          Important — Rail does not process payroll payments
+          Important: Rail does not process payroll payments
         </p>
         <p className="text-xs text-amber-700 dark:text-amber-300/80 leading-relaxed">
           This tool <strong>securely stores</strong> employee banking information only. Rail is not a
@@ -202,7 +202,7 @@ export default function DirectDepositTab({ employees, accountsByEmployee, adminP
 
           {eligibleEmployees.length === 0 ? (
             <div className="px-5 py-10 text-center text-sm text-muted-foreground">
-              No employees yet — add them in the Employees tab first.
+              No employees yet. Add them in the Employees tab first.
             </div>
           ) : (
             <div className="divide-y">

@@ -152,7 +152,7 @@ export function ItemFormDialog({
       50: 'Mini', 200: 'Half Pint', 375: 'Pint', 750: 'Fifth',
       1000: 'Liter', 1140: 'Quart', 1750: 'Handle',
     };
-    return `${ml} ml (${oz} oz)${names[ml] ? ` — ${names[ml]}` : ''}`;
+    return `${ml} ml (${oz} oz)${names[ml] ? `, ${names[ml]}` : ''}`;
   }
 
   function onSubmit(values: InventoryItemInput) {
@@ -186,7 +186,7 @@ export function ItemFormDialog({
       <DialogContent className="sm:max-w-[520px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
-            {mode === 'create' ? 'Add inventory item' : `Edit — ${item?.name}`}
+            {mode === 'create' ? 'Add inventory item' : `Edit: ${item?.name}`}
           </DialogTitle>
         </DialogHeader>
 
@@ -272,7 +272,7 @@ export function ItemFormDialog({
                 the liquor it is actually poured from never moves.
               </p>
               <p className="mt-1.5 text-sky-800/90 dark:text-sky-200/90">
-                Give it a <strong>recipe</strong> instead — the bottles it is made from,
+                Give it a <strong>recipe</strong> instead: the bottles it is made from,
                 and how much of each. Then a sale draws down the real stock and the cost
                 works itself out.
               </p>
@@ -353,7 +353,7 @@ export function ItemFormDialog({
               {fieldError('units_per_pack')}
               <p className="text-xs text-muted-foreground">
                 {hasPack(unitsPerPack)
-                  ? `Lets you receive and count in ${currentUnit}s — "2 + 9 loose" is stored as ${toSingles({ packs: 2, loose: 9 }, unitsPerPack)} singles.`
+                  ? `Lets you receive and count in ${currentUnit}s; "2 + 9 loose" is stored as ${toSingles({ packs: 2, loose: 9 }, unitsPerPack)} singles.`
                   : 'Set this to enter deliveries and counts by the case. Stock is always stored in singles, and each sale still removes one.'}
               </p>
             </div>
@@ -466,7 +466,7 @@ export function ItemFormDialog({
           </div>
 
           {/* The single most-asked question about this screen, answered where it
-              is asked. Stock depletes one unit per POS item sold — there is no
+              is asked. Stock depletes one unit per POS item sold. There is no
               pour-to-bottle conversion anywhere in the pipeline, so saying
               otherwise here would be a comforting lie. */}
           <details className="rounded-xl border bg-muted/20 group">
@@ -495,7 +495,7 @@ export function ItemFormDialog({
                 </strong>{' '}
                 A pour size on its own cannot say what fraction of anything it is,
                 so the sale falls back to one whole {currentUnit}. The pour is taken
-                from this item, or its category, or the bar-wide default &mdash; in
+                from this item, or its category, or the bar-wide default, in
                 that order.
                 {pour.source !== 'none' && (
                   <> This one is currently coming from{' '}

@@ -284,15 +284,15 @@ function ReportDetail({
                       </span>
                     </div>
                   </td>
-                  <td className="py-2 text-right tabular-nums">{item.opening_level?.toFixed(1) ?? '—'}</td>
-                  <td className="py-2 text-right tabular-nums">{item.closing_level?.toFixed(1) ?? '—'}</td>
+                  <td className="py-2 text-right tabular-nums">{item.opening_level?.toFixed(1) ?? '-'}</td>
+                  <td className="py-2 text-right tabular-nums">{item.closing_level?.toFixed(1) ?? '-'}</td>
                   <td className="py-2 text-right tabular-nums">{item.full_bottles_opened}</td>
                   <td className="py-2 text-right tabular-nums">{item.oz_consumed.toFixed(1)}</td>
                   <td className="py-2 text-right tabular-nums">
-                    {item.cost_consumed > 0 ? fmtMoney(item.cost_consumed) : '—'}
+                    {item.cost_consumed > 0 ? fmtMoney(item.cost_consumed) : '-'}
                   </td>
                   <td className="py-2 text-right tabular-nums">
-                    {item.expected_pours > 0 ? item.expected_pours.toFixed(1) : '—'}
+                    {item.expected_pours > 0 ? item.expected_pours.toFixed(1) : '-'}
                   </td>
                   <td className="py-2 text-right">
                     <Button
@@ -417,22 +417,22 @@ function PourAnalysisPanel() {
                       </div>
                     </td>
                     <td className="px-3 py-2 text-right text-muted-foreground tabular-nums">
-                      {item.bottle_size_ml ? `${item.bottle_size_ml}ml` : '—'}
+                      {item.bottle_size_ml ? `${item.bottle_size_ml}ml` : '-'}
                     </td>
                     <td className="px-3 py-2 text-right tabular-nums">
-                      {item.pour_size_oz ?? '—'}
+                      {item.pour_size_oz ?? '-'}
                     </td>
                     <td className="px-3 py-2 text-right tabular-nums">
                       {item.total_oz_consumed.toFixed(1)}
                     </td>
                     <td className="px-3 py-2 text-right tabular-nums">
-                      {item.expected_pours > 0 ? item.expected_pours.toFixed(1) : '—'}
+                      {item.expected_pours > 0 ? item.expected_pours.toFixed(1) : '-'}
                     </td>
                     <td className="px-3 py-2 text-right tabular-nums">
-                      {costPerOz > 0 ? `$${costPerOz.toFixed(3)}` : '—'}
+                      {costPerOz > 0 ? `$${costPerOz.toFixed(3)}` : '-'}
                     </td>
                     <td className="px-3 py-2 text-right font-medium tabular-nums">
-                      {item.cost_consumed > 0 ? fmtMoney(item.cost_consumed) : '—'}
+                      {item.cost_consumed > 0 ? fmtMoney(item.cost_consumed) : '-'}
                     </td>
                     <td className="px-3 py-2 text-right text-muted-foreground tabular-nums">
                       {item.report_count}

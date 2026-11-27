@@ -29,7 +29,7 @@ function ensureVapid(): boolean {
   const subject    = process.env.VAPID_SUBJECT;
 
   if (!publicKey || !privateKey || !subject) {
-    console.warn('[notifications] VAPID keys absent — in-app only, no push sent');
+    console.warn('[notifications] VAPID keys absent, in-app only, no push sent');
     vapidConfigured = false;
     return false;
   }

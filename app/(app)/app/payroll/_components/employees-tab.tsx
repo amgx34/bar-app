@@ -239,19 +239,19 @@ export default function EmployeesTab({ employees: initialEmployees, canEditTax =
                           {employee.role}
                         </span>
                       ) : (
-                        <span className="text-muted-foreground">—</span>
+                        <span className="text-muted-foreground">-</span>
                       )}
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
                       {employee.hourly_rate != null ? (
                         `$${employee.hourly_rate.toFixed(2)}`
                       ) : (
-                        <span className="text-muted-foreground">—</span>
+                        <span className="text-muted-foreground">-</span>
                       )}
                     </TableCell>
                     <TableCell className="hidden md:table-cell text-sm text-muted-foreground">
                       {employee.role === 'security'
-                        ? <span className="text-muted-foreground/40">—</span>
+                        ? <span className="text-muted-foreground/40">-</span>
                         : TIP_MODE_LABELS[employee.tip_mode] ?? 'Pool'}
                     </TableCell>
                     <TableCell className="hidden sm:table-cell">

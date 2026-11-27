@@ -57,10 +57,10 @@ function BreakdownTable({ rows }: { rows: BreakdownItem[] }) {
               <td className="px-2 py-1.5">{r.item}</td>
               <td className="px-2 py-1.5 text-right tabular-nums">{r.quantity}</td>
               <td className="px-2 py-1.5 text-right tabular-nums">
-                {r.unit_price != null ? fmtMoney(r.unit_price) : '—'}
+                {r.unit_price != null ? fmtMoney(r.unit_price) : '-'}
               </td>
               <td className="px-2 py-1.5 text-right tabular-nums font-medium">
-                {r.line_total != null ? fmtMoney(r.line_total) : '—'}
+                {r.line_total != null ? fmtMoney(r.line_total) : '-'}
               </td>
             </tr>
           ))}

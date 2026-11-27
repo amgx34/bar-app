@@ -488,7 +488,7 @@ export default async function DashboardPage() {
                   <div>
                     <dt className="text-sm text-muted-foreground" title="Card plus cash tips, divided by sales.">Tip rate</dt>
                     <dd className={`flex flex-wrap items-center gap-x-2 font-heading text-3xl font-bold tabular-nums leading-tight ${cashTipsMissing ? 'text-muted-foreground' : ''}`}>
-                      {lastNightSales > 0 ? `${lastNightTipPct.toFixed(1)}%` : '—'}
+                      {lastNightSales > 0 ? `${lastNightTipPct.toFixed(1)}%` : '-'}
                       {cashTipsMissing && lastNightSales > 0 && (
                         <span className="rounded-full bg-muted px-2 py-0.5 font-sans text-xs font-medium text-muted-foreground">provisional</span>
                       )}
@@ -718,7 +718,7 @@ export default async function DashboardPage() {
             <Card className="h-full">
               <CardHeader>
                 <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-                  <CardTitle className="text-sm font-semibold">Revenue trend — last {nightsData.length} nights</CardTitle>
+                  <CardTitle className="text-sm font-semibold">Revenue trend: last {nightsData.length} nights</CardTitle>
                   <span className="flex items-center gap-3 whitespace-nowrap text-xs text-muted-foreground">
                     <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: 'var(--chart-1)' }} aria-hidden />Sales</span>
                     <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: 'var(--chart-3)' }} aria-hidden />Tips</span>
@@ -793,7 +793,7 @@ export default async function DashboardPage() {
               ) : fastMovers.length === 0 ? (
                 <p className="text-sm text-muted-foreground text-center py-6">
                   Nothing has moved in the last 30 days. This counts what sold through
-                  the POS plus anything logged as spilled or comped — not what is on
+                  the POS plus anything logged as spilled or comped, not what is on
                   the shelf, so stock levels will not change it.
                 </p>
               ) : (

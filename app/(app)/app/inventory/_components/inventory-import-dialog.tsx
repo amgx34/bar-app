@@ -73,7 +73,7 @@ export function InventoryImportDialog({ open, onOpenChange }: Props) {
       const parsed = await parseInventoryForImport(text);
       if (isRefused(parsed)) { toast.error(parsed.error); setState('idle'); return; }
       if (parsed.length === 0) {
-        toast.error('No inventory items found — try rephrasing or check your data');
+        toast.error('No inventory items found. Try rephrasing or check your data');
         setState('idle');
         return;
       }
@@ -134,7 +134,7 @@ export function InventoryImportDialog({ open, onOpenChange }: Props) {
             AI Inventory Import
           </DialogTitle>
           <DialogDescription>
-            Paste a supplier invoice, delivery receipt, CSV, or any item list — AI will extract and structure it.
+            Paste a supplier invoice, delivery receipt, CSV, or any item list. AI will extract and structure it.
           </DialogDescription>
         </DialogHeader>
 
@@ -142,7 +142,7 @@ export function InventoryImportDialog({ open, onOpenChange }: Props) {
         {state === 'idle' && (
           <div className="flex flex-col gap-4 px-6 py-5 overflow-y-auto">
             <Textarea
-              placeholder={`Paste anything here — examples:\n\n• Supplier invoice text\n• CSV with columns: name, qty, unit, cost\n• "24 bottles Tito's Vodka @ $22.50"\n• Delivery receipt copy-paste`}
+              placeholder={`Paste anything here. Examples:\n\n• Supplier invoice text\n• CSV with columns: name, qty, unit, cost\n• "24 bottles Tito's Vodka @ $22.50"\n• Delivery receipt copy-paste`}
               className="min-h-[220px] font-mono text-sm resize-none"
               value={text}
               onChange={(e) => setText(e.target.value)}
@@ -277,7 +277,7 @@ export function InventoryImportDialog({ open, onOpenChange }: Props) {
                             type="number"
                             min={0}
                             step="0.01"
-                            placeholder="—"
+                            placeholder="-"
                             className="w-16 bg-transparent border-0 focus:outline-none focus:ring-1 focus:ring-primary/40 rounded px-1 py-0.5 text-sm tabular-nums"
                             value={item.cost_price ?? ''}
                             onChange={(e) => updateItem(item.tempId, 'cost_price', e.target.value ? parseFloat(e.target.value) : null)}
@@ -287,7 +287,7 @@ export function InventoryImportDialog({ open, onOpenChange }: Props) {
                       <td className="px-3 py-2">
                         <input
                           className="w-full bg-transparent border-0 focus:outline-none focus:ring-1 focus:ring-primary/40 rounded px-1 py-0.5 text-sm"
-                          placeholder="—"
+                          placeholder="-"
                           value={item.category ?? ''}
                           onChange={(e) => updateItem(item.tempId, 'category', e.target.value || null)}
                         />

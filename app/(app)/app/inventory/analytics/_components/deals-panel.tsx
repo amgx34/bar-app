@@ -72,7 +72,7 @@ export function DealsPanel({ data }: { data: DealsAnalytics }) {
         </CardTitle>
         <CardDescription>
           What each deal earns after the cost of what it pours. A deal trades margin
-          per unit for volume — this is whether that trade is paying off.
+          per unit for volume. This is whether that trade is paying off.
           {daysOfData > 0 && (
             <> Based on {daysOfData} {daysOfData === 1 ? 'day' : 'days'} of POS sales.</>
           )}
@@ -85,7 +85,7 @@ export function DealsPanel({ data }: { data: DealsAnalytics }) {
           <div className="rounded-lg border border-dashed border-border p-6 text-center">
             <p className="font-medium">No deals defined yet</p>
             <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
-              A deal is a POS item that rings up as one thing but pours several — a
+              A deal is a POS item that rings up as one thing but pours several: a
               bucket, a pitcher, a 2-for-1. Tell Rail what each is made of and it can
               show you what they actually cost you.
             </p>
@@ -130,7 +130,7 @@ export function DealsPanel({ data }: { data: DealsAnalytics }) {
                   : undefined} />
               <Stat
                 label="Margin"
-                value={summary.margin === null ? '—' : money0(summary.margin)}
+                value={summary.margin === null ? '-' : money0(summary.margin)}
                 sub={
                   summary.margin === null
                     ? 'Add component costs'
@@ -153,7 +153,7 @@ export function DealsPanel({ data }: { data: DealsAnalytics }) {
                   {summary.needsAttention.map((d) => (
                     <li key={d.bundleId} className="text-sm">
                       <span className="font-medium">{d.name}</span>
-                      <span className="text-muted-foreground"> — {d.verdictReason}</span>
+                      <span className="text-muted-foreground">: {d.verdictReason}</span>
                     </li>
                   ))}
                 </ul>
@@ -192,15 +192,15 @@ export function DealsPanel({ data }: { data: DealsAnalytics }) {
                         {Math.round(d.unitsSold).toLocaleString()}
                       </td>
                       <td className="hidden sm:table-cell px-3 py-2.5 text-right tabular-nums text-muted-foreground">
-                        {d.unitsPerDaySold > 0 ? d.unitsPerDaySold.toFixed(1) : '—'}
+                        {d.unitsPerDaySold > 0 ? d.unitsPerDaySold.toFixed(1) : '-'}
                       </td>
                       <td className="hidden sm:table-cell px-3 py-2.5 text-right tabular-nums">{money0(d.revenue)}</td>
                       <td className="hidden md:table-cell px-3 py-2.5 text-right tabular-nums text-muted-foreground">
-                        {d.costPerUnit === null ? '—' : money0(d.cost)}
+                        {d.costPerUnit === null ? '-' : money0(d.cost)}
                       </td>
                       <td className="px-3 py-2.5 text-right tabular-nums font-medium">
                         {d.margin === null ? (
-                          <span className="text-muted-foreground">—</span>
+                          <span className="text-muted-foreground">-</span>
                         ) : (
                           <span className={d.margin < 0 ? 'text-destructive' : 'text-primary'}>
                             {money0(d.margin)}

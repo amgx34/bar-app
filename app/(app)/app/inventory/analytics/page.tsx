@@ -39,7 +39,7 @@ export default async function InventoryAnalyticsPage() {
     { label: 'Inventory Value', value: fmtMoney(data.totalInventoryValue), sub: `${data.totalActiveItems} active items`, icon: Package, color: 'text-primary', bg: 'bg-primary/10' },
     { label: 'Par Compliance',  value: fmtPct(data.parCompliancePct), sub: `${data.lowStockCount} below par · ${data.outOfStockCount} out`, icon: Scale, color: data.parCompliancePct >= 80 ? 'text-emerald-600' : data.parCompliancePct >= 60 ? 'text-amber-600' : 'text-destructive', bg: data.parCompliancePct >= 80 ? 'bg-emerald-100 dark:bg-emerald-900/40' : data.parCompliancePct >= 60 ? 'bg-amber-100 dark:bg-amber-900/40' : 'bg-red-100 dark:bg-red-900/40' },
     { label: 'Shrinkage (30d)', value: fmtMoney(data.totalShrinkageCost30d), sub: 'spillage + comps + staff', icon: AlertTriangle, color: 'text-rose-600', bg: 'bg-rose-100 dark:bg-rose-900/40' },
-    { label: 'Avg Pour Cost',   value: data.avgPourCost > 0 ? `$${fmtDecimal(data.avgPourCost)}` : '—', sub: `across ${data.pourCosts.length} spirit SKUs`, icon: DollarSign, color: 'text-violet-600', bg: 'bg-violet-100 dark:bg-violet-900/40' },
+    { label: 'Avg Pour Cost',   value: data.avgPourCost > 0 ? `$${fmtDecimal(data.avgPourCost)}` : '-', sub: `across ${data.pourCosts.length} spirit SKUs`, icon: DollarSign, color: 'text-violet-600', bg: 'bg-violet-100 dark:bg-violet-900/40' },
   ];
 
   return (
@@ -121,7 +121,7 @@ export default async function InventoryAnalyticsPage() {
           <CardHeader className="pb-2">
             <div className="flex items-center gap-2"><Zap className="h-4 w-4 text-amber-500" /><CardTitle className="text-sm font-semibold">Fast Movers</CardTitle></div>
             <p className="text-xs text-muted-foreground">
-              Fastest moving over 30 days — POS sales plus logged losses. Stock on hand is not part of it.
+              Fastest moving over 30 days: POS sales plus logged losses. Stock on hand is not part of it.
             </p>
           </CardHeader>
           <CardContent><FastMoversChart data={data.fastMovers} /></CardContent>
@@ -186,7 +186,7 @@ export default async function InventoryAnalyticsPage() {
       {/* Shrinkage */}
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-sm font-semibold">Shrinkage by Reason</CardTitle><p className="text-xs text-muted-foreground">Last 90 days — estimated cost</p></CardHeader>
+          <CardHeader className="pb-2"><CardTitle className="text-sm font-semibold">Shrinkage by Reason</CardTitle><p className="text-xs text-muted-foreground">Last 90 days, estimated cost</p></CardHeader>
           <CardContent>
             <ShrinkagePie data={data.shrinkageByReason} />
             {data.shrinkageByReason.length > 0 && (
@@ -202,7 +202,7 @@ export default async function InventoryAnalyticsPage() {
           </CardContent>
         </Card>
         <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-sm font-semibold">Monthly Shrinkage Trend</CardTitle><p className="text-xs text-muted-foreground">Last 90 days — estimated cost</p></CardHeader>
+          <CardHeader className="pb-2"><CardTitle className="text-sm font-semibold">Monthly Shrinkage Trend</CardTitle><p className="text-xs text-muted-foreground">Last 90 days, estimated cost</p></CardHeader>
           <CardContent><MonthlyShrinkageChart data={data.monthlyShrinkage} /></CardContent>
         </Card>
       </div>
@@ -212,7 +212,7 @@ export default async function InventoryAnalyticsPage() {
         <Card>
           <CardHeader className="pb-3">
             <div className="flex items-center gap-2"><Turtle className="h-4 w-4 text-muted-foreground" /><CardTitle className="text-sm font-semibold">Slow Movers</CardTitle></div>
-            <p className="text-xs text-muted-foreground">Zero usage in last 30 days — consider reducing par or returning to rep</p>
+            <p className="text-xs text-muted-foreground">Zero usage in last 30 days. Consider reducing par or returning to rep</p>
           </CardHeader>
           <CardContent className="p-0">
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x">
@@ -230,12 +230,12 @@ export default async function InventoryAnalyticsPage() {
 
       {/* Top Value + Pour Cost */}
       <Card>
-        <CardHeader className="pb-2"><CardTitle className="text-sm font-semibold">Top 10 — Highest Stock Value</CardTitle><p className="text-xs text-muted-foreground">Current units × cost price</p></CardHeader>
+        <CardHeader className="pb-2"><CardTitle className="text-sm font-semibold">Top 10: Highest Stock Value</CardTitle><p className="text-xs text-muted-foreground">Current units × cost price</p></CardHeader>
         <CardContent><TopValueChart data={data.topValueItems} /></CardContent>
       </Card>
       <Card>
         <CardHeader className="pb-2">
-          <div className="flex items-center gap-2"><Scale className="h-4 w-4 text-primary" /><CardTitle className="text-sm font-semibold">Pour Cost Analysis — Spirits</CardTitle></div>
+          <div className="flex items-center gap-2"><Scale className="h-4 w-4 text-primary" /><CardTitle className="text-sm font-semibold">Pour Cost Analysis: Spirits</CardTitle></div>
           <p className="text-xs text-muted-foreground">Cost per standard pour by SKU. Set bottle size + pour size on inventory items to populate.</p>
         </CardHeader>
         <CardContent>

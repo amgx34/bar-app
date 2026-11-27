@@ -231,8 +231,8 @@ export function BarbackSettingsDialog({
                 <div className="bg-amber-400 h-full transition-all duration-150" style={{ width: `${value.barback_tip_pct}%` }} />
               </div>
               <div className="flex justify-between text-xs mt-1.5">
-                <span className="text-primary font-semibold">Bartenders — {bartenderPool}%</span>
-                <span className="text-amber-500 font-semibold">Barbacks — {value.barback_tip_pct}%</span>
+                <span className="text-primary font-semibold">Bartenders: {bartenderPool}%</span>
+                <span className="text-amber-500 font-semibold">Barbacks: {value.barback_tip_pct}%</span>
               </div>
             </div>
 
@@ -291,7 +291,7 @@ export function BarbackSettingsDialog({
                         value={tier.minCount}
                         onChange={(e) => setTier(i, { minCount: Math.max(1, Math.round(Number(e.target.value) || 1)) })}
                         className="w-16 tabular-nums"
-                        aria-label={`Tier ${i + 1} — barbacks working`}
+                        aria-label={`Tier ${i + 1}: barbacks working`}
                       />
                       <span className="text-sm text-muted-foreground">or more</span>
                     </div>
@@ -304,7 +304,7 @@ export function BarbackSettingsDialog({
                         value={tier.pct}
                         onChange={(e) => setTier(i, { pct: Math.min(50, Math.max(0, Number(e.target.value))) })}
                         className="w-16 tabular-nums"
-                        aria-label={`Tier ${i + 1} — cut of tips`}
+                        aria-label={`Tier ${i + 1}: cut of tips`}
                       />
                       <span className="text-sm text-muted-foreground">%</span>
                     </div>
@@ -331,7 +331,7 @@ export function BarbackSettingsDialog({
                 <p className="text-xs text-muted-foreground">
                   The highest row at or below the night&rsquo;s headcount wins, so the last
                   row means &ldquo;that many or more&rdquo;. Barbacks paid an hourly wage still
-                  count toward the headcount &mdash; their share returns to the bartenders.
+                  count toward the headcount. Their share returns to the bartenders.
                 </p>
               </div>
             )}

@@ -109,7 +109,7 @@ export function AddToShiftDialog({
         <DialogHeader>
           <DialogTitle>Add someone to a shift</DialogTitle>
           <DialogDescription>
-            For a night somebody worked but the POS has no record of — a missed
+            For a night somebody worked but the POS has no record of, a missed
             clock-in, or a shift logged against the wrong person. Recorded with your
             name and reason like any other adjustment.
           </DialogDescription>
@@ -138,7 +138,7 @@ export function AddToShiftDialog({
                 {entries.map((r) => (
                   <SelectItem key={r.employeeId} value={r.employeeId}>
                     {r.name}
-                    {r.onShift ? ` — already ${r.hours.toFixed(2)} hrs` : ''}
+                    {r.onShift ? `, already ${r.hours.toFixed(2)} hrs` : ''}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -175,7 +175,7 @@ export function AddToShiftDialog({
           </div>
 
           <p className="text-xs text-muted-foreground">
-            Both boxes count as hours worked &mdash; overtime is worked out across the
+            Both boxes count as hours worked. Overtime is worked out across the
             whole week, on anything past 40 hours.
           </p>
 

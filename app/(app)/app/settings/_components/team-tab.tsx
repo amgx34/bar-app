@@ -93,7 +93,7 @@ export function TeamTab({
       const res = await addTeamMember({ email, password, role });
       toast.success(
         res.status === 'created'
-          ? `Added ${res.email} — share the temporary password so they can log in.`
+          ? `Added ${res.email}. Share the temporary password so they can log in.`
           : `${res.email} already had an account and was added to this bar.`,
       );
       setEmail(''); setPassword(''); setRole('manager');
@@ -151,7 +151,7 @@ export function TeamTab({
         </div>
         <p className="text-xs text-muted-foreground">
           Staff use this code to request access to their own hours and pay. It is
-          not a password — every request still needs your approval on the
+          not a password. Every request still needs your approval on the
           Employees screen.
         </p>
 
@@ -251,7 +251,7 @@ export function TeamTab({
             <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-widest">Add a Teammate</h3>
             <p className="mt-1 text-xs text-muted-foreground">
               Creates a login and grants access to <span className="font-medium">this bar</span>.
-              Share the temporary password — they can change it after logging in.
+              Share the temporary password. They can change it after logging in.
             </p>
           </div>
 

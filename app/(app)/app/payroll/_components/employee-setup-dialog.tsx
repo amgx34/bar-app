@@ -39,7 +39,7 @@ const TIP_MODE_INFO: Record<string, string> = {
   individual: 'Each employee keeps their own tracked tips (requires per-employee tip data in Z report imports)',
   sales_pct: "Tips are distributed based on each employee's sales percentage from Z report data",
   barback: 'Shares the barback cut of each night’s tip pool. How big that cut is, whether it grows when more barbacks work, and how it is divided between them are set in Settings → Tip & Pay',
-  no_tip: 'Employee receives no tip payout — completely excluded from all tip calculations',
+  no_tip: 'Employee receives no tip payout: completely excluded from all tip calculations',
 };
 
 interface EmployeeSetupDialogProps {
@@ -290,14 +290,14 @@ export default function EmployeeSetupDialog({
                     <SelectContent>
                       <SelectItem value="percentage">Hourly wage + share of tips</SelectItem>
                       <SelectItem value="hourly">Hourly wage only</SelectItem>
-                      <SelectItem value="tips_only">Tips only — no hourly wage</SelectItem>
+                      <SelectItem value="tips_only">Tips only, no hourly wage</SelectItem>
                     </SelectContent>
                   </Select>
                   <div className="flex gap-2 rounded-lg bg-muted p-3 text-sm">
                     <Info className="mt-0.5 h-4 w-4 flex-shrink-0 text-muted-foreground" />
                     <p className="text-muted-foreground">
                       {formData.payType === 'hourly'
-                        ? 'Paid their hourly rate and nothing from the tip pool. A barback on this arrangement still holds their slot — their share goes back to the bartenders rather than to the other barbacks.'
+                        ? 'Paid their hourly rate and nothing from the tip pool. A barback on this arrangement still holds their slot. Their share goes back to the bartenders rather than to the other barbacks.'
                         : formData.payType === 'tips_only'
                         ? 'Paid out of the tip pool only, with no wage for the hours they work. Their hours are still recorded, because both pools are split by hours worked.'
                         : 'Paid their hourly rate plus their share of the tips. This is the default.'}

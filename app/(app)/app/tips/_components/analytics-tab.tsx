@@ -68,7 +68,7 @@ export default function AnalyticsTab({
                     {flaggedCount} bartender{flaggedCount > 1 ? 's' : ''} flagged for unusual tip %
                   </p>
                   <p className="text-xs text-yellow-500/80 mt-0.5">
-                    Average tip % is 2+ standard deviations above the bar average — click to review
+                    Average tip % is 2+ standard deviations above the bar average, click to review
                   </p>
                 </div>
                 <span className="text-xs text-yellow-500 font-medium">View Flags →</span>
@@ -82,7 +82,7 @@ export default function AnalyticsTab({
               <div className="px-5 py-4 border-b flex items-center justify-between">
                 <h2 className="text-sm font-semibold flex items-center gap-2">
                   <TrendingUp className="h-4 w-4 text-muted-foreground" />
-                  Nightly Tip % — Last {nightlyHistory.length} Nights
+                  Nightly Tip %, Last {nightlyHistory.length} Nights
                 </h2>
                 <span className="text-xs text-muted-foreground">avg {(avgNightlyTipPct * 100).toFixed(1)}%</span>
               </div>

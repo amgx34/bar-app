@@ -50,7 +50,7 @@ async function assertNotLastOwner(admin: Admin, orgId: string, userId: string) {
 
   const ownerIds = (owners ?? []).map((o) => o.user_id);
   if (ownerIds.length <= 1 && ownerIds.includes(userId)) {
-    throw new Error('You can’t remove or demote the last owner — promote someone else first');
+    throw new Error('You can’t remove or demote the last owner. Promote someone else first');
   }
 }
 

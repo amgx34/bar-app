@@ -34,7 +34,7 @@ function validate(
   if (mode !== 'opener') {
     const reason = fields.reason.trim();
     if (reason.length === 0) {
-      return 'Give a reason for this change — it is shown in the adjustment log and on the pay stub query later.';
+      return 'Give a reason for this change. It is shown in the adjustment log and on the pay stub query later.';
     }
     if (reason.length < REASON_MIN) {
       return `That reason is too short. Write at least ${REASON_MIN} characters saying what happened.`;
@@ -202,7 +202,7 @@ export function AdjustDialog({
           // operator that the button does something it did not do.
           return wasLocked
             ? `${entry!.employeeName}'s shift released to the POS`
-            : 'That shift was already following the POS — nothing to unlock.';
+            : 'That shift was already following the POS, nothing to unlock.';
         },
         `${entry.employeeName}'s shift released to the POS`,
       );
@@ -315,7 +315,7 @@ export function AdjustDialog({
               </div>
               <p className="text-xs text-muted-foreground">
                 Replaces what the POS recorded for that night. The original figure
-                is kept in the log. Both boxes count as hours worked &mdash; overtime
+                is kept in the log. Both boxes count as hours worked. Overtime
                 is worked out across the whole week, on anything past 40 hours.
               </p>
             </>
@@ -377,7 +377,7 @@ export function AdjustDialog({
 
           {mode === 'remove' && (
             <p className="text-sm text-muted-foreground">
-              Sets {entry.employeeName}&rsquo;s hours to zero for that night — for a
+              Sets {entry.employeeName}&rsquo;s hours to zero for that night, for a
               missed clock-out, or a shift the POS logged against the wrong person.
               The row stays with your reason attached, so the next POS sync cannot
               quietly put the hours back.
@@ -387,7 +387,7 @@ export function AdjustDialog({
           {mode === 'revert' && (
             <p className="text-sm text-muted-foreground">
               Hands this night back to the POS. Corrected hours are frozen so the
-              2Touch sync cannot overwrite them &mdash; use this once the POS itself
+              2Touch sync cannot overwrite them. Use this once the POS itself
               has been fixed and you want its figures again.
               <strong className="text-foreground"> The next sync may change what
               {' '}{entry.employeeName} is paid for that night.</strong>
@@ -424,7 +424,7 @@ export function AdjustDialog({
                 className={`text-xs ${touched && reasonMissing ? 'text-destructive' : 'text-muted-foreground'}`}
               >
                 {touched && reasonMissing
-                  ? `Required — at least ${REASON_MIN} characters.`
+                  ? `Required, at least ${REASON_MIN} characters.`
                   : 'Required. Recorded against your name so this change can be explained later.'}
               </p>
             </div>

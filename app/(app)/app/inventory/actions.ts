@@ -415,7 +415,7 @@ export async function importInventoryItems(
             item_id: item.existingId,
             quantity: Math.abs(delta),
             reason: 'delivery',
-            note: `Imported — ${stockMode === 'set' ? `count set to ${newStock}` : `+${delta}`}`,
+            note: `Imported: ${stockMode === 'set' ? `count set to ${newStock}` : `+${delta}`}`,
           });
         }
 

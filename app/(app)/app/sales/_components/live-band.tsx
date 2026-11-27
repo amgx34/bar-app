@@ -15,7 +15,7 @@ function BandStat({ label, value }: { label: string; value: string | null }) {
       <p className="truncate text-[11px] font-medium uppercase tracking-widest text-muted-foreground">
         {label}
       </p>
-      <p className="mt-0.5 text-xl font-bold tabular-nums sm:text-2xl">{value ?? '—'}</p>
+      <p className="mt-0.5 text-xl font-bold tabular-nums sm:text-2xl">{value ?? '-'}</p>
     </div>
   );
 }
@@ -135,7 +135,7 @@ export function LiveBand({
             {/* Said out loud: one night is an anecdote, not a baseline. */}
             {baseline.thin && (
               <span className="ml-1 text-muted-foreground">
-                — thin sample, treat with caution
+                (thin sample, treat with caution)
               </span>
             )}
           </span>

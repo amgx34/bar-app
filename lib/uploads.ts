@@ -45,7 +45,7 @@ export function assertParsableTextUpload(
   const bytes = new TextEncoder().encode(content).length;
   if (bytes > MAX_IMPORT_BYTES) {
     throw new InvalidUploadError(
-      `That file is ${(bytes / 1024 / 1024).toFixed(1)}MB. Imports are limited to ${MAX_IMPORT_BYTES / 1024 / 1024}MB — check you selected the right file.`,
+      `That file is ${(bytes / 1024 / 1024).toFixed(1)}MB. Imports are limited to ${MAX_IMPORT_BYTES / 1024 / 1024}MB. Check you selected the right file.`,
     );
   }
 

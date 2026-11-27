@@ -5,7 +5,7 @@ import type { PeriodDelta } from '@/lib/pos/deltas';
 export const money = (n: number) =>
   n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 });
 
-export const pct = (n: number | null) => (n === null ? '—' : `${n.toFixed(1)}%`);
+export const pct = (n: number | null) => (n === null ? '-' : `${n.toFixed(1)}%`);
 
 /** One headline figure. */
 export function Stat({
@@ -80,8 +80,8 @@ export function CostCoverageNotice({
       <p className="text-muted-foreground">
         <span className="font-medium text-foreground">
           {itemsMissingCost} item{itemsMissingCost === 1 ? '' : 's'} have no cost price
-        </span>{' '}
-        — {money(revenueMissingCost)} of revenue ({share.toFixed(0)}%) is counted with nothing
+        </span>:{' '}
+        {money(revenueMissingCost)} of revenue ({share.toFixed(0)}%) is counted with nothing
         against it, so every margin below is <span className="font-medium">overstated</span>.
         Set costs on the inventory item to fix it.
         {topUncosted.length > 0 && (

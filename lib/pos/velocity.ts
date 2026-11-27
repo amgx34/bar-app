@@ -202,10 +202,10 @@ export function topSellers(velocity: ItemVelocity[], limit = 10): ItemVelocity[]
  */
 export function emptyReason(hasSales: boolean, hasUsageLogs: boolean): string {
   if (!hasSales && !hasUsageLogs) {
-    return 'No POS sales and no logged stock adjustments in this period. Movement is measured by what sells and what gets logged as lost — not by what is on the shelf.';
+    return 'No POS sales and no logged stock adjustments in this period. Movement is measured by what sells and what gets logged as lost. Not by what is on the shelf.';
   }
   if (!hasSales) {
     return 'No POS sales recorded for this period. Only hand-logged adjustments are being counted.';
   }
-  return 'No matching inventory items for the POS sales in this period — check that item names line up with your inventory.';
+  return 'No matching inventory items for the POS sales in this period. Check that item names line up with your inventory.';
 }

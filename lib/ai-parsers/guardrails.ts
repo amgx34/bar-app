@@ -45,7 +45,7 @@ export class AiInputTooLargeError extends Error {
 export class AiUnavailableError extends Error {
   constructor() {
     super(
-      'The automatic reader is unavailable right now. Your text has been kept — ' +
+      'The automatic reader is unavailable right now. Your text has been kept. ' +
       'try again in a few minutes, or enter the totals manually.',
     );
     this.name = 'AiUnavailableError';

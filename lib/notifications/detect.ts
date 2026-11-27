@@ -109,7 +109,7 @@ export function detectZReportClosed(day: ZDay): NotificationDraft | null {
   return {
     eventType: 'sales.z_report_closed',
     title:     `Last night: ${money(day.total_sales)}`,
-    body:      parts.join(' — '),
+    body:      parts.join('. '),
     link:      '/app/sales',
     payload:   { reportDate: day.report_date, totalSales: day.total_sales },
     dedupeKey: `sales.z_report_closed:${day.report_date}`,
@@ -199,7 +199,7 @@ export function detectSalesTax(
   return {
     eventType: 'sales.tax_daily',
     title:     `Set aside ${money(split.tax)} in sales tax`,
-    body:      `From ${money(split.gross ?? day.total_sales)} taken last night — ${money(split.net)} of it is yours.`,
+    body:      `From ${money(split.gross ?? day.total_sales)} taken last night. ${money(split.net)} of it is yours.`,
     link:      '/app/books',
     payload:   { reportDate: day.report_date, tax: split.tax, net: split.net, gross: split.gross },
     dedupeKey: `sales.tax_daily:${day.report_date}`,

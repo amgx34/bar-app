@@ -101,7 +101,7 @@ export function StockAdjustDialog({ open, onOpenChange, item, onOptimisticStock 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[440px]">
         <DialogHeader>
-          <DialogTitle>Adjust stock — {item.name}</DialogTitle>
+          <DialogTitle>Adjust stock: {item.name}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">

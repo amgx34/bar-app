@@ -37,7 +37,7 @@ interface Props {
 }
 
 const DEPOSIT_TYPES = [
-  { value: 'full', label: 'Full paycheck — 100% deposited here' },
+  { value: 'full', label: 'Full paycheck, 100% deposited here' },
   { value: 'percentage', label: 'Percentage split' },
   { value: 'fixed_amount', label: 'Fixed amount (remainder elsewhere)' },
 ] as const;
@@ -182,7 +182,7 @@ export function DirectDepositDialog({
               <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-4 space-y-1">
                 <p className="text-sm font-medium text-red-700 dark:text-red-300">Remove this account?</p>
                 <p className="text-sm text-muted-foreground">
-                  {existingAccount.bank_name} — {existingAccount.account_type} ••••{existingAccount.account_last4}
+                  {existingAccount.bank_name}, {existingAccount.account_type} ••••{existingAccount.account_last4}
                 </p>
                 <p className="text-xs text-muted-foreground mt-2">
                   You will receive an SMS code to confirm this removal.

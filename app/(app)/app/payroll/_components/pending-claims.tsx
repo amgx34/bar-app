@@ -95,7 +95,7 @@ export function PendingClaims({
                 {/* Said plainly when we could not resolve it. */}
                 {claim.employeeName
                   ? `Matches ${claim.employeeName}`
-                  : 'Two people share this name — pick which one'}
+                  : 'Two people share this name. Pick which one'}
                 {' · '}
                 {new Date(claim.requestedAt).toLocaleDateString()}
               </p>

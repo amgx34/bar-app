@@ -187,7 +187,7 @@ export function InventoryDashboard({
             </CardHeader>
             <CardContent>
               {topSellers.length === 0 ? (
-                <p className="text-xs text-muted-foreground py-4 text-center">No POS sales recorded yet — this counts what sold through the POS</p>
+                <p className="text-xs text-muted-foreground py-4 text-center">No POS sales recorded yet. This counts what sold through the POS</p>
               ) : (
                 <>
                 <div className="sm:hidden">

@@ -136,7 +136,7 @@ export function describePour(
 
   let warning: string | null = null;
   if (pourOz !== null && !hasBottle) {
-    warning = 'Pour size set, but no container size — this still deducts one whole unit per sale.';
+    warning = 'Pour size set, but no container size, this still deducts one whole unit per sale.';
   } else if (pourOz !== null && hasBottle && (pourOz * ML_PER_OZ) > bottleMl) {
     warning = 'The pour is larger than the container. Check both figures.';
   }

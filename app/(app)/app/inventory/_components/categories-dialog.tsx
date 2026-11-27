@@ -104,7 +104,7 @@ export function CategoriesDialog({ open, onOpenChange, categories }: Props) {
           <DialogTitle>Categories</DialogTitle>
           <DialogDescription>
             How each category is counted decides your pour cost. Napkins and cups are
-            a real cost, but they are not poured — classing them as Supplies keeps
+            a real cost, but they are not poured; classing them as Supplies keeps
             them out of the ratio while still subtracting them from profit.
           </DialogDescription>
         </DialogHeader>
@@ -202,8 +202,8 @@ export function CategoriesDialog({ open, onOpenChange, categories }: Props) {
                       <p className="mt-1.5 pl-1 pr-10 text-xs text-muted-foreground">
                         <span className="font-medium text-foreground">
                           {COST_TYPE_LABEL[costType]}
-                        </span>{' '}
-                        — {COST_TYPE_HELP[costType]}
+                        </span>:{' '}
+                        {COST_TYPE_HELP[costType]}
                       </p>
                     )}
                   </li>
@@ -220,7 +220,7 @@ export function CategoriesDialog({ open, onOpenChange, categories }: Props) {
           </p>
 
           <p className="text-xs text-muted-foreground">
-            Changes apply to the Books page immediately, including past periods —
+            Changes apply to the Books page immediately, including past periods,
             reclassifying restates history rather than only affecting new purchases.
           </p>
         </div>

@@ -300,6 +300,6 @@ export function assessSyncHealth(
     lastSyncAt,
     message: api
       ? `${name} is syncing normally. Last synced ${describeAge(minutesAgo)}.`
-      : `Syncing normally — last checked in ${describeAge(minutesAgo)}.`,
+      : `Syncing normally. Last checked in ${describeAge(minutesAgo)}.`,
   };
 }

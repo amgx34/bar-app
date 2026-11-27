@@ -141,7 +141,7 @@ export function GeneralTab({ orgName, role, settings }: Props) {
                 <span className="text-sm">{form.bar_state || 'Select state'}</span>
               </SelectTrigger>
               <SelectContent className="max-h-60">
-                <SelectItem value="none">— None —</SelectItem>
+                <SelectItem value="none">None</SelectItem>
                 {US_STATES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
               </SelectContent>
             </Select>
@@ -162,7 +162,7 @@ export function GeneralTab({ orgName, role, settings }: Props) {
           <p className="text-xs text-muted-foreground mt-1">
             Sales tax is money you hold for the state, not income. Set these and the Books
             page separates it from profit. Leave them blank and Books shows your POS
-            figures as-is rather than guessing — a wrong guess here would overstate what
+            figures as-is rather than guessing. A wrong guess here would overstate what
             the bar actually keeps.
           </p>
         </div>
@@ -175,7 +175,7 @@ export function GeneralTab({ orgName, role, settings }: Props) {
           <div className="rounded-lg border border-border bg-muted/40 p-3 space-y-2">
             <p className="text-sm">
               <span className="font-medium">{suggestion.state} base rate: {suggestion.baseRate}%</span>
-              <span className="text-muted-foreground"> — {suggestion.note}</span>
+              <span className="text-muted-foreground">: {suggestion.note}</span>
             </p>
 
             {suggestion.localExample && (
@@ -225,9 +225,9 @@ export function GeneralTab({ orgName, role, settings }: Props) {
               onChange={(e) => setForm({ ...form, pos_prices_include_tax: e.target.value })}
               className="flex h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <option value="">Not set — no split shown</option>
-              <option value="yes">Yes — totals include tax</option>
-              <option value="no">No — tax is added on top</option>
+              <option value="">Not set: no split shown</option>
+              <option value="yes">Yes: totals include tax</option>
+              <option value="no">No: tax is added on top</option>
             </select>
             <p className="text-xs text-muted-foreground">
               Check a Z report against a receipt if you are unsure. A POS
@@ -244,7 +244,7 @@ export function GeneralTab({ orgName, role, settings }: Props) {
           <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-widest">Payroll &amp; ACH Direct Deposit</h3>
           <p className="text-xs text-muted-foreground mt-1">
             Used to generate NACHA files for direct deposit. Upload the file to your bank&rsquo;s
-            business portal (Chase ACH Manager, BofA CashPro, etc.) — no third-party service needed.
+            business portal (Chase ACH Manager, BofA CashPro, etc.), no third-party service needed.
           </p>
         </div>
 
@@ -300,7 +300,7 @@ export function GeneralTab({ orgName, role, settings }: Props) {
               onChange={(e) => setForm({ ...form, nacha_company_name: e.target.value })}
               disabled={!canEdit}
             />
-            <p className="text-xs text-muted-foreground">Max 16 chars — shown on employee bank statements</p>
+            <p className="text-xs text-muted-foreground">Max 16 chars, shown on employee bank statements</p>
           </div>
         </div>
       </div>

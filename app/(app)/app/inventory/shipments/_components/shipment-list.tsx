@@ -140,7 +140,7 @@ export function ShipmentList({
                     {s.invoiceNumber ? `#${s.invoiceNumber} · ` : ''}{s.lineCount} lines
                   </span>
                 </TableCell>
-                <TableCell className="hidden text-muted-foreground sm:table-cell">{s.invoiceNumber ?? '—'}</TableCell>
+                <TableCell className="hidden text-muted-foreground sm:table-cell">{s.invoiceNumber ?? '-'}</TableCell>
                 <TableCell className="hidden text-right tabular-nums sm:table-cell">{s.lineCount}</TableCell>
                 <TableCell className="text-right tabular-nums font-medium">
                   {/* A voided total is reversed out of the books: strike it and
@@ -157,7 +157,7 @@ export function ShipmentList({
                 </TableCell>
                 <TableCell className="text-right tabular-nums">
                   {s.invoiceTotal === null ? (
-                    <span className="text-muted-foreground">—</span>
+                    <span className="text-muted-foreground">-</span>
                   ) : (
                     <div className="flex flex-col items-end">
                       <span className={s.voided ? 'text-muted-foreground line-through' : undefined}>{money(s.invoiceTotal)}</span>
@@ -169,7 +169,7 @@ export function ShipmentList({
                         // differently at a glance.
                         <span
                           className="text-xs font-medium text-amber-600 dark:text-amber-400"
-                          title="Invoice total minus computed total — does not tie out to the invoice"
+                          title="Invoice total minus computed total, does not tie out to the invoice"
                         >
                           {discrepancy > 0 ? '+' : ''}
                           {money(discrepancy)} off

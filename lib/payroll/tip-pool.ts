@@ -84,7 +84,7 @@ export function tipExclusionReason(emp: TipParticipant): string | null {
   if (mode === 'individual') return 'Keeps their own tips';
   if (mode === 'sales_pct') return 'Paid a percentage of sales';
   if (role !== null && NON_POOL_ROLES.has(role)) {
-    return `${role[0].toUpperCase()}${role.slice(1)} — not in the tip pool`;
+    return `${role[0].toUpperCase()}${role.slice(1)}: not in the tip pool`;
   }
   return 'Not in the tip pool';
 }

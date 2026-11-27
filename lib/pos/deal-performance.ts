@@ -120,7 +120,7 @@ function judge(
   if (unitsSold < MIN_UNITS_FOR_VERDICT) {
     return {
       verdict: 'unproven',
-      reason: `Only ${unitsSold} sold so far — too few to judge.`,
+      reason: `Only ${unitsSold} sold so far, too few to judge.`,
     };
   }
 
@@ -136,7 +136,7 @@ function judge(
   if (marginPct < 0) {
     return {
       verdict: 'low-margin',
-      reason: `Selling below cost — every one loses ${Math.abs(marginPct).toFixed(0)}% of its price.`,
+      reason: `Selling below cost. Every one loses ${Math.abs(marginPct).toFixed(0)}% of its price.`,
     };
   }
 
@@ -150,14 +150,14 @@ function judge(
   if (unitsPerDaySold < SLOW_UNITS_PER_DAY) {
     return {
       verdict: 'slow',
-      reason: `Good margin at ${marginPct.toFixed(0)}%, but under one a day — it is not pulling people in.`,
+      reason: `Good margin at ${marginPct.toFixed(0)}%, but under one a day, it is not pulling people in.`,
     };
   }
 
   if (marginPct >= 50 && unitsPerDaySold >= SLOW_UNITS_PER_DAY * 3) {
     return {
       verdict: 'strong',
-      reason: `${marginPct.toFixed(0)}% margin at ${unitsPerDaySold.toFixed(1)} a day — keep it.`,
+      reason: `${marginPct.toFixed(0)}% margin at ${unitsPerDaySold.toFixed(1)} a day. Keep it.`,
     };
   }
 

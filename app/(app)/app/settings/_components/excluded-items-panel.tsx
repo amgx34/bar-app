@@ -76,8 +76,8 @@ export function ExcludedItemsPanel({ items, suggestions, canEdit }: Props) {
         </CardTitle>
         <CardDescription>
           Your POS lists everything that rings up, including deals and combos like
-          &ldquo;Bucket of 5&rdquo; or &ldquo;2-for-1 Well&rdquo;. Those are prices, not stock —
-          excluding them keeps phantom items out of inventory and stops them skewing par
+          &ldquo;Bucket of 5&rdquo; or &ldquo;2-for-1 Well&rdquo;. Those are prices, not stock.
+          Excluding them keeps phantom items out of inventory and stops them skewing par
           levels.
         </CardDescription>
       </CardHeader>
@@ -90,7 +90,7 @@ export function ExcludedItemsPanel({ items, suggestions, canEdit }: Props) {
               These look like deals
             </p>
             <p className="text-xs text-muted-foreground mt-1">
-              Matched on name only — check each one before excluding it.
+              Matched on name only. Check each one before excluding it.
             </p>
             <ul className="flex flex-wrap gap-2 mt-3">
               {visibleSuggestions.map((s) => (

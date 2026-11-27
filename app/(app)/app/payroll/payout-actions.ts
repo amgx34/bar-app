@@ -223,7 +223,7 @@ export async function markPaid(input: {
       ok: false,
       error:
         `That is more than has been earned. ${money(earnedSoFar)} earned so far, ` +
-        `${money(alreadyPaid)} already paid — ${money(capacity)} available.`,
+        `${money(alreadyPaid)} already paid, ${money(capacity)} available.`,
     };
   }
 
@@ -370,7 +370,7 @@ export async function markManyPaid(input: {
   if (missingKey) {
     return {
       ok: false,
-      error: `No idempotency key for ${missingKey.employeeName} — reopen the dialog and try again.`,
+      error: `No idempotency key for ${missingKey.employeeName}. Reopen the dialog and try again.`,
       ...empty,
     };
   }

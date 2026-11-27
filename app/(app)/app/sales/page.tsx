@@ -341,13 +341,13 @@ export default async function SalesPage({
                             {Math.round(i.unitsSold).toLocaleString()}
                           </td>
                           <td className="hidden px-3 py-2.5 text-right tabular-nums text-muted-foreground sm:table-cell">
-                            {i.costPerDrink === null ? '—' : `$${i.costPerDrink.toFixed(3)}`}
+                            {i.costPerDrink === null ? '-' : `$${i.costPerDrink.toFixed(3)}`}
                           </td>
                           <td className="hidden px-3 py-2.5 text-right tabular-nums text-muted-foreground md:table-cell">
                             {money(i.revenue)}
                           </td>
                           <td className="px-3 py-2.5 text-right tabular-nums font-medium">
-                            {i.margin === null ? '—' : money(i.margin)}
+                            {i.margin === null ? '-' : money(i.margin)}
                           </td>
                           <td
                             className={cn(
@@ -370,7 +370,7 @@ export default async function SalesPage({
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-semibold">Slow movers</CardTitle>
               <p className="text-xs text-muted-foreground">
-                What to stop ordering — dead stock first, then the slowest sellers.
+                What to stop ordering: dead stock first, then the slowest sellers.
               </p>
             </CardHeader>
             <CardContent>

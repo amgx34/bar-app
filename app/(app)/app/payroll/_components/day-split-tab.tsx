@@ -149,7 +149,7 @@ function describeBonus(type: OpenerBonusConfig['type'], value: number): string {
   if (type === 'none' || !(value > 0)) return 'No opener bonus set';
   if (type === 'fixed')      return `${formatMoney(value)} off the bartender pool`;
   if (type === 'percentage') return `${value}% of the bartender pool`;
-  return `${value} extra paid hours — paid by the bar, not from tips`;
+  return `${value} extra paid hours, paid by the bar, not from tips`;
 }
 
 // ── What this night cost in wages ──────────────────────────────────────────────
@@ -331,7 +331,7 @@ export default function DaySplitTab({
   // removals and less what staff keep themselves. The barback cut is taken from it.
   const poolBase = data ? data.totalTips - data.removedTips - data.keptTips : 0;
   const pctOfPool = (n: number) =>
-    data && poolBase > 0 ? `${((n / poolBase) * 100).toFixed(0)}% of the ${formatMoney(poolBase)} shared pool` : '—';
+    data && poolBase > 0 ? `${((n / poolBase) * 100).toFixed(0)}% of the ${formatMoney(poolBase)} shared pool` : '-';
 
   const bartenders = (data?.employees ?? []).filter((e) => e.tipRole === 'pool');
   const barbacks   = (data?.employees ?? []).filter((e) => e.tipRole === 'barback');
@@ -407,7 +407,7 @@ export default function DaySplitTab({
           {/* Said plainly rather than left for somebody to discover by adding
               up seven nights and finding they miss the week. */}
           <p className="col-span-2 text-xs text-muted-foreground sm:col-span-4">
-            Wages are at base rate — overtime is worked out across the whole week,
+            Wages are at base rate; overtime is worked out across the whole week,
             so it shows on the Week and Month views rather than on one night.
           </p>
         </div>
@@ -469,7 +469,7 @@ export default function DaySplitTab({
                   dollar figure here would be a guess presented as a fact. */}
               <p className={`text-2xl font-bold tabular-nums mt-1 ${hasOpener && (openerPool > 0 || bonusHoursEach > 0) ? 'text-amber-700 dark:text-amber-300' : 'text-muted-foreground'}`}>
                 {bonusType === 'hours'
-                  ? (hasOpener ? `+${bonusHoursEach} hrs` : '—')
+                  ? (hasOpener ? `+${bonusHoursEach} hrs` : '-')
                   : `${formatMoney(openerPool)}`}
               </p>
               <p className="text-xs text-muted-foreground">{describeBonus(bonusType, bonusValue)}</p>
@@ -489,7 +489,7 @@ export default function DaySplitTab({
           {bartenders.length > 0 && (
             <div className="space-y-2">
               <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
-                Bartenders — {pctOfPool(bartenderPool)}, shared by hours
+                Bartenders: {pctOfPool(bartenderPool)}, shared by hours
               </h3>
               <div className="overflow-x-auto rounded-xl border">
                 <table className="w-full text-sm">
@@ -535,7 +535,7 @@ export default function DaySplitTab({
                             />
                           </td>
                           <td className="px-3 py-3 sm:px-4 text-right tabular-nums font-semibold text-primary">
-                            {active ? `${formatMoney((shares[emp.id] ?? 0))}` : '—'}
+                            {active ? `${formatMoney((shares[emp.id] ?? 0))}` : '-'}
                           </td>
                           <td className="px-3 py-3 sm:px-4 text-center">
                             <button
@@ -563,7 +563,7 @@ export default function DaySplitTab({
           {barbacks.length > 0 && (
             <div className="space-y-2">
               <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
-                Barbacks — {(appliedFraction * 100).toFixed(0)}% of the {formatMoney(poolBase)} shared pool,{' '}
+                Barbacks: {(appliedFraction * 100).toFixed(0)}% of the {formatMoney(poolBase)} shared pool,{' '}
                 {data.barbackSplitMethod === 'hours' ? 'split by hours' : 'split equally'}
                 {/* Only worth saying when the cut DEPENDS on the headcount —
                     otherwise it reads as a rule that is not actually running. */}
@@ -593,7 +593,7 @@ export default function DaySplitTab({
                             <HoursCell employee={emp} canEdit={canEdit} onEdit={setEditing} />
                           </td>
                           <td className="px-3 py-3 sm:px-4 text-right tabular-nums font-semibold text-cyan-700 dark:text-cyan-300">
-                            {active ? `${formatMoney((shares[emp.id] ?? 0))}` : '—'}
+                            {active ? `${formatMoney((shares[emp.id] ?? 0))}` : '-'}
                           </td>
                           <td className="px-3 py-3 sm:px-4 text-center">
                             <button
@@ -659,7 +659,7 @@ export default function DaySplitTab({
                 ))}
               </div>
               <p className="text-xs text-muted-foreground">
-                Their hours are still paid — this only affects the nightly tip
+                Their hours are still paid. This only affects the nightly tip
                 split. Change it under Payroll &rarr; Employees.
               </p>
             </div>
@@ -671,7 +671,7 @@ export default function DaySplitTab({
             <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-sm">
               The opener bonus is set to <strong>{bonusHoursEach} extra paid hours</strong>.
               That is paid by the bar at the opener&rsquo;s own hourly rate, so it does
-              not come out of the tips above &mdash; it is added to their hours on the
+              not come out of the tips above. It is added to their hours on the
               pay run. Mark the opener on the Payroll tab for it to be applied.
             </div>
           )}
@@ -692,7 +692,7 @@ export default function DaySplitTab({
       {/* No tips warning */}
           {data.totalTips === 0 && (
             <div className="rounded-lg border border-yellow-500/30 bg-yellow-500/10 p-4 text-sm text-accent-text">
-              No tip data for this date — import a Z report to see tip distributions.
+              No tip data for this date. Import a Z report to see tip distributions.
             </div>
           )}
         </>

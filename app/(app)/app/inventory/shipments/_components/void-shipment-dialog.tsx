@@ -76,7 +76,7 @@ export function VoidShipmentDialog({
                 This reverses the stock {shipment.vendorName}
                 {shipment.invoiceNumber ? `'s invoice #${shipment.invoiceNumber}` : "'s invoice"}{' '}
                 added, and removes {money(shipment.computedTotal)} from the books. The invoice stays
-                on record as voided — to fix a mistake, void it and log the shipment again.
+                on record as voided. To fix a mistake, void it and log the shipment again.
               </>
             )}
           </AlertDialogDescription>

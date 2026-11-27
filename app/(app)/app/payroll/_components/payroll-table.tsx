@@ -275,7 +275,7 @@ export default function PayrollTable({
                   <div className="flex justify-between">
                     <dt className="text-muted-foreground">Eff. /hr</dt>
                     <dd className="tabular-nums">
-                      {entry.totalHours > 0 ? fmt(entry.effectiveHourlyRate) : '—'}
+                      {entry.totalHours > 0 ? fmt(entry.effectiveHourlyRate) : '-'}
                     </dd>
                   </div>
                 </dl>
@@ -467,7 +467,7 @@ export default function PayrollTable({
                         </span>
                       </>
                     ) : (
-                      <span className="text-muted-foreground">&mdash;</span>
+                      <span className="text-muted-foreground">-</span>
                     )}
                   </TableCell>
                   <TableCell className="pr-4 text-right tabular-nums font-semibold text-primary">
@@ -553,7 +553,7 @@ export default function PayrollTable({
                       </span>
                     </>
                   ) : (
-                    <span className="text-muted-foreground">&mdash;</span>
+                    <span className="text-muted-foreground">-</span>
                   )}
                 </TableCell>
                 <TableCell className="pr-4 text-right tabular-nums text-sm font-medium">
@@ -594,7 +594,7 @@ export default function PayrollTable({
                   </span>
                 </>
               ) : (
-                <span className="text-muted-foreground">&mdash;</span>
+                <span className="text-muted-foreground">-</span>
               )}
             </TableCell>
             <TableCell className="pr-4 text-right tabular-nums text-primary">

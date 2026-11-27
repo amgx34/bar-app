@@ -99,7 +99,7 @@ export function PayEveryoneDialog({
       // fix — if two people were refused, the person holding the cash needs to
       // know which two before they hand out envelopes.
       if (res.paid === 0) {
-        toast.info('Nothing to pay — everyone on this run is already settled.');
+        toast.info('Nothing to pay. Everyone on this run is already settled.');
       } else {
         const refused = res.skipped.filter((s) => s.reason === 'over-cap');
         toast.success(

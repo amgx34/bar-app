@@ -59,7 +59,7 @@ type Props = {
 };
 
 function formatMoney(n: number | null): string {
-  if (n === null || n === undefined) return '—';
+  if (n === null || n === undefined) return '-';
   return new Intl.NumberFormat('en-US', {
     style: 'currency', currency: 'USD',
   }).format(n);
@@ -207,7 +207,7 @@ export function InventoryTable({ items, categories, reps, role, isFiltered, sear
                 </div>
                 <div className="flex justify-between">
                   <dt className="text-muted-foreground">Par</dt>
-                  <dd className="tabular-nums text-muted-foreground">{item.par_level ?? '—'}</dd>
+                  <dd className="tabular-nums text-muted-foreground">{item.par_level ?? '-'}</dd>
                 </div>
                 <div className="flex justify-between">
                   <dt className="text-muted-foreground">Cost / {item.unit}</dt>
@@ -263,7 +263,7 @@ export function InventoryTable({ items, categories, reps, role, isFiltered, sear
                     </div>
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">
-                    {item.inventory_categories?.name ?? '—'}
+                    {item.inventory_categories?.name ?? '-'}
                   </TableCell>
                   <TableCell className="text-sm">{item.unit}</TableCell>
                   <TableCell className="text-right tabular-nums">
@@ -279,7 +279,7 @@ export function InventoryTable({ items, categories, reps, role, isFiltered, sear
                     </div>
                   </TableCell>
                   <TableCell className="text-right tabular-nums text-muted-foreground">
-                    {item.par_level ?? '—'}
+                    {item.par_level ?? '-'}
                   </TableCell>
                   <TableCell className="text-right tabular-nums text-muted-foreground">
                     {formatMoney(item.cost_price)}

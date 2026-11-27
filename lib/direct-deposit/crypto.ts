@@ -37,7 +37,7 @@ export function encrypt(plaintext: string): string {
 export function decrypt(token: string): string {
   const key  = getKey();
   const data = Buffer.from(token, 'base64');
-  if (data.length < 28) throw new Error('Ciphertext too short — may be corrupted.');
+  if (data.length < 28) throw new Error('Ciphertext too short, may be corrupted.');
   const iv         = data.subarray(0, 12);
   const tag        = data.subarray(12, 28);
   const ciphertext = data.subarray(28);
@@ -46,7 +46,7 @@ export function decrypt(token: string): string {
   try {
     return Buffer.concat([decipher.update(ciphertext), decipher.final()]).toString('utf8');
   } catch {
-    throw new Error('Decryption failed — ciphertext may be tampered or key may be wrong.');
+    throw new Error('Decryption failed, ciphertext may be tampered or key may be wrong.');
   }
 }
 
