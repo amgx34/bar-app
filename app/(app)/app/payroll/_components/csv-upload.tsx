@@ -7,6 +7,7 @@ import { parseEmployeeShifts } from '@/lib/csv-parsers/parse-employee-shifts';
 import { parseZReports } from '@/lib/csv-parsers/parse-z-reports';
 import { saveEmployeeShifts, saveZReports } from '../actions';
 import { Upload, AlertCircle, CheckCircle } from 'lucide-react';
+import { isRefused } from '@/lib/demo/refused';
 
 interface CSVUploadProps {
   reportType: 'employee-shifts' | 'z-reports';
@@ -65,7 +66,9 @@ export default function CSVUpload({ reportType }: CSVUploadProps) {
       let result;
       if (reportType === 'employee-shifts') {
         const shifts = await parseEmployeeShifts(content);
-        result = await saveEmployeeShifts(shifts);
+        const saved = await saveEmployeeShifts(shifts);
+        if (isRefused(saved)) { toast.error(saved.error); return; }
+        result = saved;
         toast.success(
           `Imported ${result.totalSaved} shifts${
             result.newEmployees.length > 0
@@ -75,7 +78,9 @@ export default function CSVUpload({ reportType }: CSVUploadProps) {
         );
       } else {
         const reports = await parseZReports(content);
-        result = await saveZReports(reports);
+        const saved = await saveZReports(reports);
+        if (isRefused(saved)) { toast.error(saved.error); return; }
+        result = saved;
         toast.success(
           `Imported ${result.totalSaved} Z reports (${result.dateRange?.start} to ${result.dateRange?.end})`
         );

@@ -9,8 +9,10 @@
  * previews, prefetches and crawlers.
  */
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { resetDemoUser } from '@/lib/demo/demo-user';
 import { UNIVERSAL_EMAIL } from '@/lib/demo/universal';
-import { isDemoEmail, isUniversalDemoEmail } from '@/lib/demo/write-guard';
+import { isDemoEmail, isUniversalDemoUser } from '@/lib/demo/write-guard';
 import { checkRateLimit, clientIp, RATE_LIMITS } from '@/lib/rate-limit';
 import { BOT_BLOCKED_MESSAGE, isBotRequest } from '@/lib/auth/bot-check';
 import { NextRequest, NextResponse } from 'next/server';
@@ -35,10 +37,10 @@ export async function POST(req: NextRequest) {
     // session moves to the shared bar.
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
-    if (user && !isDemoEmail(user.email)) {
+    if (user && !isDemoEmail(user.email) && !isUniversalDemoUser(user)) {
       return NextResponse.json({ redirectTo: '/app/dashboard', alreadySignedIn: true });
     }
-    if (isUniversalDemoEmail(user?.email)) return NextResponse.json({ redirectTo: '/app/dashboard' });
+    if (isUniversalDemoUser(user)) return NextResponse.json({ redirectTo: '/app/dashboard' });
 
     const password = process.env.DEMO_USER_PASSWORD;
     if (!password) {
@@ -46,9 +48,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'The sample bar is unavailable right now.' }, { status: 503 });
     }
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email: UNIVERSAL_EMAIL, password,
-    });
+    const signIn = () => supabase.auth.signInWithPassword({ email: UNIVERSAL_EMAIL, password });
+    let { error } = await signIn();
+    // Any visitor can change the shared password or address through the Auth API,
+    // which no table guard sees. Put both back and try once more.
+    if (error && (error.code === 'invalid_credentials' || /invalid login credentials/i.test(error.message))) {
+      if (await resetDemoUser(createAdminClient(), password)) ({ error } = await signIn());
+    }
     if (error) {
       console.error('[demo] sign-in failed:', error.message);
       return NextResponse.json({ error: 'The sample bar is unavailable right now.' }, { status: 503 });

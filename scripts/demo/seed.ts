@@ -8,6 +8,7 @@ import { createClient } from '@supabase/supabase-js';
 import { runnerImport } from 'vite';
 import { readEnvValue } from '../dev/live-guard.ts';
 import { assertSeedTarget } from '../../lib/demo/universal.ts';
+import { SEED_HEADERS } from '../../lib/demo/constants.ts';
 
 const root = process.cwd();
 nextEnv.loadEnvConfig(root, true); // same order `next dev` uses: .env.development.local wins
@@ -27,7 +28,7 @@ if (!key) { console.error('SUPABASE_SERVICE_ROLE_KEY is not set.'); process.exit
 // The seed and the pay run it calls use the app's "@/" imports, so Vite loads them (plain node cannot).
 const load = async <T>(file: string) => (await runnerImport<T>(resolve(root, file), { root, configFile: false, resolve: { tsconfigPaths: true, alias: { 'server-only': resolve(root, 'node_modules/server-only/empty.js') } } })).module;
 
-const db = createClient(url!, key, { auth: { persistSession: false } });
+const db = createClient(url!, key, { auth: { persistSession: false }, global: { headers: SEED_HEADERS } });
 try {
   const { refreshUniversalDemo } = await load<typeof import('../../lib/demo/universal-seed.ts')>('lib/demo/universal-seed.ts');
   const { computePayrollForOrg } = await load<typeof import('../../app/(app)/app/payroll/actions')>('app/(app)/app/payroll/actions.ts');

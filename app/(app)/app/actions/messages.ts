@@ -3,6 +3,8 @@
 import { revalidatePath } from 'next/cache';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getCurrentOrg } from '@/lib/org';
+import { demoRefusal } from '@/lib/demo/write-guard';
+import type { Refused } from '@/lib/demo/refused';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -63,7 +65,9 @@ export async function getUnreadCount(): Promise<number> {
 
 // ── Read state ────────────────────────────────────────────────────────────────
 
-export async function markMessageRead(id: string): Promise<void> {
+export async function markMessageRead(id: string): Promise<Refused | void> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org } = await getCurrentOrg();
   const supabase = createAdminClient();
   await supabase
@@ -73,7 +77,9 @@ export async function markMessageRead(id: string): Promise<void> {
     .eq('organization_id', org.id);
 }
 
-export async function markAllMessagesRead(): Promise<void> {
+export async function markAllMessagesRead(): Promise<Refused | void> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org } = await getCurrentOrg();
   const supabase = createAdminClient();
   await supabase
@@ -83,7 +89,9 @@ export async function markAllMessagesRead(): Promise<void> {
     .eq('is_read', false);
 }
 
-export async function deleteMessage(id: string): Promise<void> {
+export async function deleteMessage(id: string): Promise<Refused | void> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org } = await getCurrentOrg();
   const supabase = createAdminClient();
   await supabase.from('bar_messages').delete().eq('id', id).eq('organization_id', org.id);
@@ -91,7 +99,9 @@ export async function deleteMessage(id: string): Promise<void> {
 
 // ── Approve / Deny order replies ──────────────────────────────────────────────
 
-export async function approveOrderReply(messageId: string): Promise<void> {
+export async function approveOrderReply(messageId: string): Promise<Refused | void> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org } = await getCurrentOrg();
   const supabase = createAdminClient();
 
@@ -119,7 +129,9 @@ export async function approveOrderReply(messageId: string): Promise<void> {
   revalidatePath('/app/reps');
 }
 
-export async function denyOrderReply(messageId: string): Promise<void> {
+export async function denyOrderReply(messageId: string): Promise<Refused | void> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org } = await getCurrentOrg();
   const supabase = createAdminClient();
 

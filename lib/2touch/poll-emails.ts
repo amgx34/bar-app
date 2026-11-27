@@ -17,6 +17,7 @@ import { ImapFlow } from 'imapflow';
 import Groq from 'groq-sdk';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { GROQ_PARSER_MODEL } from '@/lib/ai-parsers/model';
+import { callModel } from '@/lib/ai-parsers/guardrails';
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
@@ -54,7 +55,7 @@ async function parseWithGroq(subject: string, body: string): Promise<ParsedRepor
     .slice(0, 3500);
 
   try {
-    const result = await groq.chat.completions.create({
+    const result = await callModel(() => groq.chat.completions.create({
       model: GROQ_PARSER_MODEL,
       messages: [
         {
@@ -84,7 +85,7 @@ Rules:
       ],
       response_format: { type: 'json_object' },
       temperature: 0.1,
-    });
+    }));
 
     const raw = result.choices[0]?.message?.content ?? '{}';
     const d   = JSON.parse(raw) as ParsedReport;

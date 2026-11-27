@@ -26,6 +26,7 @@ import {
 } from '../actions';
 import { ToastConnectForm } from '@/app/(app)/setup/pos/toast/_components/toast-connect-form';
 import type { Role } from '@/lib/permissions';
+import { isRefused } from '@/lib/demo/refused';
 
 const POS_META = {
   clover:  { name: 'Clover',    icon: Leaf,    color: 'text-green-700 dark:text-green-300',  badge: 'bg-green-400/15 text-green-700 dark:text-green-300 border-green-600 dark:border-green-400/30' },
@@ -97,6 +98,7 @@ function TwoTouchPanel({
     setPolling(true);
     try {
       const res = await triggerTwoTouchPoll();
+      if (isRefused(res)) { toast.error(res.error); return; }
       setLastResult(res);
       if (res.processed > 0) {
         toast.success(`Processed ${res.processed} email${res.processed > 1 ? 's' : ''} - ${res.zReports} Z reports, ${res.empReports} shift reports`);

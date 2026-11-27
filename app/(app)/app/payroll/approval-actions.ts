@@ -15,6 +15,7 @@ import { dispatch } from '@/lib/notifications/deliver';
 import { computeRunWithholding } from './run-withholding';
 import { type RunWithholding } from '@/lib/payroll/tax/run';
 import { computePayroll, type PayrollEntry } from './actions';
+import { demoRefusal } from '@/lib/demo/write-guard';
 
 /**
  * Pay-run approval.
@@ -129,6 +130,8 @@ export async function submitPayrollForApproval(
   periodStart: string,
   periodEnd: string,
 ): Promise<{ ok: boolean; error?: string }> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   const user = await getAuthUser();
   if (!user) return { ok: false, error: 'Not signed in' };
@@ -285,6 +288,8 @@ export async function approvePayrollRun(
   periodEnd: string,
   options: { acceptChanges?: boolean; note?: string } = {},
 ): Promise<{ ok: boolean; error?: string; stale?: RunDiff }> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   const user = await getAuthUser();
   if (!user) return { ok: false, error: 'Not signed in' };
@@ -350,6 +355,8 @@ export async function requestPayrollChanges(
   periodEnd: string,
   note: string,
 ): Promise<{ ok: boolean; error?: string }> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   const user = await getAuthUser();
   if (!user) return { ok: false, error: 'Not signed in' };
@@ -404,6 +411,8 @@ export async function overrideApprovalGate(
   periodEnd: string,
   reason: string,
 ): Promise<{ ok: boolean; error?: string }> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   const user = await getAuthUser();
   if (!user) return { ok: false, error: 'Not signed in' };

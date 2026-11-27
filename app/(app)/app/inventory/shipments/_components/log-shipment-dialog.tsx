@@ -19,6 +19,7 @@ import {
 import { flagPriceChanges, reconcileTotal, type PriceChange } from '@/lib/inventory/shipments';
 import { hasPack } from '@/lib/inventory/packs';
 import { togglePackLine } from '@/lib/inventory/pack-line';
+import { isRefused } from '@/lib/demo/refused';
 
 const UNITS = ['bottle', 'can', 'keg', 'case', 'each', 'oz', 'liter', 'bag', 'box', 'gallon', 'jar'];
 
@@ -190,6 +191,7 @@ export function LogShipmentDialog({ open, onOpenChange }: Props) {
     setState('parsing');
     try {
       const parsed = await parseShipmentText(text);
+      if (isRefused(parsed)) { toast.error(parsed.error); setState('idle'); return; }
       if (parsed.lines.length === 0) {
         toast.error('No line items found — try rephrasing or check your data');
         setState('idle');
@@ -318,6 +320,7 @@ export function LogShipmentDialog({ open, onOpenChange }: Props) {
           applyCost: effectiveApplyCost(l, priceChanges),
         })),
       });
+      if (isRefused(res)) { toast.error(res.error); setState('review'); return; }
       setResult(res);
       setState('done');
       toast.success(`Posted ${res.linesPosted} line${res.linesPosted !== 1 ? 's' : ''}`);

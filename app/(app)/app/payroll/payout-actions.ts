@@ -10,6 +10,7 @@ import {
   type BulkPayableEntry, type BulkPayoutSkip, type Payout, type PayoutMethod,
 } from '@/lib/payroll/payouts';
 import { computePayroll } from './actions';
+import { demoRefusal } from '@/lib/demo/write-guard';
 
 /**
  * Marking who has actually been paid for a period.
@@ -167,6 +168,8 @@ export async function markPaid(input: {
   coversDays?: string[] | null;
   idempotencyKey: string;
 }): Promise<PayoutResult> {
+  const no = await demoRefusal();
+  if (no) return no;
   const parsed = markSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid payout' };
@@ -295,6 +298,8 @@ export async function markManyPaid(input: {
   method: PayoutMethod;
   keys: Record<string, string>;
 }): Promise<BulkPayoutResult> {
+  const no = await demoRefusal();
+  if (no) return { ...no, paid: 0, total: 0, skipped: [] };
   const empty = { paid: 0, total: 0, skipped: [] as BulkPayoutSkip[] };
 
   const parsed = markManySchema.safeParse(input);
@@ -422,6 +427,8 @@ export async function markManyPaid(input: {
  * week along with today's mistake.
  */
 export async function deletePayout(input: { payoutId: string }): Promise<PayoutResult> {
+  const no = await demoRefusal();
+  if (no) return no;
   const parsed = deleteSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid payout' };

@@ -13,6 +13,8 @@ import {
   getNotifications, markNotificationRead, markAllNotificationsRead, deleteNotification,
 } from '../actions/notifications';
 import type { AppNotification } from '../actions/notifications';
+import { isRefused } from '@/lib/demo/refused';
+import { toast } from 'sonner';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -356,35 +358,43 @@ export function NotificationBell({ orgSlug }: { orgSlug: string }) {
     return () => document.removeEventListener('mousedown', h);
   }, [open]);
 
+  // A refused change was already drawn on screen: say why, then show what is really saved.
+  async function settle(change: Promise<unknown>) {
+    const res = await change;
+    if (!isRefused(res)) return;
+    toast.error(res.error, { id: 'sample-bar' });
+    reload();
+  }
+
   // ── Message interactions ────────────────────────────────────────────────────
 
   async function handleOpen(msg: BarMessage) {
     setExpandedId((prev) => prev === msg.id ? null : msg.id);
     if (!msg.is_read) {
       setMessages((prev) => prev.map((m) => m.id === msg.id ? { ...m, is_read: true } : m));
-      await markMessageRead(msg.id);
+      if (isRefused(await markMessageRead(msg.id))) reload();
     }
   }
 
   async function handleMarkAllRead() {
     setMessages((prev) => prev.map((m) => ({ ...m, is_read: true })));
-    await markAllMessagesRead();
+    await settle(markAllMessagesRead());
   }
 
   async function handleDelete(id: string) {
     setMessages((prev) => prev.filter((m) => m.id !== id));
     if (expandedId === id) setExpandedId(null);
-    await deleteMessage(id);
+    await settle(deleteMessage(id));
   }
 
   async function handleApprove(id: string) {
     setMessages((prev) => prev.map((m) => m.id === id ? { ...m, message_status: 'approved', is_read: true } : m));
-    await approveOrderReply(id);
+    await settle(approveOrderReply(id));
   }
 
   async function handleDeny(id: string) {
     setMessages((prev) => prev.map((m) => m.id === id ? { ...m, message_status: 'denied', is_read: true } : m));
-    await denyOrderReply(id);
+    await settle(denyOrderReply(id));
   }
 
   // ── Alert interactions ──────────────────────────────────────────────────────
@@ -392,19 +402,19 @@ export function NotificationBell({ orgSlug }: { orgSlug: string }) {
   async function handleOpenAlert(alert: AppNotification) {
     if (alert.is_read) return;
     setAlerts((prev) => prev.map((a) => a.id === alert.id ? { ...a, is_read: true } : a));
-    await markNotificationRead(alert.id);
+    if (isRefused(await markNotificationRead(alert.id))) reload();
   }
 
   async function handleDeleteAlert(id: string) {
     setAlerts((prev) => prev.filter((a) => a.id !== id));
-    await deleteNotification(id);
+    await settle(deleteNotification(id));
   }
 
   /** Clears whichever stream is on screen, not both — the button sits in a tab. */
   async function handleMarkAllReadInStream() {
     if (stream === 'alerts') {
       setAlerts((prev) => prev.map((a) => ({ ...a, is_read: true })));
-      await markAllNotificationsRead();
+      await settle(markAllNotificationsRead());
     } else {
       await handleMarkAllRead();
     }

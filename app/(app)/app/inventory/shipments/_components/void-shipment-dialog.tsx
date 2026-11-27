@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { voidShipment } from '../../shipment-actions';
 import type { ShipmentSummary } from '../../shipment-actions';
+import { isRefused } from '@/lib/demo/refused';
 
 const money = (n: number) =>
   `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -46,7 +47,8 @@ export function VoidShipmentDialog({
     if (!shipment) return;
     startTransition(async () => {
       try {
-        await voidShipment(shipment.id);
+        const res = await voidShipment(shipment.id);
+        if (isRefused(res)) { toast.error(res.error); return; }
         toast.success('Shipment voided');
         onClose();
         // voidShipment already revalidates the server paths it touches, but

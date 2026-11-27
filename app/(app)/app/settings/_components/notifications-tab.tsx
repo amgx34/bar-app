@@ -6,6 +6,8 @@ import { usePushSubscription } from '@/hooks/use-push-subscription';
 import { setNotificationPreference, revokeDevice } from '../../actions/notifications';
 import { EVENT_LABELS, EVENT_TYPES, type EventType } from '@/lib/notifications/types';
 import type { RegisteredDevice } from '../../actions/notifications';
+import { isRefused } from '@/lib/demo/refused';
+import { toast } from 'sonner';
 
 /**
  * Short label for a device row. The full UA string is unreadable and would wrap
@@ -44,12 +46,22 @@ export function NotificationsTab({
   function toggle(eventType: EventType) {
     const next = !prefs[eventType];
     setPrefs((p) => ({ ...p, [eventType]: next }));
-    start(async () => { await setNotificationPreference(eventType, next); });
+    start(async () => {
+      const res = await setNotificationPreference(eventType, next);
+      if (isRefused(res)) {
+        setPrefs((p) => ({ ...p, [eventType]: !next }));
+        toast.error(res.error);
+      }
+    });
   }
 
   function removeDevice(id: string) {
+    const before = devices;
     setDevices((d) => d.filter((x) => x.id !== id));
-    start(async () => { await revokeDevice(id); });
+    start(async () => {
+      const res = await revokeDevice(id);
+      if (isRefused(res)) { setDevices(before); toast.error(res.error); }
+    });
   }
 
   return (

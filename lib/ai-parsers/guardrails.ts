@@ -1,6 +1,7 @@
 import 'server-only';
 import { headers } from 'next/headers';
 import { checkRateLimit, clientIp, RATE_LIMITS } from '@/lib/rate-limit';
+import { assertNotDemo } from '@/lib/demo/write-guard';
 import { assertParsableTextUpload } from '@/lib/uploads';
 
 /**
@@ -53,6 +54,8 @@ export class AiUnavailableError extends Error {
 
 /** Wraps a provider call so transport and provider faults surface as unavailability. */
 export async function callModel<T>(fn: () => Promise<T>): Promise<T> {
+  // Every provider request goes through here (ai-guard.test.ts), so none can be made for the sample visitor.
+  await assertNotDemo();
   try {
     return await fn();
   } catch (err) {

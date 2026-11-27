@@ -11,6 +11,7 @@ import { parseEmployeeWorkReport, isEmployeeWorkReport } from '@/lib/csv-parsers
 import { parseShiftsWithAI } from '@/lib/ai-parsers/parse-shifts-with-ai';
 import { saveEmployeeShifts } from '../actions';
 import type { ParsedEmployeeShift } from '@/lib/csv-parsers/parse-employee-shifts';
+import { isRefused } from '@/lib/demo/refused';
 
 type DetectedFormat = 'text-report' | 'csv' | 'ai';
 type State = 'idle' | 'parsing' | 'preview' | 'saving';
@@ -62,6 +63,7 @@ export default function EmployeeShiftsUpload() {
     if (!shifts) {
       try {
         const result = await parseShiftsWithAI(text);
+        if (isRefused(result)) { toast.error(result.error); setState('idle'); return; }
         if (result.length > 0) { shifts = result; fmt = 'ai'; }
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Could not parse employee report');
@@ -86,6 +88,7 @@ export default function EmployeeShiftsUpload() {
     setState('saving');
     try {
       const res = await saveEmployeeShifts(parsed);
+      if (isRefused(res)) { toast.error(res.error); setState('preview'); return; }
       const parts = [`Imported ${res.totalSaved} shifts`];
       if (res.newEmployees.length > 0) {
         parts.push(`${res.newEmployees.length} new employee${res.newEmployees.length > 1 ? 's' : ''} created`);

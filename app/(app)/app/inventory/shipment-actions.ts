@@ -6,6 +6,8 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { getAuthUser, getCurrentOrg } from '@/lib/org';
 import { canEditInventory } from '@/lib/permissions';
 import { parseShipmentWithAI } from '@/lib/ai-parsers/parse-shipment-with-ai';
+import { demoRefusal } from '@/lib/demo/write-guard';
+import type { Refused } from '@/lib/demo/refused';
 
 /**
  * Parse, post and void a supplier shipment.
@@ -138,7 +140,9 @@ function getCostPrice(raw: unknown): number {
  * existing items. Makes no writes — the result is a suggestion for a human to
  * edit in the review screen before postShipment commits anything.
  */
-export async function parseShipmentText(text: string): Promise<ShipmentReview> {
+export async function parseShipmentText(text: string): Promise<ShipmentReview | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   // Gated even though this writes nothing: it spends Groq quota, and a
   // staff-role user who cannot post a shipment has no legitimate reason to
@@ -218,7 +222,9 @@ export async function parseShipmentText(text: string): Promise<ShipmentReview> {
  * the client can send anything it likes. shipmentSchema is the only gate that
  * matters here.
  */
-export async function postShipment(raw: unknown): Promise<{ shipmentId: string; linesPosted: number }> {
+export async function postShipment(raw: unknown): Promise<Refused | { shipmentId: string; linesPosted: number }> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canEditInventory(role)) throw new Error('Not authorized');
 
@@ -490,7 +496,9 @@ export async function postShipment(raw: unknown): Promise<{ shipmentId: string; 
  * is "right" is worse than leaving the current one alone — see the comment on
  * inventory_shipments.voided_at in the migration.
  */
-export async function voidShipment(shipmentId: string): Promise<void> {
+export async function voidShipment(shipmentId: string): Promise<Refused | void> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canEditInventory(role)) throw new Error('Not authorized');
 

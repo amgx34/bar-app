@@ -17,6 +17,8 @@ import { NeedsReauthError } from '@/lib/pos/providers/types';
 import { openCloverClient } from '@/lib/pos/providers/clover/adapter';
 import { openToastClient } from '@/lib/pos/providers/toast/adapter';
 import { flattenMenuItems } from '@/lib/toast/client';
+import { demoRefusal } from '@/lib/demo/write-guard';
+import type { Refused } from '@/lib/demo/refused';
 
 // ── Shared helper: safely merge into pos_config without overwriting other keys ──
 async function mergePosConfig(orgId: string, updates: Record<string, unknown>) {
@@ -290,7 +292,9 @@ export async function get2TouchAgentConfig(): Promise<TwoTouchAgentConfig | null
 }
 
 /** Manually trigger an IMAP poll for new 2Touch emails. */
-export async function triggerTwoTouchPoll(): Promise<{ processed: number; zReports: number; empReports: number }> {
+export async function triggerTwoTouchPoll(): Promise<Refused | { processed: number; zReports: number; empReports: number }> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org } = await getCurrentOrg();
   if (org.pos_provider !== '2touch') throw new Error('2TouchPOS is not configured');
   const { poll2TouchEmails } = await import('@/lib/2touch/poll-emails');

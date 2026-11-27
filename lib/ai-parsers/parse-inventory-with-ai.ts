@@ -1,5 +1,6 @@
 import Groq from 'groq-sdk';
 import { GROQ_PARSER_MODEL } from './model';
+import { callModel } from './guardrails';
 
 const client = new Groq();
 
@@ -44,7 +45,7 @@ export async function parseInventoryWithAI(text: string): Promise<AIParsedInvent
     throw new Error('GROQ_API_KEY is not set. Get a free key at console.groq.com and add it to .env.local.');
   }
 
-  const completion = await client.chat.completions.create({
+  const completion = await callModel(() => client.chat.completions.create({
     model: GROQ_PARSER_MODEL,
     messages: [
       { role: 'system', content: SYSTEM_PROMPT },
@@ -52,7 +53,7 @@ export async function parseInventoryWithAI(text: string): Promise<AIParsedInvent
     ],
     response_format: { type: 'json_object' },
     temperature: 0,
-  });
+  }));
 
   const raw = completion.choices[0]?.message?.content ?? '';
 

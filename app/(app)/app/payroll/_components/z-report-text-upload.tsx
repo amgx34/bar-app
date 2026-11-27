@@ -10,6 +10,7 @@ import { parseZReportText } from '@/lib/csv-parsers/parse-z-report-text';
 import { parseZReportWithAI } from '@/lib/ai-parsers/parse-z-report-with-ai';
 import { saveZReportText } from '../actions';
 import type { ParsedZReportText } from '@/lib/csv-parsers/parse-z-report-text';
+import { isRefused } from '@/lib/demo/refused';
 
 type State = 'idle' | 'parsing' | 'preview' | 'saving';
 
@@ -46,7 +47,9 @@ export default function ZReportTextUpload() {
     // Auto-fallback to AI if deterministic failed
     if (!result) {
       try {
-        result = await parseZReportWithAI(text);
+        const read = await parseZReportWithAI(text);
+        if (isRefused(read)) { toast.error(read.error); setState('idle'); return; }
+        result = read;
         ai = true;
       } catch (err) {
         // The pasted text is deliberately left in place. Losing a Z report
@@ -74,6 +77,7 @@ export default function ZReportTextUpload() {
     setState('saving');
     try {
       const res = await saveZReportText(parsed);
+      if (isRefused(res)) { toast.error(res.error); setState('preview'); return; }
       toast.success(`Saved Z report for ${res.reportDate} — ${res.serverCount} servers`);
       reset();
     } catch (err) {

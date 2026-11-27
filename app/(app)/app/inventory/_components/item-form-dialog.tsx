@@ -20,6 +20,7 @@ import { inventoryItemSchema, optionalNumber, type InventoryItemInput } from '@/
 import { createItem, updateItem } from '../actions';
 import type { ItemRow } from './inventory-table';
 import { hasPack, toSingles } from '@/lib/inventory/packs';
+import { isRefused } from '@/lib/demo/refused';
 
 const UNITS = ['bottle', 'can', 'keg', 'oz', 'liter', 'case', 'each'];
 
@@ -164,10 +165,12 @@ export function ItemFormDialog({
     startTransition(async () => {
       try {
         if (mode === 'create') {
-          await createItem(data);
+          const res = await createItem(data);
+          if (isRefused(res)) { toast.error(res.error); return; }
           toast.success('Item added');
         } else if (item) {
-          await updateItem(item.id, data);
+          const res = await updateItem(item.id, data);
+          if (isRefused(res)) { toast.error(res.error); return; }
           toast.success('Item updated');
         }
         onOpenChange(false);

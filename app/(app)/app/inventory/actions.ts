@@ -17,6 +17,8 @@ import {
   categorySchema,
 } from '@/lib/schemas/inventory';
 import { parseInventoryWithAI } from '@/lib/ai-parsers/parse-inventory-with-ai';
+import { demoRefusal } from '@/lib/demo/write-guard';
+import type { Refused } from '@/lib/demo/refused';
 
 // ── Import types ──────────────────────────────────────────────────────────────
 
@@ -53,6 +55,8 @@ export type ImportResult = {
 // Create item
 // =====================================================
 export async function createItem(raw: unknown) {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canEditInventory(role)) throw new Error('Not authorized');
 
@@ -83,6 +87,8 @@ export async function createItem(raw: unknown) {
 // Update item
 // =====================================================
 export async function updateItem(itemId: string, raw: unknown) {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canEditInventory(role)) throw new Error('Not authorized');
 
@@ -290,7 +296,9 @@ export async function deleteCategory(categoryId: string) {
 // =====================================================
 // AI Import — parse
 // =====================================================
-export async function parseInventoryForImport(text: string): Promise<ReviewItem[]> {
+export async function parseInventoryForImport(text: string): Promise<ReviewItem[] | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canEditInventory(role)) throw new Error('Not authorized');
 
@@ -342,7 +350,9 @@ export async function parseInventoryForImport(text: string): Promise<ReviewItem[
 export async function importInventoryItems(
   items: CommitItem[],
   stockMode: 'set' | 'add',
-): Promise<ImportResult> {
+): Promise<ImportResult | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canEditInventory(role)) throw new Error('Not authorized');
 

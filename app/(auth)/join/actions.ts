@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/server';
 import { checkRateLimit, clientIp, RATE_LIMITS } from '@/lib/rate-limit';
 import { matchEmployeeName } from '@/lib/employee-portal/claim';
 import { dispatch } from '@/lib/notifications/deliver';
+import { demoRefusal } from '@/lib/demo/write-guard';
 
 /**
  * Staff sign-up.
@@ -30,6 +31,8 @@ export async function claimEmployeeAccount(
   joinCode: string,
   typedName: string,
 ): Promise<{ ok: boolean; message: string }> {
+  const no = await demoRefusal();
+  if (no) return no;
   const ip = clientIp(await headers());
   const limit = await checkRateLimit(RATE_LIMITS.login, `claim:${ip}`);
   if (!limit.allowed) {

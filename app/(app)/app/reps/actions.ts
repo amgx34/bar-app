@@ -9,6 +9,8 @@ import { repSchema, orderSchema, type RepInput, type OrderInput } from '@/lib/sc
 import { sendEmail, buildOrderEmail, buildConfirmationEmail } from '@/lib/reps/email';
 import { sendOrderSms } from '@/lib/reps/sms';
 import { orderOutcome, type Channel } from '@/lib/reps/order-status';
+import { demoRefusal } from '@/lib/demo/write-guard';
+import type { Refused } from '@/lib/demo/refused';
 
 // ── Public types ──────────────────────────────────────────────────────────────
 
@@ -103,7 +105,9 @@ export async function deleteRep(repId: string): Promise<void> {
 
 // ── Orders ────────────────────────────────────────────────────────────────────
 
-export async function sendRepOrder(repId: string, raw: unknown): Promise<{ orderId: string; status: 'sent' | 'draft'; failed: Channel[] }> {
+export async function sendRepOrder(repId: string, raw: unknown): Promise<Refused | { orderId: string; status: 'sent' | 'draft'; failed: Channel[] }> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canManageReps(role)) throw new Error('Not authorized');
 

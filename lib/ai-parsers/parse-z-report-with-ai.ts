@@ -9,6 +9,8 @@ import {
 import { boundModelInput, callModel, enforceAiQuota, wrapUntrustedContent } from './guardrails';
 import { zReportAiSchema, describeSchemaFailure } from './schemas';
 import { GROQ_PARSER_MODEL } from './model';
+import { demoRefusal } from '@/lib/demo/write-guard';
+import type { Refused } from '@/lib/demo/refused';
 
 const client = new Groq();
 
@@ -54,7 +56,9 @@ Example output:
 export async function parseZReportWithAI(
   content: string,
   cutoffHour: number = DEFAULT_BUSINESS_DAY_CUTOFF_HOUR,
-): Promise<ParsedZReportText> {
+): Promise<ParsedZReportText | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   if (!process.env.GROQ_API_KEY) {
     throw new Error(
       'GROQ_API_KEY is not set. Get a free key at console.groq.com and add it to .env.local.'

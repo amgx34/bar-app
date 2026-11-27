@@ -11,6 +11,12 @@
 /** The permanent shared sample bars (rail-demo-tavern and so on). Never swept. */
 export const UNIVERSAL_SLUG_PREFIX = 'rail-demo-';
 
+/** Admin-only marker on the shared visitor: users cannot edit app_metadata. */
+export const DEMO_APP_METADATA = { rail_shared_demo: true };
+
+/** Marks the seed and cron's service-role writes for the database guard (migration 20261127000000). Not a secret. */
+export const SEED_HEADERS = { 'x-rail-seed': '1' };
+
 /** Demo auth users. Their TTL is enforced against auth.users.created_at. */
 export const DEMO_EMAIL_SUFFIX = '@rail.demo';
 

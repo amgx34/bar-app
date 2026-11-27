@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/select';
 import { parseInventoryForImport, importInventoryItems } from '../actions';
 import type { ReviewItem, CommitItem } from '../actions';
+import { isRefused } from '@/lib/demo/refused';
 
 const UNITS = ['bottle', 'can', 'keg', 'oz', 'liter', 'case', 'each', 'bag', 'box', 'gallon', 'jar'];
 
@@ -70,6 +71,7 @@ export function InventoryImportDialog({ open, onOpenChange }: Props) {
     setState('parsing');
     try {
       const parsed = await parseInventoryForImport(text);
+      if (isRefused(parsed)) { toast.error(parsed.error); setState('idle'); return; }
       if (parsed.length === 0) {
         toast.error('No inventory items found — try rephrasing or check your data');
         setState('idle');
@@ -100,6 +102,7 @@ export function InventoryImportDialog({ open, onOpenChange }: Props) {
 
     try {
       const res = await importInventoryItems(commit, stockMode);
+      if (isRefused(res)) { toast.error(res.error); setState('review'); return; }
       setResult(res);
       setState('done');
       if (res.errors.length === 0) {

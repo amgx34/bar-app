@@ -5,6 +5,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { getCurrentOrg } from '@/lib/org';
 import { canAdjustStock } from '@/lib/permissions';
 import { planCount, type CountAdjustment } from '@/lib/inventory/count';
+import { demoRefusal } from '@/lib/demo/write-guard';
 
 export type CountResult =
   | { ok: true; changed: number; unchanged: number; skipped: number }
@@ -14,6 +15,8 @@ export type CountResult =
 export async function saveCount(
   input: { item_id: string; counted: number | null; matches?: boolean }[],
 ): Promise<CountResult> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canAdjustStock(role)) return { ok: false, error: 'You do not have permission to count stock.' };
   if (!Array.isArray(input) || input.length === 0 || input.length > 2000) {

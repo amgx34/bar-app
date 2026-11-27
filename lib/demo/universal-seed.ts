@@ -14,6 +14,8 @@ import { buildUniversalBars, UNIVERSAL_EMAIL, type BarPlan } from './universal.t
 import { TERMS_VERSION } from '../legal.ts';
 import { freezeEntries } from '../payroll/freeze-run.ts';
 import { UNIVERSAL_DISPLAY_NAME } from './write-guard.ts';
+import { DEMO_APP_METADATA } from './constants.ts';
+import { findDemoUser } from './demo-user.ts';
 import type { PayrollEntry } from '../../app/(app)/app/payroll/actions';
 
 /** The app's own computePayrollForOrg, passed in so the command and the cron run the same pay run. */
@@ -71,20 +73,14 @@ async function check(what: string, q: PromiseLike<{ error: { message: string } |
 }
 
 async function ensureUser(db: SupabaseClient, password: string | undefined, notes: string[]): Promise<string> {
-  for (let page = 1; ; page++) {
-    const { data, error } = await db.auth.admin.listUsers({ page, perPage: 200 });
-    if (error) throw new Error(`Demo seed could not list users: ${error.message}`);
-    const hit = data.users.find((u) => u.email?.toLowerCase() === UNIVERSAL_EMAIL);
-    if (hit) {
-      await check('the demo user', db.auth.admin.updateUserById(hit.id, { ...(password ? { password } : {}), user_metadata: { full_name: UNIVERSAL_DISPLAY_NAME } }));
-      return hit.id;
-    }
-    if (data.users.length < 200) break;
+  // Also undoes anything a visitor changed through the Auth API: address and display name.
+  const profile = { email: UNIVERSAL_EMAIL, email_confirm: true, user_metadata: { full_name: UNIVERSAL_DISPLAY_NAME }, app_metadata: DEMO_APP_METADATA };
+  const hit = await findDemoUser(db);
+  if (hit) {
+    await check('the demo user', db.auth.admin.updateUserById(hit.id, { ...profile, ...(password ? { password } : {}) }));
+    return hit.id;
   }
-  const { data, error } = await db.auth.admin.createUser({
-    email: UNIVERSAL_EMAIL, email_confirm: true, password: password ?? randomBytes(32).toString('base64url'),
-    user_metadata: { full_name: UNIVERSAL_DISPLAY_NAME },
-  });
+  const { data, error } = await db.auth.admin.createUser({ ...profile, password: password ?? randomBytes(32).toString('base64url') });
   if (error || !data.user) throw new Error(`Demo seed could not create the demo user: ${error?.message}`);
   if (!password) notes.push('Created the demo user with a random password nobody has. Set DEMO_USER_PASSWORD and run again to set a known one.');
   return data.user.id;
@@ -111,6 +107,10 @@ async function writeBar(db: SupabaseClient, userId: string, b: BarPlan, now: Dat
     orgId = data.id as string;
   }
   const org = orgId;
+  // The database guard keys on this column. It arrives with migration 20261127000000;
+  // until that is applied there is nothing to set.
+  const { error: ro } = await db.from('organizations').update({ is_read_only: true }).eq('id', org);
+  if (ro && ro.code !== 'PGRST204' && ro.code !== '42703') throw new Error(`Demo seed failed on organizations: ${ro.message}`);
   const { data: mem } = await db.from('memberships').select('id').eq('organization_id', org).eq('user_id', userId).maybeSingle();
   if (mem) await check('memberships', db.from('memberships').update({ role: b.role }).eq('id', mem.id).eq('organization_id', org));
   else await check('memberships', db.from('memberships').insert({ user_id: userId, organization_id: org, role: b.role }));

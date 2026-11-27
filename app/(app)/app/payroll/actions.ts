@@ -35,6 +35,8 @@ import { addTip, type TipLedger } from '@/lib/payroll/tip-ledger';
 import { ParsedEmployeeShift, parseDate } from '@/lib/csv-parsers/parse-employee-shifts';
 import { ParsedZReport } from '@/lib/csv-parsers/parse-z-reports';
 import { ParsedZReportText } from '@/lib/csv-parsers/parse-z-report-text';
+import { demoRefusal } from '@/lib/demo/write-guard';
+import type { Refused } from '@/lib/demo/refused';
 
 export interface SavedShiftStats {
   totalSaved: number;
@@ -217,7 +219,9 @@ export async function bulkSetTipMode(
  */
 export async function saveEmployeeShifts(
   shifts: ParsedEmployeeShift[]
-): Promise<SavedShiftStats> {
+): Promise<SavedShiftStats | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const supabase = await createClient();
   const { org } = await getCurrentOrg();
 
@@ -380,7 +384,9 @@ export async function saveEmployeeShifts(
  */
 export async function saveZReports(
   reports: ParsedZReport[]
-): Promise<SavedZReportStats> {
+): Promise<SavedZReportStats | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const supabase = await createClient();
   const { org } = await getCurrentOrg();
 
@@ -454,7 +460,9 @@ export interface SavedZReportTextStats {
  */
 export async function saveZReportText(
   data: ParsedZReportText
-): Promise<SavedZReportTextStats> {
+): Promise<SavedZReportTextStats | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const supabase = await createClient();
   const { org } = await getCurrentOrg();
 

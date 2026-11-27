@@ -4,6 +4,8 @@ import { revalidatePath } from 'next/cache';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getCurrentOrg, getAuthUser } from '@/lib/org';
 import { ROLE_DEFAULTS, EVENT_TYPES, type EventType } from '@/lib/notifications/types';
+import { demoRefusal } from '@/lib/demo/write-guard';
+import type { Refused } from '@/lib/demo/refused';
 
 export type AppNotification = {
   id:         string;
@@ -38,7 +40,9 @@ export async function getNotifications(): Promise<AppNotification[]> {
   return (data ?? []) as AppNotification[];
 }
 
-export async function markNotificationRead(id: string): Promise<void> {
+export async function markNotificationRead(id: string): Promise<Refused | void> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org } = await getCurrentOrg();
   const user = await getAuthUser();
   if (!user) return;
@@ -52,7 +56,9 @@ export async function markNotificationRead(id: string): Promise<void> {
     .eq('user_id', user.id);
 }
 
-export async function markAllNotificationsRead(): Promise<void> {
+export async function markAllNotificationsRead(): Promise<Refused | void> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org } = await getCurrentOrg();
   const user = await getAuthUser();
   if (!user) return;
@@ -66,7 +72,9 @@ export async function markAllNotificationsRead(): Promise<void> {
     .eq('is_read', false);
 }
 
-export async function deleteNotification(id: string): Promise<void> {
+export async function deleteNotification(id: string): Promise<Refused | void> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org } = await getCurrentOrg();
   const user = await getAuthUser();
   if (!user) return;
@@ -166,7 +174,9 @@ export async function getRegisteredDevices(): Promise<RegisteredDevice[]> {
   return (data ?? []) as RegisteredDevice[];
 }
 
-export async function revokeDevice(id: string): Promise<void> {
+export async function revokeDevice(id: string): Promise<Refused | void> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org } = await getCurrentOrg();
   const user = await getAuthUser();
   if (!user) return;
@@ -218,7 +228,9 @@ export async function getNotificationPreferences(): Promise<Record<EventType, bo
 export async function setNotificationPreference(
   eventType: EventType,
   enabled: boolean,
-): Promise<void> {
+): Promise<Refused | void> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org } = await getCurrentOrg();
   const user = await getAuthUser();
   if (!user) return;

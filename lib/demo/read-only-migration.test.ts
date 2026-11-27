@@ -11,11 +11,12 @@ const sql = () => read(FILE);
 
 /** name -> { org: has organization_id, parents: referenced tables } for every table any migration creates or alters. */
 function tables() {
-  const out = new Map<string, { org: boolean; parents: Set<string> }>();
-  const at = (n: string) => out.get(n) ?? out.set(n, { org: false, parents: new Set() }).get(n)!;
+  const out = new Map<string, { created: boolean; org: boolean; parents: Set<string> }>();
+  const at = (n: string) => out.get(n) ?? out.set(n, { created: false, org: false, parents: new Set() }).get(n)!;
   for (const f of files) {
     for (const m of read(f).matchAll(/(?:create table(?: if not exists)?|alter table(?: if exists)?(?: only)?)\s+(?:public\.)?(\w+)([^;]*);/gi)) {
       const t = at(m[1].toLowerCase());
+      if (/^create/i.test(m[0])) t.created = true;
       if (/(^|[(,]|add column(?: if not exists)?)\s*organization_id\s/im.test(m[2])) t.org = true;
       for (const r of m[2].matchAll(/references\s+(?:public\.)?(\w+)(?!\.)/gi)) t.parents.add(r[1].toLowerCase());
     }
@@ -27,7 +28,8 @@ describe('demo read-only migration', () => {
   it('maps every table that inherits tenancy through a parent', () => {
     const all = tables();
     const scoped = new Set([...all].filter(([, t]) => t.org).map(([n]) => n));
-    const inherited = [...all].filter(([, t]) => !t.org && [...t.parents].some((p) => scoped.has(p))).map(([n]) => n);
+    // Tables only ever ALTERed here (inventory_items, usage_logs) were created outside the repo with their own organization_id.
+    const inherited = [...all].filter(([, t]) => t.created && !t.org && [...t.parents].some((p) => scoped.has(p))).map(([n]) => n);
     expect(inherited.sort()).toEqual(['pos_bundle_components', 'weigh_report_items']);
     for (const t of inherited) expect(sql()).toMatch(new RegExp(`when p_table = '${t}'|p_table = '${t}' then`));
   });

@@ -12,12 +12,18 @@
  * first one and the one that also covers email, SMS and auth changes.
  */
 
+import type { Refused } from './refused.ts';
+
 export const DEMO_REFUSAL = 'This is the sample bar. Nothing here can be changed.';
 export const DEMO_HEADER = 'x-rail-demo';
 const DEFAULT_DEMO_EMAIL = 'shared-visitor@demo.example';
 
 export const isUniversalDemoEmail = (email?: string | null) =>
   !!email && email.toLowerCase() === (process.env.DEMO_USER_EMAIL || DEFAULT_DEMO_EMAIL).toLowerCase();
+
+/** Also true after a visitor changed the shared address: app_metadata is admin-only. */
+export const isUniversalDemoUser = (user?: { email?: string | null; app_metadata?: Record<string, unknown> } | null) =>
+  isUniversalDemoEmail(user?.email) || user?.app_metadata?.rail_shared_demo === true;
 
 /** What screens show in place of the shared visitor's address. */
 export const UNIVERSAL_DISPLAY_NAME = 'Sam Parker';
@@ -40,6 +46,11 @@ export async function isDemoRequest(): Promise<boolean> {
   } catch {
     return false; // outside a request: cron, scripts
   }
+}
+
+/** First line of a server action: `const no = await demoRefusal(); if (no) return no;` */
+export async function demoRefusal(check: Check = isDemoRequest): Promise<Refused | null> {
+  return (await check()) ? { ok: false, refused: true, error: DEMO_REFUSAL, message: DEMO_REFUSAL } : null;
 }
 
 /** For side effects that never reach a table (email, SMS). */

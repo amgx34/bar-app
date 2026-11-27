@@ -1,5 +1,5 @@
 import { createServerClient } from '@supabase/ssr';
-import { DEMO_HEADER, DEMO_REFUSAL, blocksDemoApiWrite, isUniversalDemoEmail } from '@/lib/demo/write-guard';
+import { DEMO_HEADER, DEMO_REFUSAL, blocksDemoApiWrite, isUniversalDemoUser } from '@/lib/demo/write-guard';
 import { isGatedPath } from '@/lib/auth/gated-path';
 import { NextResponse, type NextRequest } from 'next/server';
 
@@ -29,7 +29,7 @@ export async function proxy(request: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser();
 
-  if (isUniversalDemoEmail(user?.email)) {
+  if (isUniversalDemoUser(user)) {
     if (blocksDemoApiWrite(request.method, request.nextUrl.pathname))
       return NextResponse.json({ error: DEMO_REFUSAL }, { status: 403 });
     forwarded.set(DEMO_HEADER, '1');
@@ -54,6 +54,8 @@ export const config = {
   // user-specific, and neither is an /app route, so the auth gate has nothing
   // to decide about them.
   matcher: [
+    // A server action posted to an excluded path must not skip the demo marking above.
+    { source: '/:path*', has: [{ type: 'header', key: 'next-action' }] },
     '/((?!_next/static|_next/image|favicon.ico|sw\\.js|manifest\\.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 };

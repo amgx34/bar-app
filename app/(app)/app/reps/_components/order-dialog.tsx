@@ -17,6 +17,7 @@ import { orderSchema, type OrderInput } from '@/lib/schemas/reps';
 import { outcomeMessage, plainOrderError, type Channel } from '@/lib/reps/order-status';
 import { sendRepOrder, getRepInventoryItems } from '../actions';
 import type { Rep, RepInventoryItem } from '../actions';
+import { isRefused } from '@/lib/demo/refused';
 
 interface Props {
   open:         boolean;
@@ -79,6 +80,7 @@ export function OrderDialog({ open, onOpenChange, rep, prefillItems, onSent }: P
   async function onSubmit(values: OrderInput) {
     try {
       const result = await sendRepOrder(rep.id, values);
+      if (isRefused(result)) { toast.error(result.error); return; }
       onSent();
       if (result.failed.length > 0) {
         // Stay open: a toast disappears, this stays until the owner closes it.
