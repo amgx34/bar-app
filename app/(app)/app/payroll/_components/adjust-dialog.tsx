@@ -15,6 +15,7 @@ import {
 import { FormStatus } from '@/components/ui/form-status';
 import { adjustShiftHours, transferTips, setOpener, removeFromShift, revertShiftToPos, removeTipsFromPool } from '../adjust-actions';
 import type { PayrollEntry } from '../actions';
+import { unrefused } from '@/lib/demo/refused';
 
 type Mode = 'hours' | 'transfer' | 'opener' | 'remove' | 'revert' | 'payout';
 
@@ -163,13 +164,13 @@ export function AdjustDialog({
 
     if (mode === 'hours') {
       run(
-        () => adjustShiftHours({
+        async () => unrefused(await adjustShiftHours({
           employeeId: entry.employeeId,
           shiftDate,
           regularHours: Number(regularHours),
           overtimeHours: Number(overtimeHours) || 0,
           reason,
-        }),
+        })),
         `${entry.employeeName}'s hours updated`,
       );
       return;
@@ -177,13 +178,13 @@ export function AdjustDialog({
 
     if (mode === 'transfer') {
       run(
-        () => transferTips({
+        async () => unrefused(await transferTips({
           fromEmployeeId: entry.employeeId,
           toEmployeeId: counterparty,
           shiftDate,
           amount: Number(amount),
           reason,
-        }),
+        })),
         'Tips moved',
       );
       return;
@@ -192,11 +193,11 @@ export function AdjustDialog({
     if (mode === 'revert') {
       run(
         async () => {
-          const { wasLocked } = await revertShiftToPos({
+          const { wasLocked } = unrefused(await revertShiftToPos({
             employeeId: entry.employeeId,
             shiftDate,
             reason,
-          });
+          }));
           // Reported rather than swallowed: "nothing was locked" is a useful
           // answer, not a failure, and claiming it was released would teach the
           // operator that the button does something it did not do.
@@ -211,7 +212,7 @@ export function AdjustDialog({
 
     if (mode === 'payout') {
       run(
-        () => removeTipsFromPool({
+        async () => unrefused(await removeTipsFromPool({
           shiftDate,
           amount: Number(amount),
           // Attributed to the row the dialog was opened from, because that is
@@ -219,7 +220,7 @@ export function AdjustDialog({
           // belongs to nobody; there is no way to express that from here yet.
           employeeId: entry.employeeId,
           reason,
-        }),
+        })),
         `${entry.employeeName} cashed out`,
       );
       return;
@@ -227,14 +228,14 @@ export function AdjustDialog({
 
     if (mode === 'remove') {
       run(
-        () => removeFromShift({ employeeId: entry.employeeId, shiftDate, reason }),
+        async () => unrefused(await removeFromShift({ employeeId: entry.employeeId, shiftDate, reason })),
         `${entry.employeeName} removed from that night`,
       );
       return;
     }
 
     run(
-      () => setOpener({ employeeId: entry.employeeId, shiftDate }),
+      async () => unrefused(await setOpener({ employeeId: entry.employeeId, shiftDate })),
       `${entry.employeeName} marked as opener`,
     );
   }

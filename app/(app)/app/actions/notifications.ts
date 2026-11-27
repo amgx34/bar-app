@@ -106,7 +106,9 @@ export type SerializedSubscription = {
 export async function subscribeToPush(
   sub: SerializedSubscription,
   userAgent?: string,
-): Promise<{ ok: boolean; error?: string }> {
+): Promise<{ ok: boolean; error?: string } | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org } = await getCurrentOrg();
   const user = await getAuthUser();
   if (!user) return { ok: false, error: 'Not signed in' };
@@ -134,7 +136,9 @@ export async function subscribeToPush(
   return { ok: true };
 }
 
-export async function unsubscribeFromPush(endpoint: string): Promise<void> {
+export async function unsubscribeFromPush(endpoint: string): Promise<void | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const user = await getAuthUser();
   if (!user) return;
 

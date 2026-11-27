@@ -6,6 +6,8 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { getAuthUser, getCurrentOrg } from '@/lib/org';
 import { canEditInventory } from '@/lib/permissions';
 import { EXPENSE_CATEGORY_LABEL, type ExpenseCategory } from '@/lib/books/cost-structure';
+import { demoRefusal } from '@/lib/demo/write-guard';
+import type { Refused } from '@/lib/demo/refused';
 
 /**
  * Costs that never touch inventory: a DJ, a plumber, a music licence.
@@ -75,7 +77,9 @@ export async function listExpenses(startDate: string, endDate: string): Promise<
   }));
 }
 
-export async function createExpense(raw: unknown): Promise<void> {
+export async function createExpense(raw: unknown): Promise<void | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canEditInventory(role)) throw new Error('Not authorized');
 
@@ -102,7 +106,9 @@ export async function createExpense(raw: unknown): Promise<void> {
   revalidatePath('/app/books');
 }
 
-export async function deleteExpense(id: string): Promise<void> {
+export async function deleteExpense(id: string): Promise<void | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canEditInventory(role)) throw new Error('Not authorized');
 

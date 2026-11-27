@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/select';
 import { FormStatus } from '@/components/ui/form-status';
 import { adjustShiftHours, getShiftRoster, type RosterEntry } from '../adjust-actions';
+import { unrefused } from '@/lib/demo/refused';
 
 /**
  * Puts somebody onto a night they are not recorded for.
@@ -83,13 +84,13 @@ export function AddToShiftDialog({
 
     startTransition(async () => {
       try {
-        await adjustShiftHours({
+        unrefused(await adjustShiftHours({
           employeeId,
           shiftDate,
           regularHours: Number(regularHours),
           overtimeHours: Number(overtimeHours) || 0,
           reason,
-        });
+        }));
         toast.success(`${selected?.name ?? 'Shift'} added to ${shiftDate}`);
         setEmployeeId('');
         setRegularHours('');

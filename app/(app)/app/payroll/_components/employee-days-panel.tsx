@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { adjustShiftHours, getEmployeeDailyHours } from '../adjust-actions';
 import { splitWeeklyOvertime, WEEKLY_OVERTIME_THRESHOLD } from '@/lib/payroll/overtime';
 import type { DailyHoursRow } from '@/lib/payroll/daily-hours';
+import { unrefused } from '@/lib/demo/refused';
 
 /**
  * The nights behind one employee's period total, editable one night at a time.
@@ -136,13 +137,13 @@ export function EmployeeDaysPanel({
         // The whole figure goes in as regular hours with no overtime: the split
         // is derived weekly at pay time, so storing one here would be a second
         // opinion nothing reads.
-        await adjustShiftHours({
+        unrefused(await adjustShiftHours({
           employeeId,
           shiftDate: row.date,
           regularHours: value,
           overtimeHours: 0,
           reason,
-        });
+        }));
         setRows((prev) =>
           (prev ?? []).map((r) =>
             r.date === row.date ? { ...r, hours: value, hasShift: true, source: 'manual' } : r,

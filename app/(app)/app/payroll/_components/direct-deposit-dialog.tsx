@@ -22,6 +22,7 @@ import {
   verifyAndDelete,
 } from '../direct-deposit-actions';
 import type { DDAccount } from '../direct-deposit-actions';
+import { unrefused } from '@/lib/demo/refused';
 
 type DialogMode = 'add' | 'delete';
 type Step = 'form' | 'otp' | 'done';
@@ -86,13 +87,13 @@ export function DirectDepositDialog({
     setLoading(true);
     try {
       if (mode === 'delete' && existingAccount) {
-        const res = await initiateDeleteAccount(employeeId, existingAccount.id);
+        const res = unrefused(await initiateDeleteAccount(employeeId, existingAccount.id));
         setVerificationId(res.verificationId);
         setChannel(res.channel);
         setHint(res.hint);
         setStep('otp');
       } else {
-        const res = await initiateDirectDeposit(employeeId, {
+        const res = unrefused(await initiateDirectDeposit(employeeId, {
           routingNumber: routing,
           accountNumber: account,
           bankName,
@@ -100,7 +101,7 @@ export function DirectDepositDialog({
           depositType,
           depositValue: depositValue ? Number(depositValue) : undefined,
           priority: 1,
-        });
+        }));
         setVerificationId(res.verificationId);
         setChannel(res.channel);
         setHint(res.hint);
@@ -122,10 +123,10 @@ export function DirectDepositDialog({
     setLoading(true);
     try {
       if (mode === 'delete') {
-        await verifyAndDelete(verificationId, fullCode);
+        unrefused(await verifyAndDelete(verificationId, fullCode));
         onSuccess();
       } else {
-        const saved = await verifyAndCommit(verificationId, fullCode);
+        const saved = unrefused(await verifyAndCommit(verificationId, fullCode));
         onSuccess(saved);
       }
       setStep('done');

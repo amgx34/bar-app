@@ -6,6 +6,8 @@ import { createClient } from '@/lib/supabase/server';
 import { getCurrentOrg } from '@/lib/org';
 import { canManagePayroll, type Role } from '@/lib/permissions';
 import { demoDisplayEmail } from '@/lib/demo/write-guard';
+import { demoRefusal } from '@/lib/demo/write-guard';
+import type { Refused } from '@/lib/demo/refused';
 
 export type TeamMember = {
   user_id:   string;
@@ -116,7 +118,9 @@ export async function addTeamMember(input: {
   email: string;
   password: string;
   role: Role;
-}): Promise<{ status: 'created' | 'added_existing'; email: string }> {
+}): Promise<{ status: 'created' | 'added_existing'; email: string } | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   assertOwner(role);
 
@@ -162,7 +166,9 @@ export async function addTeamMember(input: {
   return { status, email };
 }
 
-export async function changeMemberRole(input: { userId: string; role: Role }): Promise<void> {
+export async function changeMemberRole(input: { userId: string; role: Role }): Promise<void | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   assertOwner(role);
   if (!VALID_ROLES.includes(input.role)) throw new Error('Invalid role');
@@ -180,7 +186,9 @@ export async function changeMemberRole(input: { userId: string; role: Role }): P
   revalidatePath('/app/settings');
 }
 
-export async function removeTeamMember(input: { userId: string }): Promise<void> {
+export async function removeTeamMember(input: { userId: string }): Promise<void | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   assertOwner(role);
 

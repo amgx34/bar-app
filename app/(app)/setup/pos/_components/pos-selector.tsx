@@ -7,6 +7,7 @@ import { Monitor, Leaf, Flame, ArrowRight, CheckCircle, Zap, Upload, RefreshCw }
 import { cn } from '@/lib/utils';
 import { selectPOSProvider } from '../actions';
 import { save2TouchConfig } from '@/app/(app)/app/settings/actions';
+import { unrefused } from '@/lib/demo/refused';
 
 const POS = [
   {
@@ -91,12 +92,12 @@ export default function POSSelector({ orgId: _ }: Props) {
     try {
       if (selected === '2touch') {
         // Creates the agent token now, so the code exists at the step that needs it.
-        const cfg = await save2TouchConfig('');
+        const cfg = unrefused(await save2TouchConfig(''));
         setPairingCode(cfg.pairingCode);
         setLoading(false);
         return;
       }
-      await selectPOSProvider(selected);
+      unrefused(await selectPOSProvider(selected));
       if (selected === 'clover' || selected === 'toast') {
         router.push(`/setup/pos/${selected}`);
       } else {

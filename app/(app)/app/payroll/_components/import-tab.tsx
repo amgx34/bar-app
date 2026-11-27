@@ -1,5 +1,6 @@
 'use client';
 
+import { unrefused } from '@/lib/demo/refused';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -64,7 +65,7 @@ function ToastSyncPanel() {
         <div className="grid sm:grid-cols-2 gap-3">
           <button
             disabled={syncingSales || syncingInv}
-            onClick={() => run(setSyncingSales, () => syncToastSales(14), (r) => `${(r as {upserted:number}).upserted} days of sales synced`)}
+            onClick={() => run(setSyncingSales, async () => unrefused(await syncToastSales(14)), (r) => `${(r as {upserted:number}).upserted} days of sales synced`)}
             className="flex flex-col items-start gap-2 rounded-lg border bg-card p-3 text-left hover:bg-muted/50 transition-colors disabled:opacity-50"
           >
             <div className="flex items-center gap-2 w-full">
@@ -76,7 +77,7 @@ function ToastSyncPanel() {
 
           <button
             disabled={syncingSales || syncingInv}
-            onClick={() => run(setSyncingInv, () => syncToastInventory(), (r) => { const res = r as {created:number;updated:number}; return `${res.created} created, ${res.updated} updated`; })}
+            onClick={() => run(setSyncingInv, async () => unrefused(await syncToastInventory()), (r) => { const res = r as {created:number;updated:number}; return `${res.created} created, ${res.updated} updated`; })}
             className="flex flex-col items-start gap-2 rounded-lg border bg-card p-3 text-left hover:bg-muted/50 transition-colors disabled:opacity-50"
           >
             <div className="flex items-center gap-2 w-full">

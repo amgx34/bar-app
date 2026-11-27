@@ -18,6 +18,7 @@ import {
   type BundleRow,
   type InventoryOption,
 } from '../bundle-actions';
+import { unrefused } from '@/lib/demo/refused';
 
 type Props = {
   bundles: BundleRow[];
@@ -89,10 +90,10 @@ export function BundlesPanel({ bundles, options, canEdit }: Props) {
 
     startTransition(async () => {
       try {
-        const { unexcluded, deactivated } = await saveBundle({
+        const { unexcluded, deactivated } = unrefused(await saveBundle({
           item_name: name,
           components: parsed,
-        });
+        }));
 
         // Both side effects are surfaced rather than silent: each one changes
         // something the operator can see elsewhere in the app.
@@ -116,7 +117,7 @@ export function BundlesPanel({ bundles, options, canEdit }: Props) {
   function remove(bundle: BundleRow) {
     startTransition(async () => {
       try {
-        await deleteBundle(bundle.id);
+        unrefused(await deleteBundle(bundle.id));
         toast.success(`${bundle.item_name} is no longer a deal`);
         if (editingId === bundle.id) reset();
       } catch (err) {

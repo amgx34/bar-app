@@ -38,7 +38,11 @@ describe('sample-bar refusal coverage', () => {
         for (const m of text.matchAll(new RegExp(`(?<![\\w.])${name}\\(`, 'g'))) {
           const before = text.slice(Math.max(0, m.index - 40), m.index);
           const after = text.slice(m.index, m.index + 420);
-          if (/unrefused\(\s*await\s+$/.test(before) || /isRefused\(|\br\.ok\b|\bres\.ok\b/.test(after)) continue;
+          if (/(settle|run_\(\(\) =>)\(?\s*$/.test(before)) continue; // both helpers call isRefused
+          if (/(unrefused|isRefused)\(\s*await\s+$/.test(before) || /isRefused\(|\br\.ok\b|\bres\.ok\b/.test(after)) continue;
+          // `const x = await action(` followed anywhere later by a check of x.
+          const held = before.match(/const (\w+) = await $/)?.[1];
+          if (held && new RegExp(`isRefused\\(${held}\\)|\\b${held}\\.ok\\b`).test(text.slice(m.index))) continue;
           blind.push(`${file}:${text.slice(0, m.index).split('\n').length} ${name}`);
         }
       }

@@ -255,6 +255,27 @@ export function defaultSalesPeriod(
   return { start: today, end: today };
 }
 
+/** Only the bar's own clock may say what "tonight" is, so any step away from Tonight is a Day. */
+export function salesStepView(view: SalesView): SalesView {
+  return view === 'tonight' ? 'day' : view;
+}
+
+/** The Tonight tab carries no date: the browser fills it in (see TonightClock). */
+export function salesTabHref(view: SalesView, start: string, today: string): string {
+  if (view === 'tonight') return '/app/sales?view=tonight';
+  const p = defaultSalesPeriod(view, view === 'day' ? start : today);
+  return `/app/sales?view=${view}&start=${p.start}&end=${p.end}`;
+}
+
+/** A sample bar has no trade today, so a bare visit to Sales opens its last night. Null: stay put. */
+export function sampleSalesLanding(
+  isSample: boolean, params: { view?: unknown; start?: unknown }, today: string,
+): string | null {
+  if (!isSample || params.view || params.start) return null;
+  const night = addDays(today, -1);
+  return `/app/sales?view=day&start=${night}&end=${night}`;
+}
+
 export function shiftSalesPeriod(
   view: SalesView,
   start: string,

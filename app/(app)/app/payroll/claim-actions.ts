@@ -4,6 +4,8 @@ import { revalidatePath } from 'next/cache';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getCurrentOrg, getAuthUser } from '@/lib/org';
 import { canManagePayroll } from '@/lib/permissions';
+import { demoRefusal } from '@/lib/demo/write-guard';
+import type { Refused } from '@/lib/demo/refused';
 
 /**
  * Letting staff in, and putting them back out.
@@ -56,7 +58,9 @@ export async function listPendingClaims(): Promise<PendingClaim[]> {
  * an id arriving from a form is untrusted input, and approving one from another
  * bar would build a session pointing across the tenancy boundary.
  */
-export async function approveClaim(claimId: string, employeeId: string): Promise<void> {
+export async function approveClaim(claimId: string, employeeId: string): Promise<void | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canManagePayroll(role)) throw new Error('Not permitted');
   const user = await getAuthUser();
@@ -97,7 +101,9 @@ export async function approveClaim(claimId: string, employeeId: string): Promise
  * still holds. A manager who declines an impostor should not watch them
  * reappear.
  */
-export async function rejectClaim(claimId: string): Promise<void> {
+export async function rejectClaim(claimId: string): Promise<void | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canManagePayroll(role)) throw new Error('Not permitted');
   const user = await getAuthUser();
@@ -117,6 +123,8 @@ export async function rejectClaim(claimId: string): Promise<void> {
 }
 
 /** Same write as a rejection; a separate name because the intent differs. */
-export async function revokeAccount(claimId: string): Promise<void> {
+export async function revokeAccount(claimId: string): Promise<void | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   return rejectClaim(claimId);
 }

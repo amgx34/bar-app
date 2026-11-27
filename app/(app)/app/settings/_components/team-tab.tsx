@@ -20,6 +20,7 @@ import {
 } from '../team-actions';
 import { rotateStaffJoinCode, disableStaffJoinCode } from '../staff-access-actions';
 import type { Role } from '@/lib/permissions';
+import { unrefused } from '@/lib/demo/refused';
 
 const ROLES: { value: Role; label: string; hint: string }[] = [
   { value: 'owner',      label: 'Owner',      hint: 'Full access, incl. team & billing' },
@@ -62,7 +63,7 @@ export function TeamTab({
   async function handleRotate() {
     setCodeBusy(true);
     try {
-      const code = await rotateStaffJoinCode();
+      const code = unrefused(await rotateStaffJoinCode());
       setJoinCode(code);
       toast.success('Staff sign-up is on. Share the code with your team.');
     } catch (err) {
@@ -75,7 +76,7 @@ export function TeamTab({
   async function handleDisable() {
     setCodeBusy(true);
     try {
-      await disableStaffJoinCode();
+      unrefused(await disableStaffJoinCode());
       setJoinCode(null);
       // Said plainly: turning the code off is not the same as removing people.
       toast.success('Staff sign-up is off. Existing staff logins still work.');
@@ -90,7 +91,7 @@ export function TeamTab({
     e.preventDefault();
     setAdding(true);
     try {
-      const res = await addTeamMember({ email, password, role });
+      const res = unrefused(await addTeamMember({ email, password, role }));
       toast.success(
         res.status === 'created'
           ? `Added ${res.email}. Share the temporary password so they can log in.`
@@ -108,7 +109,7 @@ export function TeamTab({
   async function handleRoleChange(userId: string, newRole: Role) {
     setBusyId(userId);
     try {
-      await changeMemberRole({ userId, role: newRole });
+      unrefused(await changeMemberRole({ userId, role: newRole }));
       toast.success('Role updated');
       router.refresh();
     } catch (err) {
@@ -123,7 +124,7 @@ export function TeamTab({
     const userId = removeTarget.user_id;
     setBusyId(userId);
     try {
-      await removeTeamMember({ userId });
+      unrefused(await removeTeamMember({ userId }));
       toast.success('Member removed');
       setRemoveTarget(null);
       router.refresh();

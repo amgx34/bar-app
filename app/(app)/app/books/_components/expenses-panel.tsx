@@ -15,6 +15,7 @@ import {
 import { FormStatus } from '@/components/ui/form-status';
 import { EXPENSE_CATEGORY_LABEL, type ExpenseCategory } from '@/lib/books/cost-structure';
 import { createExpense, deleteExpense, type ExpenseRow } from '../expense-actions';
+import { unrefused } from '@/lib/demo/refused';
 
 const CATEGORIES = Object.entries(EXPENSE_CATEGORY_LABEL) as [ExpenseCategory, string][];
 
@@ -63,14 +64,14 @@ export function ExpensesPanel({
     setError(null);
     startTransition(async () => {
       try {
-        await createExpense({
+        unrefused(await createExpense({
           description,
           category,
           amount: Number(amount),
           expenseDate,
           isRecurring,
           recurringUntil: isRecurring && recurringUntil ? recurringUntil : null,
-        });
+        }));
         toast.success(`${description} added`);
         reset();
         setOpen(false);
@@ -85,7 +86,7 @@ export function ExpensesPanel({
   function remove(e: ExpenseRow) {
     startTransition(async () => {
       try {
-        await deleteExpense(e.id);
+        unrefused(await deleteExpense(e.id));
         toast.success(`${e.description} removed`);
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Could not remove that expense');

@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/select';
 import { approveClaim, rejectClaim, type PendingClaim } from '../claim-actions';
 import type { Employee } from '../actions';
+import { unrefused } from '@/lib/demo/refused';
 
 /**
  * Staff waiting to be let in.
@@ -46,7 +47,7 @@ export function PendingClaims({
     }
     setBusyId(claim.id);
     try {
-      await approveClaim(claim.id, employeeId);
+      unrefused(await approveClaim(claim.id, employeeId));
       toast.success(`${claim.claimedName} can now see their own hours and pay.`);
       router.refresh();
     } catch (err) {
@@ -59,7 +60,7 @@ export function PendingClaims({
   async function handleReject(claim: PendingClaim) {
     setBusyId(claim.id);
     try {
-      await rejectClaim(claim.id);
+      unrefused(await rejectClaim(claim.id));
       toast.success('Request declined.');
       router.refresh();
     } catch (err) {

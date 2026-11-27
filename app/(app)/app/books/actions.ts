@@ -61,6 +61,8 @@ export type BooksData = {
   laborPct: number;
   monthlyData: MonthlyFinancials[];
   lossesBreakdown: LossesBreakdown;
+  /** False when no loss report exists, so zeros are not shown as a finding. */
+  hasLossReports: boolean;
 };
 
 export async function getBooksData(startDate: string, endDate: string): Promise<BooksData> {
@@ -341,6 +343,7 @@ export async function getBooksData(startDate: string, endDate: string): Promise<
     pureProfitPct: pnl.pureProfitPct,
     revenue, tips, cogs, grossProfit, totalLabor, totalLosses,
     lossesBreakdown, monthlyData,
+    hasLossReports: lossRows.length > 0,
     grossMarginPct: revenue > 0 ? (grossProfit / revenue) * 100 : 0,
     laborPct:       revenue > 0 ? (totalLabor  / revenue) * 100 : 0,
   };

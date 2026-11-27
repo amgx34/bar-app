@@ -50,7 +50,9 @@ export type RepInventoryItem = {
 
 // ── CRUD ──────────────────────────────────────────────────────────────────────
 
-export async function createRep(raw: unknown): Promise<void> {
+export async function createRep(raw: unknown): Promise<void | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canManageReps(role)) throw new Error('Not authorized');
 
@@ -68,7 +70,9 @@ export async function createRep(raw: unknown): Promise<void> {
   revalidatePath('/app/reps');
 }
 
-export async function updateRep(repId: string, raw: unknown): Promise<void> {
+export async function updateRep(repId: string, raw: unknown): Promise<void | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canManageReps(role)) throw new Error('Not authorized');
 
@@ -89,7 +93,9 @@ export async function updateRep(repId: string, raw: unknown): Promise<void> {
   revalidatePath('/app/reps');
 }
 
-export async function deleteRep(repId: string): Promise<void> {
+export async function deleteRep(repId: string): Promise<void | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canManageReps(role)) throw new Error('Not authorized');
 

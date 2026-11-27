@@ -107,7 +107,7 @@ function baseNights(today: string, barKey: string) {
     const offset = Math.round((Date.parse(today) - Date.parse(date)) / 86_400_000);
     const same = all.filter((n) => BASE_DOW[n.offset] === dow(date));
     const base = same[Math.floor(offset / 7) % same.length];
-    out.push(scaleNight({ ...base, offset, date }, 0.94 + jitter(`${barKey}:${date}`) * 0.12));
+    out.push(unevenServers(scaleNight({ ...base, offset, date }, 0.94 + jitter(`${barKey}:${date}`) * 0.12), `${barKey}:${date}`));
   }
   return out;
 }
@@ -116,6 +116,19 @@ function baseNights(today: string, barKey: string) {
 function scaleNight<N extends NightConfig>(n: N, f: number): N {
   const servers = n.servers.map((s) => ({ ...s, sales: r2(s.sales * f), tips: r2(s.tips * f) }));
   return { ...n, servers, sales: r2(servers.reduce((a, s) => a + s.sales, 0)), ccTips: r2(servers.reduce((a, s) => a + s.tips, 0)) };
+}
+
+/** Some base nights split a shift down the middle, which reads as made up. Moves a few percent across; totals stay. */
+function unevenServers<N extends NightConfig>(n: N, key: string): N {
+  const [a, b, ...rest] = n.servers;
+  if (!b || a.sales !== b.sales) return n;
+  const share = 0.04 + jitter(`${key}:split`) * 0.08;
+  const sales = r2(a.sales * share), tips = r2(a.tips * share * 0.9);
+  return { ...n, servers: [
+    { ...a, sales: r2(a.sales + sales), tips: r2(a.tips + tips) },
+    { ...b, sales: r2(b.sales - sales), tips: r2(b.tips - tips) },
+    ...rest,
+  ] };
 }
 
 /** The dashboard headlines last night against the 13 before it, so a quiet weekday is lifted to about that average. */
@@ -366,7 +379,9 @@ export function buildBar(p: DemoProfile, now: Date) {
     n('inventory.low_stock', `${low.length} items dropped below par`, `${low.slice(0, 3).map((i) => i.name).join(', ')} and ${Math.max(0, low.length - 3)} more.`, '/app/inventory', false, 1, 'low', { itemIds: [] }),
     n('sales.z_report_closed', 'Last night is in', `Sales were $${newest.sales.toLocaleString('en-US')} with $${newest.ccTips.toLocaleString('en-US')} in card tips.`, '/app/sales', true, 1, 'night', { reportDate: newest.date, totalSales: newest.sales }),
     n('sales.anomaly', 'A quiet night', 'One night ran well under the same weekday over the last four weeks.', '/app/sales', false, 2, 'anomaly'),
-    n('payroll.approval_needed', p.key === 'lounge' ? 'Payroll approved' : 'Payroll awaiting approval', p.key === 'lounge' ? 'The last pay period was approved.' : 'A pay period was submitted and is waiting for you.', '/app/payroll/review', p.key === 'lounge', 2, 'payroll'),
+    payrollRun
+      ? n('payroll.approval_needed', payrollRun.status === 'approved' ? 'Payroll approved' : 'Payroll awaiting approval', payrollRun.status === 'approved' ? 'The last pay period was approved.' : 'A pay period was submitted and is waiting for you.', `/app/payroll/review?startDate=${payrollRun.period_start}&endDate=${payrollRun.period_end}`, payrollRun.status === 'approved', 2, 'payroll')
+      : n('weekly.summary', 'Tips are ready to read', 'Tips for the last week are added up.', '/app/tips', false, 2, 'tips'),
     n('weekly.summary', 'Your week at a glance', 'Sales, tips and labor for the last seven days are ready to read.', '/app/dashboard', true, 4, 'weekly'),
   ];
 

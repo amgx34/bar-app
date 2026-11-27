@@ -15,6 +15,7 @@ import {
   COST_TYPE_LABEL, COST_TYPE_HELP, type CostType,
 } from '@/lib/books/cost-structure';
 import { createCategory, deleteCategory, updateCategoryCostType, updateCategoryPour } from '../actions';
+import { unrefused } from '@/lib/demo/refused';
 
 type Category = { id: string; name: string; cost_type?: string | null; default_pour_oz?: number | null };
 
@@ -45,7 +46,7 @@ export function CategoriesDialog({ open, onOpenChange, categories }: Props) {
     if (!name.trim()) return;
     startTransition(async () => {
       try {
-        await createCategory({ name: name.trim() });
+        unrefused(await createCategory({ name: name.trim() }));
         setName('');
         toast.success('Category added');
       } catch (err) {
@@ -57,7 +58,7 @@ export function CategoriesDialog({ open, onOpenChange, categories }: Props) {
   function handleDelete(id: string) {
     startTransition(async () => {
       try {
-        await deleteCategory(id);
+        unrefused(await deleteCategory(id));
         toast.success('Category removed');
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Could not remove that category');
@@ -74,7 +75,7 @@ export function CategoriesDialog({ open, onOpenChange, categories }: Props) {
     }
     startTransition(async () => {
       try {
-        await updateCategoryPour(category.id, pour);
+        unrefused(await updateCategoryPour(category.id, pour));
         toast.success(
           pour === null
             ? `${category.name} no longer has a default pour`
@@ -89,7 +90,7 @@ export function CategoriesDialog({ open, onOpenChange, categories }: Props) {
   function handleCostType(category: Category, costType: CostType) {
     startTransition(async () => {
       try {
-        await updateCategoryCostType(category.id, costType);
+        unrefused(await updateCategoryCostType(category.id, costType));
         toast.success(`${category.name} counts as ${SHORT_LABEL[costType].toLowerCase()}`);
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Could not update that category');

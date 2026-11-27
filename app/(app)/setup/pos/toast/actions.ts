@@ -9,6 +9,8 @@ import { applyToastConnection, type PosConfig } from '@/lib/pos/pos-config';
 import { loginToast } from '@/lib/pos/providers/toast/auth';
 import { NeedsReauthError } from '@/lib/pos/providers/types';
 import { createToastClient, ToastHttpError, toastHost } from '@/lib/toast/client';
+import { demoRefusal } from '@/lib/demo/write-guard';
+import type { Refused } from '@/lib/demo/refused';
 
 export type ConnectToastResult =
   | { ok: true; restaurant: string; timezone: string }
@@ -31,7 +33,9 @@ const GUID = /^[0-9a-fA-F][0-9a-fA-F-]{6,62}$/;
  */
 export async function connectToast(input: {
   client_id: string; client_secret: string; restaurant_guid: string;
-}): Promise<ConnectToastResult> {
+}): Promise<ConnectToastResult | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (role !== 'owner') return { ok: false, error: 'Only the owner can connect Toast.' };
 

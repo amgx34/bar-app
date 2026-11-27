@@ -357,6 +357,11 @@ export type SalesSummary = {
   itemsMissingCost: number;
 };
 
+/** The headline under Revenue. itemCount is distinct items, so on its own it reads as drinks sold. */
+export function soldLine(s: { unitsSold: number; itemCount: number }): string {
+  return `${Math.round(s.unitsSold).toLocaleString('en-US')} sold across ${s.itemCount} ${s.itemCount === 1 ? 'item' : 'items'}`;
+}
+
 export function summariseSales(items: ItemMargin[]): SalesSummary {
   let unitsSold = 0, revenue = 0, cost = 0, revenueMissingCost = 0, itemsMissingCost = 0;
 

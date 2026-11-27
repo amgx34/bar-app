@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { subscribeToPush, unsubscribeFromPush } from '@/app/(app)/app/actions/notifications';
+import { unrefused } from '@/lib/demo/refused';
 
 /**
  * Registering this browser for Web Push.
@@ -152,7 +153,7 @@ export function usePushSubscription() {
       if (sub) {
         // Server first: if the local unsubscribe succeeded but the row survived,
         // the backend would keep pushing to a dead endpoint until a 410 reaped it.
-        await unsubscribeFromPush(sub.endpoint);
+        unrefused(await unsubscribeFromPush(sub.endpoint));
         await sub.unsubscribe();
       }
       setState((s) => ({ ...s, busy: false, subscribed: false }));

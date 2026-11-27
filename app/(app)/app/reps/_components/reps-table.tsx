@@ -22,6 +22,7 @@ import { RepFormDialog } from './rep-form-dialog';
 import { OrderDialog } from './order-dialog';
 import { OrderHistorySheet } from './order-history-sheet';
 import type { Rep } from '../actions';
+import { unrefused } from '@/lib/demo/refused';
 
 interface Props {
   reps:           Rep[];
@@ -44,7 +45,7 @@ export function RepsTable({ reps: initialReps, role, defaultOrderId }: Props) {
   async function handleDelete(rep: Rep) {
     if (!confirm(`Remove ${rep.name}? This will unlink all associated inventory items.`)) return;
     try {
-      await deleteRep(rep.id);
+      unrefused(await deleteRep(rep.id));
       setReps(prev => prev.filter(r => r.id !== rep.id));
       toast.success(`${rep.name} removed`);
       router.refresh();

@@ -240,7 +240,7 @@ export default function WellPerformanceTab() {
             <div className="space-y-2">
               <div className="flex justify-between text-xs text-muted-foreground">
                 <span>Expected</span>
-                <span className="tabular-nums">${expectedSales.toFixed(2)}</span>
+                <span className="tabular-nums">{daySales ? `$${expectedSales.toFixed(2)}` : '-'}</span>
               </div>
 
               {actualSales !== null ? (

@@ -14,6 +14,7 @@ import { updateGeneralInfo } from '../actions';
 import { validateRoutingNumber } from '@/lib/direct-deposit/routing';
 import type { BarSettings } from '@/lib/org';
 import type { Role } from '@/lib/permissions';
+import { unrefused } from '@/lib/demo/refused';
 
 const BAR_TYPES = [
   { value: 'bar',         label: 'Bar / Tavern' },
@@ -75,12 +76,12 @@ export function GeneralTab({ orgName, role, settings }: Props) {
     }
     setSaving(true);
     try {
-      await updateGeneralInfo({
+      unrefused(await updateGeneralInfo({
         ...form,
         sales_tax_rate: Number(form.sales_tax_rate) || undefined,
         pos_prices_include_tax:
           form.pos_prices_include_tax === '' ? undefined : form.pos_prices_include_tax === 'yes',
-      });
+      }));
       toast.success('Saved');
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Save failed');

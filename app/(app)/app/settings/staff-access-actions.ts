@@ -4,6 +4,8 @@ import { revalidatePath } from 'next/cache';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getCurrentOrg } from '@/lib/org';
 import { canManagePayroll } from '@/lib/permissions';
+import { demoRefusal } from '@/lib/demo/write-guard';
+import type { Refused } from '@/lib/demo/refused';
 
 /**
  * The bar's staff join code.
@@ -27,7 +29,9 @@ function generateCode(len = 8): string {
 }
 
 /** Generates a fresh code, or replaces the existing one. Returns the new code. */
-export async function rotateStaffJoinCode(): Promise<string> {
+export async function rotateStaffJoinCode(): Promise<string | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canManagePayroll(role)) throw new Error('Not permitted');
 
@@ -58,7 +62,9 @@ export async function rotateStaffJoinCode(): Promise<string> {
  * not evict the people already through it. Revoking an individual is a separate
  * action on the employees screen.
  */
-export async function disableStaffJoinCode(): Promise<void> {
+export async function disableStaffJoinCode(): Promise<void | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canManagePayroll(role)) throw new Error('Not permitted');
 

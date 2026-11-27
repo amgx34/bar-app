@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { FormStatus } from '@/components/ui/form-status';
 import { getNightCash, logCashTips, type NightCash } from '../cash-actions';
+import { unrefused } from '@/lib/demo/refused';
 
 const money = (n: number) =>
   `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -72,7 +73,7 @@ export function CashTipsCard({
 
     startTransition(async () => {
       try {
-        const updated = await logCashTips({ reportDate: date, cashTips: value });
+        const updated = unrefused(await logCashTips({ reportDate: date, cashTips: value }));
         setNight({ date, data: updated });
         setJustSaved(true);
         toast.success(`${money(updated.cashTips)} cash tips logged for ${date}`);

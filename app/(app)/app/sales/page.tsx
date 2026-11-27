@@ -19,8 +19,11 @@ import { cutoffHourFromSettings } from '@/lib/business-date';
 import { cn } from '@/lib/utils';
 import {
   resolveSalesView, defaultSalesPeriod, shiftSalesPeriod,
-  payPeriodFromParams, todayIso, type SalesView,
+  payPeriodFromParams, todayIso, salesStepView, salesTabHref, sampleSalesLanding, type SalesView,
 } from '@/lib/date-range';
+import { redirect } from 'next/navigation';
+import { localDate } from '@/lib/demo/universal';
+import { soldLine } from '@/lib/pos/sales-analytics';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Sales' };
@@ -68,6 +71,13 @@ export default async function SalesPage({
 
   const cutoffHour = cutoffHourFromSettings(org.bar_settings ?? {});
 
+  // All three sample bars are in the Central time zone (lib/demo/universal.ts).
+  const sampleNight = sampleSalesLanding(
+    !!(org.bar_settings as { _universal_demo?: boolean } | null)?._universal_demo,
+    params, localDate(new Date(), 'America/Chicago'),
+  );
+  if (sampleNight) redirect(sampleNight);
+
   // A bare landing on Tonight with no explicit start/end: the server has no
   // way to know which business night "tonight" means for this bar (see
   // AGENTS.md — the server clock is UTC, bars are US-based) and, after roughly
@@ -109,10 +119,8 @@ export default async function SalesPage({
 
   const prev = shiftSalesPeriod(view, period.start, period.end, 'prev');
   const next = shiftSalesPeriod(view, period.start, period.end, 'next');
-  const href = (v: SalesView) => {
-    const p = defaultSalesPeriod(v, singleNight ? period.start : today);
-    return `/app/sales?view=${v}&start=${p.start}&end=${p.end}`;
-  };
+  const href = (v: SalesView) => salesTabHref(v, singleNight ? period.start : today, today);
+  const stepView = salesStepView(view);
 
   // Margin table sort, for Week/Month only — Categories and Margins were
   // absorbed into these views rather than dropped, and this is the state that
@@ -157,7 +165,7 @@ export default async function SalesPage({
         <a
           aria-label="Previous period"
           className="flex min-h-11 w-11 items-center justify-center rounded-md border hover:bg-muted"
-          href={`/app/sales?view=${view}&start=${prev.start}&end=${prev.end}`}
+          href={`/app/sales?view=${stepView}&start=${prev.start}&end=${prev.end}`}
         >←</a>
         <span className="flex min-w-0 flex-1 items-center justify-center px-2 text-center font-medium">
           {period.start === period.end ? period.start : `${period.start} – ${period.end}`}
@@ -165,7 +173,7 @@ export default async function SalesPage({
         <a
           aria-label="Next period"
           className="flex min-h-11 w-11 items-center justify-center rounded-md border hover:bg-muted"
-          href={`/app/sales?view=${view}&start=${next.start}&end=${next.end}`}
+          href={`/app/sales?view=${stepView}&start=${next.start}&end=${next.end}`}
         >→</a>
       </div>
 
@@ -193,7 +201,7 @@ export default async function SalesPage({
       ) : (
         <>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Stat label="Revenue" value={money(legacy.summary.revenue)} sub={`${legacy.summary.itemCount} items sold`}
+            <Stat label="Revenue" value={money(legacy.summary.revenue)} sub={soldLine(legacy.summary)}
                   chip={comparison && legacy.summary.itemCount > 0 && (
                     <DeltaChip delta={comparison.delta} label={comparison.label} partial={today <= period.end} />
                   )} />

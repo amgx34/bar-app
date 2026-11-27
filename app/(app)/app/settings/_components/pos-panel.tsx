@@ -27,6 +27,7 @@ import {
 import { ToastConnectForm } from '@/app/(app)/setup/pos/toast/_components/toast-connect-form';
 import type { Role } from '@/lib/permissions';
 import { isRefused } from '@/lib/demo/refused';
+import { unrefused } from '@/lib/demo/refused';
 
 const POS_META = {
   clover:  { name: 'Clover',    icon: Leaf,    color: 'text-green-700 dark:text-green-300',  badge: 'bg-green-400/15 text-green-700 dark:text-green-300 border-green-600 dark:border-green-400/30' },
@@ -70,7 +71,7 @@ function TwoTouchPanel({
   async function handleSave() {
     setSaving(true);
     try {
-      const creds = await save2TouchConfig(senderEmail);
+      const creds = unrefused(await save2TouchConfig(senderEmail));
       setAgentCreds(creds);
       toast.success('2TouchPOS configured. Copy the pairing code below for the installer');
       onConnected();
@@ -115,7 +116,7 @@ function TwoTouchPanel({
       <div className="flex flex-wrap items-center gap-2">
         <Monitor className="h-4 w-4 text-blue-700 dark:text-blue-300" />
         <h3 className="text-sm font-semibold">2TouchPOS</h3>
-        <span className="text-xs text-muted-foreground">Email-based · auto-sync every 15 min</span>
+        <span className="text-xs text-muted-foreground">POS agent or emailed reports</span>
         {isConnected && (
           <Badge variant="outline" className="text-emerald-800 dark:text-emerald-300 border-emerald-500/30 bg-emerald-500/10 ml-auto">Active</Badge>
         )}
@@ -297,7 +298,7 @@ export function POSPanel({ role, posProvider, posConfig, cloverAuthUrl, flashCon
   async function handleCloverSyncInv() {
     setSyncingInv(true);
     try {
-      const res = await syncCloverInventory();
+      const res = unrefused(await syncCloverInventory());
       toast.success(`Inventory synced: ${res.created} created, ${res.updated} updated${res.skipped ? `, ${res.skipped} skipped` : ''}`);
     } catch (err) { toast.error(err instanceof Error ? err.message : 'Sync failed'); }
     finally { setSyncingInv(false); }
@@ -306,7 +307,7 @@ export function POSPanel({ role, posProvider, posConfig, cloverAuthUrl, flashCon
   async function handleCloverSyncSales() {
     setSyncingSales(true);
     try {
-      const res = await syncCloverSales(3);
+      const res = unrefused(await syncCloverSales(3));
       toast.success(`Sales synced: ${res.upserted} day${res.upserted !== 1 ? 's' : ''} updated`);
     } catch (err) { toast.error(err instanceof Error ? err.message : 'Sync failed'); }
     finally { setSyncingSales(false); router.refresh(); }
@@ -317,7 +318,7 @@ export function POSPanel({ role, posProvider, posConfig, cloverAuthUrl, flashCon
   async function handleToastSyncSales() {
     setSyncingSales(true);
     try {
-      const res = await syncToastSales(3);
+      const res = unrefused(await syncToastSales(3));
       toast.success(`Sales synced: ${res.upserted} day${res.upserted !== 1 ? 's' : ''} updated`);
     } catch (err) { toast.error(err instanceof Error ? err.message : 'Sync failed'); }
     finally { setSyncingSales(false); router.refresh(); }
@@ -326,7 +327,7 @@ export function POSPanel({ role, posProvider, posConfig, cloverAuthUrl, flashCon
   async function handleToastSyncInv() {
     setSyncingInv(true);
     try {
-      const res = await syncToastInventory();
+      const res = unrefused(await syncToastInventory());
       toast.success(`Menu synced: ${res.created} created, ${res.updated} updated${res.skipped ? `, ${res.skipped} skipped` : ''}`);
     } catch (err) { toast.error(err instanceof Error ? err.message : 'Sync failed'); }
     finally { setSyncingInv(false); }
@@ -339,7 +340,7 @@ export function POSPanel({ role, posProvider, posConfig, cloverAuthUrl, flashCon
   async function confirmDisconnect() {
     setDisconnecting(true);
     try {
-      await disconnectPOS();
+      unrefused(await disconnectPOS());
       setProvider(null);
       setConfirmOpen(false);
       toast.success('POS disconnected');

@@ -6,6 +6,8 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { getCurrentOrg } from '@/lib/org';
 import { canEditInventory } from '@/lib/permissions';
 import { posItemMatchKey } from '@/lib/pos/excluded-items';
+import { demoRefusal } from '@/lib/demo/write-guard';
+import type { Refused } from '@/lib/demo/refused';
 
 export type BundleComponentRow = {
   inventory_item_id: string;
@@ -121,7 +123,9 @@ export async function saveBundle(raw: unknown): Promise<{
   id: string;
   unexcluded: boolean;
   deactivated: number;
-}> {
+} | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canEditInventory(role)) throw new Error('Not authorized');
 
@@ -243,7 +247,9 @@ export async function saveBundle(raw: unknown): Promise<{
   };
 }
 
-export async function deleteBundle(id: string): Promise<void> {
+export async function deleteBundle(id: string): Promise<void | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canEditInventory(role)) throw new Error('Not authorized');
 

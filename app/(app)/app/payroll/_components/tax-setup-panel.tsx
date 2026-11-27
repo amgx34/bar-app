@@ -16,6 +16,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { AlertTriangle } from 'lucide-react';
+import { unrefused } from '@/lib/demo/refused';
 
 const FREQUENCY_LABELS: Record<PayFrequency, string> = {
   weekly: 'Weekly',
@@ -45,7 +46,7 @@ export default function TaxSetupPanel({ initial, tables, frequencyChosen }: TaxS
   const save = async (patch: Partial<OrgTaxConfig>) => {
     setSaving(true);
     try {
-      await saveOrgTaxConfig(patch);
+      unrefused(await saveOrgTaxConfig(patch));
       setConfig((c) => ({ ...c, ...patch }));
       if (patch.payFrequency !== undefined) setChosen(true);
       toast.success('Tax setup saved');

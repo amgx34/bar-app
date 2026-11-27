@@ -65,6 +65,8 @@ const REFUSED_AUTH = { data: { user: null, session: null }, error: { ...refusalE
 // shortcut: any rpc not listed here is refused; list grows only for RPCs that touch no org data.
 const SAFE_RPCS = new Set(['rate_limit_hit', 'rate_limit_sweep', 'prune_jsonb_payloads']);
 const WRITES = new Set(['insert', 'update', 'upsert', 'delete']);
+// The public contact form: anyone signed out can already add a row, so the sample visitor may too.
+const OPEN_INSERTS = new Set(['demo_requests']);
 const BLOCKED_AUTH = new Set(['updateUser', 'resetPasswordForEmail']);
 const BLOCKED_ADMIN = new Set(['createUser', 'updateUserById', 'deleteUser', 'generateLink', 'inviteUserByEmail']);
 const BLOCKED_STORAGE = new Set(['upload', 'update', 'remove', 'move', 'copy', 'createSignedUploadUrl']);
@@ -119,7 +121,8 @@ export function guardClient<T extends object>(client: T, check: Check = isDemoRe
             get(t, p) {
               const f = Reflect.get(t, p);
               if (typeof f !== 'function') return f;
-              return (...x: any[]) => (WRITES.has(String(p)) ? gateBuilder(f.apply(t, x), check) : f.apply(t, x));
+              const open = p === 'insert' && OPEN_INSERTS.has(a[0]);
+              return (...x: any[]) => (WRITES.has(String(p)) && !open ? gateBuilder(f.apply(t, x), check) : f.apply(t, x));
             },
           });
         };

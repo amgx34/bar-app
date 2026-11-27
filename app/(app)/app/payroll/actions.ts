@@ -86,7 +86,9 @@ export interface SaveEmployeePayload {
 /**
  * Save/update employee information
  */
-export async function saveEmployee(payload: SaveEmployeePayload): Promise<Employee> {
+export async function saveEmployee(payload: SaveEmployeePayload): Promise<Employee | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const supabase = await createClient();
   const { org } = await getCurrentOrg();
 
@@ -180,17 +182,23 @@ async function setEmployeeArchived(employeeId: string, archived: boolean): Promi
   revalidatePath('/app/payroll/employees');
 }
 
-export async function archiveEmployee(employeeId: string): Promise<void> {
+export async function archiveEmployee(employeeId: string): Promise<void | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   return setEmployeeArchived(employeeId, true);
 }
 
-export async function restoreEmployee(employeeId: string): Promise<void> {
+export async function restoreEmployee(employeeId: string): Promise<void | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   return setEmployeeArchived(employeeId, false);
 }
 
 export async function bulkSetTipMode(
   tipMode: TipMode
-): Promise<{ updated: number }> {
+): Promise<{ updated: number } | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const supabase = await createClient();
   const { org } = await getCurrentOrg();
 

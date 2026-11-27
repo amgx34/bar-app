@@ -75,6 +75,8 @@ export async function updateGeneralInfo(data: {
   sales_tax_rate?:         number;
   pos_prices_include_tax?: boolean;
 }) {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   assertEditor(role);
 
@@ -131,6 +133,8 @@ export async function updateTipPaySettings(data: {
   overtime_enabled?:    boolean;
   overtime_multiplier?: number;
 }) {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   assertEditor(role);
   await mergeBarSettings(org.id, data);
@@ -143,6 +147,8 @@ export async function updateInventoryDefaults(data: {
   bottle_sizes_ml:     number[];
   auto_reorder_enabled: boolean;
 }) {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   assertEditor(role);
   await mergeBarSettings(org.id, data);
@@ -157,7 +163,9 @@ export type SyncResult = { created: number; updated: number; skipped: number };
  * Z totals net of tax, tips, cash/card split, hourly, per-server, hours and
  * items (which deplete stock by delta). Same writer as the nightly cron.
  */
-export async function syncCloverSales(days = 7): Promise<{ upserted: number }> {
+export async function syncCloverSales(days = 7): Promise<{ upserted: number } | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   return pullSales('clover', 'Clover', days);
 }
 
@@ -177,7 +185,9 @@ async function pullSales(provider: 'clover' | 'toast', name: string, days: numbe
   return { upserted: r.summary?.zReports ?? 0 };
 }
 
-export async function syncCloverInventory(): Promise<SyncResult> {
+export async function syncCloverInventory(): Promise<SyncResult | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org } = await getCurrentOrg();
   if (org.pos_provider !== 'clover') throw new Error('Not connected to Clover');
 
@@ -216,6 +226,8 @@ export async function syncCloverInventory(): Promise<SyncResult> {
 }
 
 export async function disconnectPOS() {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (role !== 'owner') throw new Error('Only owners can disconnect a POS');
   const admin = createAdminClient();
@@ -257,7 +269,9 @@ function buildPairingCode(orgId: string, agentToken: string): string {
  * Using per-org tokens means 1000 different bars each have their own secret —
  * a compromised token from one bar cannot be used to inject data into another.
  */
-export async function save2TouchConfig(senderEmail: string): Promise<TwoTouchAgentConfig> {
+export async function save2TouchConfig(senderEmail: string): Promise<TwoTouchAgentConfig | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   assertEditor(role);
   const admin = createAdminClient();
@@ -308,12 +322,16 @@ export async function triggerTwoTouchPoll(): Promise<Refused | { processed: numb
 // encrypted in pos_credentials; nothing secret is kept in pos_config.
 
 /** Pull the last N business dates of Toast trade through the shared pipeline: Z totals, tips, split, hourly, servers, hours and items. */
-export async function syncToastSales(days = 7): Promise<{ upserted: number }> {
+export async function syncToastSales(days = 7): Promise<{ upserted: number } | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   return pullSales('toast', 'Toast', days);
 }
 
 /** Pull Toast menu items into the inventory table (names and prices; stock comes from sales, never from here). */
-export async function syncToastInventory(): Promise<SyncResult> {
+export async function syncToastInventory(): Promise<SyncResult | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   assertEditor(role);
   if (org.pos_provider !== 'toast') throw new Error('Toast is not connected');

@@ -1,5 +1,6 @@
 'use client';
 
+import { isRefused } from '@/lib/demo/refused';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Building2 } from 'lucide-react';
@@ -64,6 +65,7 @@ export function SetupForm() {
         name, bar_type: barType, bar_state: state, bar_city: city, timezone, accepted_terms: terms,
       });
       if (r.ok) { router.push(r.existing ? '/app/dashboard' : '/setup/pos'); return; }
+      if (isRefused(r)) { setError(r.message); setLoading(false); return; }
       if (r.code === 'signed_out') { router.push('/login?next=/setup'); return; }
       setError(r.message);
     } catch {

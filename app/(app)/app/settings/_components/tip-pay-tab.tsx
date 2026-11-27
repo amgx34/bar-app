@@ -18,6 +18,7 @@ import {
 } from './barback-settings-dialog';
 import type { BarSettings, HourlyRates } from '@/lib/org';
 import type { Role } from '@/lib/permissions';
+import { unrefused } from '@/lib/demo/refused';
 
 interface Props {
   role:     Role;
@@ -80,7 +81,7 @@ export function TipPayTab({ role, settings }: Props) {
   async function save() {
     setSaving(true);
     try {
-      await updateTipPaySettings(form);
+      unrefused(await updateTipPaySettings(form));
       toast.success('Tip & pay settings saved');
       return true;
     } catch (err) {

@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 import { getCurrentOrg } from '@/lib/org';
 import { isValidTimeZone } from '@/lib/pos/business-date';
 import { cloverHosts, effectiveRegion, signState } from '@/lib/pos/providers/clover/auth';
+import { demoRefusal } from '@/lib/demo/write-guard';
 
 /**
  * Starts the Clover redirect. Runs on the server so the nonce cookie and the
@@ -13,6 +14,8 @@ import { cloverHosts, effectiveRegion, signState } from '@/lib/pos/providers/clo
  * what Clover hands back rather than something written before it has answered.
  */
 export async function startCloverConnect(formData: FormData) {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (role !== 'owner' && role !== 'manager') throw new Error('Only an owner or manager can connect Clover');
 

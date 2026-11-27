@@ -14,6 +14,7 @@ import {
   removeExclusion,
   type ExcludedItem,
 } from '../excluded-items-actions';
+import { unrefused } from '@/lib/demo/refused';
 
 type Props = {
   items: ExcludedItem[];
@@ -36,11 +37,11 @@ export function ExcludedItemsPanel({ items, suggestions, canEdit }: Props) {
     }
     startTransition(async () => {
       try {
-        const { deactivated } = await excludeItem({
+        const { deactivated } = unrefused(await excludeItem({
           item_name: itemName,
           reason: itemReason || undefined,
           deactivateExisting: true,
-        });
+        }));
         toast.success(
           deactivated > 0
             ? `${itemName} excluded and removed from stock`
@@ -57,7 +58,7 @@ export function ExcludedItemsPanel({ items, suggestions, canEdit }: Props) {
   function remove(id: string, itemName: string) {
     startTransition(async () => {
       try {
-        await removeExclusion(id);
+        unrefused(await removeExclusion(id));
         toast.success(`${itemName} will sync again from the next POS pull`);
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Could not remove that exclusion');

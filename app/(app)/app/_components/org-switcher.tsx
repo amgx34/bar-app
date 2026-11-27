@@ -37,8 +37,8 @@ export function OrgSwitcher({ currentOrg, allMemberships }: Props) {
     if (orgId === currentOrg.id) return;
     startTransition(async () => {
       try {
+        // No success toast: it appeared while the old bar's figures were still on screen.
         await switchOrg(orgId);
-        toast.success('Switched bar');
       } catch (err: unknown) {
         toast.error(err instanceof Error ? err.message : 'Failed to switch');
       }
@@ -51,7 +51,7 @@ export function OrgSwitcher({ currentOrg, allMemberships }: Props) {
         className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'gap-2 min-h-11 min-w-0 shrink sm:max-w-none')}
         disabled={isPending}
       >
-        <span className="truncate sm:max-w-[160px]">{currentOrg.name}</span>
+        <span className="truncate sm:max-w-[160px]" aria-live="polite">{isPending ? 'Switching bars…' : currentOrg.name}</span>
         <ChevronsUpDown className="h-3 w-3 opacity-50" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-56">

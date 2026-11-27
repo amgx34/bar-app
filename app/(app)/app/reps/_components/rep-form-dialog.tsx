@@ -14,6 +14,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { repSchema, type RepInput } from '@/lib/schemas/reps';
 import { createRep, updateRep } from '../actions';
 import type { Rep } from '../actions';
+import { unrefused } from '@/lib/demo/refused';
 
 interface Props {
   open:          boolean;
@@ -39,8 +40,8 @@ export function RepFormDialog({ open, onOpenChange, rep, onSaved }: Props) {
 
   async function onSubmit(values: RepInput) {
     try {
-      if (rep) await updateRep(rep.id, values);
-      else     await createRep(values);
+      if (rep) unrefused(await updateRep(rep.id, values));
+      else     unrefused(await createRep(values));
       toast.success(rep ? 'Rep updated' : 'Rep added');
       onSaved();
       onOpenChange(false);

@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label';
 import { FormStatus } from '@/components/ui/form-status';
 import { adjustShiftHours } from '../adjust-actions';
 import type { DaySplitEmployee } from '../actions';
+import { unrefused } from '@/lib/demo/refused';
 
 /**
  * Correcting one person's hours on the night being split.
@@ -128,13 +129,13 @@ function HoursForm({
 
     startTransition(async () => {
       try {
-        await adjustShiftHours({
+        unrefused(await adjustShiftHours({
           employeeId: employee.id,
           shiftDate: date,
           regularHours: Number(regularHours),
           overtimeHours: overtimeHours.trim() === '' ? 0 : Number(overtimeHours),
           reason: reason.trim(),
-        });
+        }));
         toast.success(`${employee.name} set to ${total.toFixed(2)} hours`);
         onClose();
         // The split is divided BY hours, so the shares below and the night's

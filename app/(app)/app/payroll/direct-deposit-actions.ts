@@ -14,6 +14,8 @@ import {
   sendConfirmationSms, sendOTPSms,
   sendConfirmationEmail, sendOTPEmail,
 } from '@/lib/direct-deposit/sms';
+import { demoRefusal } from '@/lib/demo/write-guard';
+import type { Refused } from '@/lib/demo/refused';
 
 const OTP_TTL_MS        = 10 * 60 * 1000;
 const MAX_ATTEMPTS      = 3;
@@ -82,7 +84,9 @@ export async function getAllDirectDepositAccounts(): Promise<Record<string, DDAc
 export async function initiateDirectDeposit(
   employeeId: string,
   input: AccountInput,
-): Promise<{ verificationId: string; channel: 'sms' | 'email'; hint: string; expiresInSec: number }> {
+): Promise<{ verificationId: string; channel: 'sms' | 'email'; hint: string; expiresInSec: number } | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org } = await getCurrentOrg();
 
   // Validate bank details
@@ -188,7 +192,9 @@ export async function initiateDirectDeposit(
 export async function verifyAndCommit(
   verificationId: string,
   code: string,
-): Promise<DDAccount> {
+): Promise<DDAccount | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org } = await getCurrentOrg();
   const admin   = createAdminClient();
 
@@ -280,7 +286,9 @@ export async function verifyAndCommit(
 export async function initiateDeleteAccount(
   employeeId: string,
   accountId: string,
-): Promise<{ verificationId: string; channel: 'sms' | 'email'; hint: string }> {
+): Promise<{ verificationId: string; channel: 'sms' | 'email'; hint: string } | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org } = await getCurrentOrg();
   const settings = (org.bar_settings ?? {}) as Record<string, unknown>;
   const phone    = settings.admin_phone as string | undefined;
@@ -347,7 +355,9 @@ export async function initiateDeleteAccount(
 export async function verifyAndDelete(
   verificationId: string,
   code: string,
-): Promise<void> {
+): Promise<void | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org } = await getCurrentOrg();
   const admin   = createAdminClient();
 
@@ -389,7 +399,9 @@ export async function verifyAndDelete(
 // Routing and account numbers are decrypted for this purpose only and are
 // never logged or persisted outside this function call.
 
-export async function exportBankingInfoCsv(): Promise<string> {
+export async function exportBankingInfoCsv(): Promise<string | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (role !== 'owner') throw new Error('Only the account owner can export banking information.');
 
@@ -438,16 +450,19 @@ export async function exportBankingInfoCsv(): Promise<string> {
 
 // ── Phone management ──────────────────────────────────────────────────────────
 
-export async function saveAdminPhone(phone: string): Promise<void> {
+export async function saveAdminPhone(phone: string): Promise<void | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   if (!/^\+\d{10,15}$/.test(phone.trim()))
     throw new Error('Phone must be in E.164 format, e.g. +15555550100');
 
   const { org } = await getCurrentOrg();
   const admin   = createAdminClient();
   const current = (org.bar_settings ?? {}) as Record<string, unknown>;
-  await admin
+  const { error } = await admin
     .from('organizations')
     .update({ bar_settings: { ...current, admin_phone: phone.trim() } })
     .eq('id', org.id);
+  if (error) throw new Error(error.message);
   revalidatePath('/app/payroll');
 }

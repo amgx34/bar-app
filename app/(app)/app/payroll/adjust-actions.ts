@@ -6,6 +6,8 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { getAuthUser, getCurrentOrg } from '@/lib/org';
 import { canManagePayroll } from '@/lib/permissions';
 import { buildDailyHours, type DailyHoursRow } from '@/lib/payroll/daily-hours';
+import { demoRefusal } from '@/lib/demo/write-guard';
+import type { Refused } from '@/lib/demo/refused';
 
 /**
  * Manual corrections to a pay run.
@@ -94,7 +96,9 @@ async function assertEmployeesInOrg(
  * had already produced — so somebody who never clocked in could not be paid at
  * all, and the failure looked like a bug rather than a missing row.
  */
-export async function adjustShiftHours(raw: unknown): Promise<void> {
+export async function adjustShiftHours(raw: unknown): Promise<void | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canManagePayroll(role)) throw new Error('Not authorized');
 
@@ -169,7 +173,9 @@ export async function adjustShiftHours(raw: unknown): Promise<void> {
  * on top of it. See applyTipTransfers in lib/payroll/adjustments.ts — the total
  * is conserved, so the night still reconciles against the takings.
  */
-export async function transferTips(raw: unknown): Promise<void> {
+export async function transferTips(raw: unknown): Promise<void | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canManagePayroll(role)) throw new Error('Not authorized');
 
@@ -217,7 +223,9 @@ export async function transferTips(raw: unknown): Promise<void> {
  * already carries the date, amount, reason and author, and the payroll screen
  * already reads it.
  */
-export async function removeTipsFromPool(raw: unknown): Promise<string> {
+export async function removeTipsFromPool(raw: unknown): Promise<string | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canManagePayroll(role)) throw new Error('Not authorized');
 
@@ -261,7 +269,9 @@ export async function removeTipsFromPool(raw: unknown): Promise<string> {
  * would pay it twice out of a pool that only funded it once. Clearing the flag
  * across the date first is what enforces that.
  */
-export async function setOpener(raw: unknown): Promise<void> {
+export async function setOpener(raw: unknown): Promise<void | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canManagePayroll(role)) throw new Error('Not authorized');
 
@@ -373,7 +383,9 @@ const removeSchema = z.object({
  * sums hours — one that forgot to check an `excluded` column would quietly pay
  * the bad shift anyway.
  */
-export async function removeFromShift(raw: unknown): Promise<void> {
+export async function removeFromShift(raw: unknown): Promise<void | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canManagePayroll(role)) throw new Error('Not authorized');
 
@@ -498,7 +510,9 @@ export async function getShiftRoster(shiftDate: string): Promise<RosterEntry[]> 
  * error. The caller cannot see `hours_source` from the payroll table, so asking
  * is a reasonable thing to do.
  */
-export async function revertShiftToPos(raw: unknown): Promise<{ wasLocked: boolean }> {
+export async function revertShiftToPos(raw: unknown): Promise<{ wasLocked: boolean } | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canManagePayroll(role)) throw new Error('Not authorized');
 

@@ -4,6 +4,7 @@ import { Leaf, ExternalLink, ArrowRight, Shield, Zap, Package } from 'lucide-rea
 import Link from 'next/link';
 import { SUPPORT_EMAIL } from '@/lib/support';
 import { startCloverConnect } from './actions';
+import { DEMO_REFUSAL, isDemoRequest } from '@/lib/demo/write-guard';
 
 export const metadata: Metadata = { title: 'Connect Clover' };
 
@@ -16,6 +17,13 @@ const TIME_ZONES: [string, string][] = [
 
 export default async function CloverConnectPage() {
   const { org } = await getCurrentOrg();
+  const sample = await isDemoRequest();
+
+  // A form action must resolve to nothing; the sample visitor never gets this form.
+  async function start(form: FormData) {
+    'use server';
+    await startCloverConnect(form);
+  }
 
   const cfg = (org.pos_config ?? {}) as { merchant_id?: string; clover_region?: string; cutoff_hour?: number; timezone?: string };
   const ready = !!(process.env.CLOVER_CLIENT_ID && process.env.CLOVER_REDIRECT_URI && process.env.OAUTH_STATE_SECRET);
@@ -81,8 +89,10 @@ export default async function CloverConnectPage() {
             </p>
           )}
 
-          {ready ? (
-            <form action={startCloverConnect} className="space-y-4">
+          {sample ? (
+            <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-400">{DEMO_REFUSAL}</p>
+          ) : ready ? (
+            <form action={start} className="space-y-4">
               {!sandbox && (
                 <label className="block space-y-1.5">
                   <span className="text-xs font-semibold text-white/70 uppercase tracking-widest">Clover region</span>

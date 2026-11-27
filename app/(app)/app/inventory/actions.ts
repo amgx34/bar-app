@@ -121,6 +121,8 @@ export async function updateItem(itemId: string, raw: unknown) {
 // Soft-delete (mark inactive). Never hard-delete — sales reference these.
 // =====================================================
 export async function deactivateItem(itemId: string) {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canDeleteInventory(role)) throw new Error('Not authorized');
 
@@ -136,6 +138,8 @@ export async function deactivateItem(itemId: string) {
 }
 
 export async function reactivateItem(itemId: string) {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canEditInventory(role)) throw new Error('Not authorized');
 
@@ -154,6 +158,8 @@ export async function reactivateItem(itemId: string) {
 // Adjust stock
 // =====================================================
 export async function adjustStock(raw: unknown) {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canAdjustStock(role)) throw new Error('Not authorized');
 
@@ -204,6 +210,8 @@ export async function adjustStock(raw: unknown) {
 // Categories
 // =====================================================
 export async function createCategory(raw: unknown) {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canManageCategories(role)) throw new Error('Not authorized');
 
@@ -227,6 +235,8 @@ export async function createCategory(raw: unknown) {
  * not of each bottle. See lib/books/cost-structure.ts for what each type does.
  */
 export async function updateCategoryCostType(categoryId: string, costType: string) {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canManageCategories(role)) throw new Error('Not authorized');
 
@@ -259,6 +269,8 @@ export async function updateCategoryCostType(categoryId: string, costType: strin
  * nothing, and the resolver treats it as unset anyway.
  */
 export async function updateCategoryPour(categoryId: string, pourOz: number | null) {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canManageCategories(role)) throw new Error('Not authorized');
 
@@ -279,6 +291,8 @@ export async function updateCategoryPour(categoryId: string, pourOz: number | nu
 }
 
 export async function deleteCategory(categoryId: string) {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canManageCategories(role)) throw new Error('Not authorized');
 

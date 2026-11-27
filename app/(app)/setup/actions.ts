@@ -10,6 +10,8 @@ import { barSlug, buildBarSettings, decideCreate } from '@/lib/setup/create-bar'
 import { parsePrefill } from '@/lib/setup/prefill';
 import { findOwnedBar } from '@/lib/setup/owned-bar';
 import { BOT_BLOCKED_MESSAGE, isBotRequest } from '@/lib/auth/bot-check';
+import { demoRefusal } from '@/lib/demo/write-guard';
+import type { Refused } from '@/lib/demo/refused';
 
 export type SetupInput = {
   name:            string;
@@ -41,7 +43,9 @@ const DEFAULT_CATEGORIES: { name: string; cost_type: string }[] = [
   { name: 'Garnishes & Food',   cost_type: 'food_cogs' },
 ];
 
-export async function createOrgWithSettings(data: SetupInput): Promise<SetupResult> {
+export async function createOrgWithSettings(data: SetupInput): Promise<SetupResult | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   if (await isBotRequest()) return fail('rate_limited', BOT_BLOCKED_MESSAGE);
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -120,7 +124,9 @@ export async function createOrgWithSettings(data: SetupInput): Promise<SetupResu
 }
 
 /** Re-sends the confirmation link to the signed-in, still-unconfirmed address. */
-export async function resendConfirmation(): Promise<{ ok: boolean; message: string }> {
+export async function resendConfirmation(): Promise<{ ok: boolean; message: string } | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user?.email) return { ok: false, message: 'You are signed out. Sign in again to get a new link.' };

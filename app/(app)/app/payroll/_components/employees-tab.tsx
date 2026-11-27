@@ -15,6 +15,7 @@ import {
 import { Button } from '@/components/ui/button';
 import EmployeeSetupDialog from './employee-setup-dialog';
 import { Plus, Archive, ArchiveRestore, UserCheck, AlertTriangle, Users } from 'lucide-react';
+import { unrefused } from '@/lib/demo/refused';
 
 const ROLE_STYLES: Record<string, string> = {
   bartender: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
@@ -53,7 +54,7 @@ export default function EmployeesTab({ employees: initialEmployees, canEditTax =
 
     setBusyId(employee.id);
     try {
-      await archiveEmployee(employee.id);
+      unrefused(await archiveEmployee(employee.id));
       setEmployees((prev) => prev.map((e) => (e.id === employee.id ? { ...e, archived_at: new Date().toISOString() } : e)));
       toast.success(`${employee.name} archived`);
       router.refresh();
@@ -67,7 +68,7 @@ export default function EmployeesTab({ employees: initialEmployees, canEditTax =
   const handleRestore = async (employee: Employee) => {
     setBusyId(employee.id);
     try {
-      await restoreEmployee(employee.id);
+      unrefused(await restoreEmployee(employee.id));
       setEmployees((prev) => prev.map((e) => (e.id === employee.id ? { ...e, archived_at: null } : e)));
       toast.success(`${employee.name} restored`);
       router.refresh();
@@ -92,7 +93,7 @@ export default function EmployeesTab({ employees: initialEmployees, canEditTax =
     if (!confirm(`Set all eligible employees to ${labels[mode]}? ${note}`)) return;
 
     try {
-      const { updated } = await bulkSetTipMode(mode);
+      const { updated } = unrefused(await bulkSetTipMode(mode));
       setEmployees((prev) =>
         prev.map((e) => {
           if (e.role === 'security') return e;

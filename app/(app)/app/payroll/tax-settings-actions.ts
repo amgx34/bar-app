@@ -13,8 +13,12 @@ import {
   type EmployeeTaxForm,
 } from '@/lib/payroll/tax/ui';
 import { toLocalDateStr } from './_shared';
+import { demoRefusal } from '@/lib/demo/write-guard';
+import type { Refused } from '@/lib/demo/refused';
 
-export async function saveOrgTaxConfig(patch: Partial<OrgTaxConfig>): Promise<void> {
+export async function saveOrgTaxConfig(patch: Partial<OrgTaxConfig>): Promise<void | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!org?.id) throw new Error('Organization not found');
   if (role !== 'owner') throw new Error('Only an owner can change tax settings');
@@ -49,7 +53,9 @@ export async function saveOrgTaxConfig(patch: Partial<OrgTaxConfig>): Promise<vo
 export async function saveEmployeeTaxProfile(
   employeeId: string,
   form: EmployeeTaxForm,
-): Promise<EmployeeTaxFields> {
+): Promise<EmployeeTaxFields | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!org?.id) throw new Error('Organization not found');
   if (role !== 'owner' && role !== 'manager') throw new Error('Not permitted');

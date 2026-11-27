@@ -21,6 +21,7 @@ import {
 import { adjustStock } from '../actions';
 import type { ItemRow } from './inventory-table';
 import { hasPack, toSingles, describePackCount } from '@/lib/inventory/packs';
+import { unrefused } from '@/lib/demo/refused';
 
 type Props = {
   open: boolean;
@@ -87,7 +88,7 @@ export function StockAdjustDialog({ open, onOpenChange, item, onOptimisticStock 
       onOptimisticStock?.({ id: item.id, newStock: Math.max(predicted, 0) });
 
       try {
-        await adjustStock(values);
+        unrefused(await adjustStock(values));
         toast.success('Stock updated');
         onOpenChange(false);
         reset();

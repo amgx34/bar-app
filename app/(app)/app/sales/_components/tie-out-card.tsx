@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { FormStatus } from '@/components/ui/form-status';
 import { tieOut } from '@/lib/pos/tie-out';
 import { getNightCash, logCountedCash, type NightCash } from '../../payroll/cash-actions';
+import { isRefused } from '@/lib/demo/refused';
 
 const money = (n: number) =>
   `$${Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -52,7 +53,9 @@ export function TieOutCard({ date, live = false }: { date: string; live?: boolea
     setError(null);
     startTransition(async () => {
       try {
-        const updated = await logCountedCash({ reportDate: date, countedCash: value });
+        const result = await logCountedCash({ reportDate: date, countedCash: value });
+        if (isRefused(result)) { setError(result.error); toast.error(result.error); return; }
+        const updated = result;
         setNight({ date, data: updated });
         toast.success('Count saved');
       } catch {

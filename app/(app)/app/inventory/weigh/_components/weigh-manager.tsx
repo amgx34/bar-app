@@ -28,6 +28,7 @@ import type {
   InventoryItemForWeigh,
   PourAnalysisItem,
 } from '../actions';
+import { unrefused } from '@/lib/demo/refused';
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 
@@ -125,7 +126,7 @@ function AddItemForm({
     }
     startTransition(async () => {
       try {
-        await addWeighItem({
+        unrefused(await addWeighItem({
           weigh_report_id:    reportId,
           inventory_item_id:  selectedId || null,
           item_name:          itemName.trim(),
@@ -136,7 +137,7 @@ function AddItemForm({
           closing_level:      closeLevel ? Number(closeLevel) : null,
           full_bottles_opened: Number(opened) || 0,
           notes:              notes || undefined,
-        });
+        }));
         setSelectedId(''); setItemName(''); setOpenLevel(''); setCloseLevel('');
         setOpened('0'); setNotes(''); setBottleSize(''); setPourSize(''); setCostPrice('');
         onDone();
@@ -240,10 +241,10 @@ function ReportDetail({
   function handleDeleteItem(itemId: string) {
     startTransition(async () => {
       try {
-        await deleteWeighItem(itemId);
+        unrefused(await deleteWeighItem(itemId));
         onRefresh(report.id);
-      } catch {
-        toast.error('Failed to delete item');
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to delete item');
       }
     });
   }
@@ -298,7 +299,8 @@ function ReportDetail({
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-6 w-6"
+                      className="h-11 w-11"
+                      aria-label={`Delete ${item.item_name}`}
                       disabled={pending}
                       onClick={() => handleDeleteItem(item.id)}
                     >
@@ -507,12 +509,12 @@ export function WeighManager({ initialReports, inventoryItems }: Props) {
   function handleDeleteReport(id: string) {
     startTransition(async () => {
       try {
-        await deleteWeighReport(id);
+        unrefused(await deleteWeighReport(id));
         setReports((prev) => prev.filter((r) => r.id !== id));
         if (expandedId === id) setExpandedId(null);
         toast.success('Report deleted');
-      } catch {
-        toast.error('Failed to delete report');
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to delete report');
       }
     });
   }
@@ -520,7 +522,7 @@ export function WeighManager({ initialReports, inventoryItems }: Props) {
   function handleCreateReport() {
     startTransition(async () => {
       try {
-        const id = await createWeighReport({ report_date: newDate, shift: newShift, notes: newNotes || undefined });
+        const id = unrefused(await createWeighReport({ report_date: newDate, shift: newShift, notes: newNotes || undefined }));
         const newReport: WeighReport = {
           id,
           report_date: newDate,
@@ -648,7 +650,8 @@ export function WeighManager({ initialReports, inventoryItems }: Props) {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-7 w-7 shrink-0"
+                      className="h-11 w-11 shrink-0"
+                      aria-label={`Delete the report for ${report.report_date}`}
                       disabled={pending}
                       onClick={(e) => { e.stopPropagation(); handleDeleteReport(report.id); }}
                     >

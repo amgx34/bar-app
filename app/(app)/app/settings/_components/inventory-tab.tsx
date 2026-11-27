@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { updateInventoryDefaults } from '../actions';
 import type { BarSettings } from '@/lib/org';
 import type { Role } from '@/lib/permissions';
+import { unrefused } from '@/lib/demo/refused';
 
 const ALL_BOTTLE_SIZES = [
   { ml: 50,   label: '50 ml, Mini' },
@@ -39,7 +40,7 @@ export function InventoryTab({ role, settings }: Props) {
     e.preventDefault();
     setSaving(true);
     try {
-      await updateInventoryDefaults({ default_pour_oz: pourOz, bottle_sizes_ml: sizes, auto_reorder_enabled: autoOrder });
+      unrefused(await updateInventoryDefaults({ default_pour_oz: pourOz, bottle_sizes_ml: sizes, auto_reorder_enabled: autoOrder }));
       toast.success('Inventory defaults saved');
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Save failed');

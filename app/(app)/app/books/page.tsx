@@ -120,7 +120,7 @@ export default async function BooksPage({ searchParams }: { searchParams: Search
       value: data.pourCostPct === null ? 'n/a' : `${data.pourCostPct.toFixed(1)}%`,
       sub: data.pourCostPct === null
         ? 'no revenue in this period'
-        : `${fmtMoney(data.beverageCogs)} beverage · target under ${BENCHMARKS.pourCost.good}%`,
+        : `${fmtMoney(data.beverageCogs)} beverage · under ${BENCHMARKS.pourCost.good}% is strong, over ${BENCHMARKS.pourCost.watch}% is high`,
       icon: Percent,
       color:
         judgeAgainstBenchmark(data.pourCostPct, BENCHMARKS.pourCost) === 'good'
@@ -183,12 +183,6 @@ export default async function BooksPage({ searchParams }: { searchParams: Search
     { label: 'Pure Profit',   value: data.pureProfit,      indent: false, border: true  },
   ];
 
-  // What the bottom line used to skip. Books printed a total that never
-  // subtracted these two, so an owner who knows the old figure will read the
-  // corrected one as a bad month rather than as a fix. Worth saying out loud
-  // for as long as anyone remembers the old number — see the note below the
-  // statement, which is safe to delete once nobody does.
-  const previouslyOmitted = data.supplies + data.operatingExpenses;
 
   return (
     <div className="p-6 space-y-6 max-w-7xl mx-auto">
@@ -290,6 +284,14 @@ export default async function BooksPage({ searchParams }: { searchParams: Search
             <CardTitle className="text-base">Losses Breakdown</CardTitle>
           </CardHeader>
           <CardContent>
+            {!data.hasLossReports ? (
+              // Zeros here would say nothing was lost. They mean nothing was reported.
+              <p className="text-sm text-muted-foreground">
+                No report of voids, comps, spills or discounts has come in for this period.
+                Stock logged as spilled or comped is counted on{' '}
+                <Link href="/app/inventory/analytics" className="text-primary underline underline-offset-2">Inventory Analytics</Link>.
+              </p>
+            ) : (
             <div className="space-y-3">
               {[
                 { label: 'Voids',     value: data.lossesBreakdown.voids },
@@ -307,6 +309,7 @@ export default async function BooksPage({ searchParams }: { searchParams: Search
                 <span className="text-destructive tabular-nums">{fmtMoney(data.totalLosses)}</span>
               </div>
             </div>
+            )}
           </CardContent>
         </Card>
 
@@ -352,16 +355,11 @@ export default async function BooksPage({ searchParams }: { searchParams: Search
               ))}
             </div>
 
-            {previouslyOmitted > 0 && (
-              <p className="mt-4 border-t pt-3 text-xs text-muted-foreground">
-                Pure Profit is after <strong>every</strong> cost on this page.
-                That now includes operating supplies ({fmtMoney(data.supplies)})
-                and operating expenses ({fmtMoney(data.operatingExpenses)}), which
-                this total used to list above but never subtract, so it reads{' '}
-                <strong>{fmtMoney(previouslyOmitted)} lower</strong> than it did
-                before. Your trade has not changed; the arithmetic has.
-              </p>
-            )}
+            <p className="mt-4 border-t pt-3 text-xs text-muted-foreground">
+              Pure Profit is what is left after every cost on this page, including
+              operating supplies ({fmtMoney(data.supplies)}) and operating
+              expenses ({fmtMoney(data.operatingExpenses)}).
+            </p>
           </CardContent>
         </Card>
       </div>

@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { deactivateItem, reactivateItem } from '../actions';
 import type { ItemRow } from './inventory-table';
+import { unrefused } from '@/lib/demo/refused';
 
 type Props = {
   open: boolean;
@@ -29,10 +30,10 @@ export function DeactivateDialog({ open, onOpenChange, item }: Props) {
     startTransition(async () => {
       try {
         if (isActive) {
-          await deactivateItem(item.id);
+          unrefused(await deactivateItem(item.id));
           toast.success('Item deactivated');
         } else {
-          await reactivateItem(item.id);
+          unrefused(await reactivateItem(item.id));
           toast.success('Item reactivated');
         }
         onOpenChange(false);

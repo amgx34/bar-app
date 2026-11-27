@@ -3,8 +3,11 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getCurrentOrg } from '@/lib/org';
 import { revalidatePath } from 'next/cache';
+import { demoRefusal } from '@/lib/demo/write-guard';
 
 export async function selectPOSProvider(provider: '2touch' | 'clover' | 'toast') {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org } = await getCurrentOrg();
   const admin = createAdminClient();
 

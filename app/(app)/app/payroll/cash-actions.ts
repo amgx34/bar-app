@@ -5,6 +5,8 @@ import { z } from 'zod';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getCurrentOrg } from '@/lib/org';
 import { canManagePayroll } from '@/lib/permissions';
+import { demoRefusal } from '@/lib/demo/write-guard';
+import type { Refused } from '@/lib/demo/refused';
 
 /**
  * Recording the cash tips counted at the end of a night.
@@ -96,7 +98,9 @@ export async function getNightCash(reportDate: string): Promise<NightCash> {
  * counts its jar before the POS is closed out should not have to wait, and the
  * agent's later upsert only touches the columns it owns.
  */
-export async function logCashTips(raw: unknown): Promise<NightCash> {
+export async function logCashTips(raw: unknown): Promise<NightCash | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canManagePayroll(role)) throw new Error('Not authorized');
 
@@ -168,7 +172,9 @@ const countedCashSchema = z.object({
  * columns belong to the POS. Needs the night's Z row to exist, since a gap
  * against no sales figure would mean nothing.
  */
-export async function logCountedCash(raw: unknown): Promise<NightCash> {
+export async function logCountedCash(raw: unknown): Promise<NightCash | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canManagePayroll(role)) throw new Error('Not authorized');
 

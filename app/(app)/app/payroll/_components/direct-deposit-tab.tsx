@@ -14,6 +14,7 @@ import { saveAdminPhone, exportBankingInfoCsv } from '../direct-deposit-actions'
 import { DirectDepositDialog } from './direct-deposit-dialog';
 import type { DDAccount } from '../direct-deposit-actions';
 import type { Employee } from '../actions';
+import { unrefused } from '@/lib/demo/refused';
 
 interface Props {
   employees: Employee[];
@@ -43,7 +44,7 @@ export default function DirectDepositTab({ employees, accountsByEmployee, adminP
     e.preventDefault();
     setSavingPhone(true);
     try {
-      await saveAdminPhone(phone);
+      unrefused(await saveAdminPhone(phone));
       setLocalPhone(phone);
       toast.success('Phone number saved');
     } catch (err) {
@@ -89,7 +90,7 @@ export default function DirectDepositTab({ employees, accountsByEmployee, adminP
   async function handleExport() {
     setExporting(true);
     try {
-      const csv = await exportBankingInfoCsv();
+      const csv = unrefused(await exportBankingInfoCsv());
       if (!csv) { toast.error('No banking records to export.'); return; }
       const blob = new Blob([csv], { type: 'text/csv' });
       const url  = URL.createObjectURL(blob);

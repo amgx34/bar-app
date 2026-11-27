@@ -24,6 +24,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Info } from 'lucide-react';
+import { unrefused } from '@/lib/demo/refused';
 
 const ROLES = [
   { value: 'bartender', label: 'Bartender' },
@@ -127,7 +128,7 @@ export default function EmployeeSetupDialog({
       // have corrected the rate or role since the failure, and skipping this
       // would drop those edits behind a success message. After a first save the
       // row exists, so a new employee is updated by id rather than duplicated.
-      let saved = await saveEmployee({
+      let saved = unrefused(await saveEmployee({
           id: savedRef.current?.id ?? employee?.id,
           name: isNew ? formData.name.trim() : employee!.name,
           role: formData.role,
@@ -138,10 +139,10 @@ export default function EmployeeSetupDialog({
             : parseFloat(formData.hourlyRate),
           tip_mode: formData.tipMode,
           pay_type: formData.payType,
-        });
+        }));
       if (taxResult && taxResult.ok) {
         try {
-          const fields = await saveEmployeeTaxProfile(saved.id, tax);
+          const fields = unrefused(await saveEmployeeTaxProfile(saved.id, tax));
           saved = { ...saved, ...fields };
         } catch (err) {
           // Employee row is written; tax half is not. Stay open with the typed

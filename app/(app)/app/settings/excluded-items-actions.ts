@@ -6,6 +6,8 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { getCurrentOrg } from '@/lib/org';
 import { canEditInventory } from '@/lib/permissions';
 import { posItemMatchKey } from '@/lib/pos/excluded-items';
+import { demoRefusal } from '@/lib/demo/write-guard';
+import type { Refused } from '@/lib/demo/refused';
 
 export type ExcludedItem = {
   id: string;
@@ -45,7 +47,9 @@ export async function listExcludedItems(): Promise<ExcludedItem[]> {
  * Deactivate rather than delete: usage logs and sales history reference these
  * rows, and the codebase never hard-deletes inventory for that reason.
  */
-export async function excludeItem(raw: unknown): Promise<{ deactivated: number }> {
+export async function excludeItem(raw: unknown): Promise<{ deactivated: number } | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canEditInventory(role)) throw new Error('Not authorized');
 
@@ -96,7 +100,9 @@ export async function excludeItem(raw: unknown): Promise<{ deactivated: number }
   return { deactivated };
 }
 
-export async function removeExclusion(id: string): Promise<void> {
+export async function removeExclusion(id: string): Promise<void | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org, role } = await getCurrentOrg();
   if (!canEditInventory(role)) throw new Error('Not authorized');
 

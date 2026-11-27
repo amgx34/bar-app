@@ -3,6 +3,8 @@
 import { revalidatePath } from 'next/cache';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getCurrentOrg } from '@/lib/org';
+import { demoRefusal } from '@/lib/demo/write-guard';
+import type { Refused } from '@/lib/demo/refused';
 
 const OZ_PER_ML = 0.033814;
 
@@ -262,7 +264,9 @@ export async function createWeighReport(data: {
   report_date: string;
   shift: 'opening' | 'closing' | 'daily';
   notes?: string;
-}): Promise<string> {
+}): Promise<string | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org } = await getCurrentOrg();
   const supabase = createAdminClient();
 
@@ -293,7 +297,9 @@ export async function addWeighItem(data: {
   closing_level?: number | null;
   full_bottles_opened?: number;
   notes?: string;
-}): Promise<void> {
+}): Promise<void | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org } = await getCurrentOrg();
   const supabase = createAdminClient();
 
@@ -323,7 +329,9 @@ export async function updateWeighItem(id: string, data: {
   closing_level?: number | null;
   full_bottles_opened?: number;
   notes?: string;
-}): Promise<void> {
+}): Promise<void | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org } = await getCurrentOrg();
   const supabase = createAdminClient();
 
@@ -344,7 +352,9 @@ export async function updateWeighItem(id: string, data: {
   revalidatePath('/app/inventory/weigh');
 }
 
-export async function deleteWeighItem(id: string): Promise<void> {
+export async function deleteWeighItem(id: string): Promise<void | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org } = await getCurrentOrg();
   const supabase = createAdminClient();
 
@@ -357,9 +367,12 @@ export async function deleteWeighItem(id: string): Promise<void> {
   revalidatePath('/app/inventory/weigh');
 }
 
-export async function deleteWeighReport(id: string): Promise<void> {
+export async function deleteWeighReport(id: string): Promise<void | Refused> {
+  const no = await demoRefusal();
+  if (no) return no;
   const { org } = await getCurrentOrg();
   const supabase = createAdminClient();
-  await supabase.from('weigh_reports').delete().eq('id', id).eq('organization_id', org.id);
+  const { error } = await supabase.from('weigh_reports').delete().eq('id', id).eq('organization_id', org.id);
+  if (error) throw new Error(error.message);
   revalidatePath('/app/inventory/weigh');
 }

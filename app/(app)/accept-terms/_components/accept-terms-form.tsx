@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { acceptTerms } from '../actions';
+import { unrefused } from '@/lib/demo/refused';
 
 /**
  * The checkbox is required rather than implied by the button.
@@ -29,7 +30,7 @@ export function AcceptTermsForm({
     }
     startTransition(async () => {
       try {
-        await acceptTerms(next);
+        unrefused(await acceptTerms(next));
       } catch (err) {
         // A server action that redirects throws a control-flow signal Next
         // handles itself; anything reaching here is a real failure.
