@@ -177,9 +177,7 @@ export default async function BooksPage({ searchParams }: { searchParams: Search
     ...(data.operatingExpenses > 0
       ? [{ label: '− Operating expenses', value: -data.operatingExpenses, indent: true, border: false }]
       : []),
-    { label: '− Losses',      value: -data.totalLosses,    indent: true,  border: false },
-    // Every row above is now actually subtracted from this one. It previously
-    // was not: supplies and operating expenses were listed and then skipped.
+    ...(data.hasLossReports ? [{ label: '− Losses', value: -data.totalLosses, indent: true, border: false }] : []),
     { label: 'Pure Profit',   value: data.pureProfit,      indent: false, border: true  },
   ];
 
