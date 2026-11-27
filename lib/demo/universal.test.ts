@@ -3,7 +3,7 @@ import { DEMO_PROFILES } from './profiles.ts';
 import { PLACEHOLDER_ICONS, placeholderIcon } from '../inventory/placeholder-image.ts';
 import { DEMO_SLUG_PREFIX } from './constants.ts';
 import {
-  UNIVERSAL_SLUG_PREFIX, universalSlug, localDate, addDays, splitByWeights, buildBar, assertSeedTarget,
+  UNIVERSAL_SLUG_PREFIX, universalSlug, localDate, addDays, splitByWeights, buildBar, buildUniversalBars, assertSeedTarget,
 } from './universal.ts';
 
 // 2026-11-27 03:00 UTC is still the 26th in Chicago.
@@ -171,5 +171,28 @@ describe('buildBar', () => {
     expect(e.some((x) => x.tax_classification === 'w2')).toBe(true);
     expect(e.some((x) => x.tax_classification === 'contractor_1099')).toBe(true);
     expect(JSON.stringify(bars)).not.toMatch(/routing|account_number/i);
+  });
+});
+
+describe('what the audit found in the sample data', () => {
+  const bars = buildUniversalBars(new Date('2026-11-27T15:00:00Z'));
+
+  it('the payroll notification opens the pay run it talks about, and a bar with no pay run has none', () => {
+    for (const bar of bars) {
+      const notes = bar.notifications.filter((n) => n.event_type === 'payroll.approval_needed');
+      if (!bar.payrollRun) { expect(notes).toEqual([]); continue; }
+      expect(notes.map((n) => n.link)).toEqual([`/app/payroll/review?startDate=${bar.payrollRun.period_start}&endDate=${bar.payrollRun.period_end}`]);
+    }
+  });
+
+  it('two bartenders on the same night do not have identical sales', () => {
+    for (const bar of bars) {
+      for (const night of bar.nights) {
+        const sales = night.servers.map((s) => s.sales);
+        expect(new Set(sales).size, `${bar.key} ${night.date}`).toBe(sales.length);
+        expect(Math.round(sales.reduce((a, b) => a + b, 0) * 100)).toBe(Math.round(night.sales * 100));
+        expect(Math.round(night.servers.reduce((a, s) => a + s.tips, 0) * 100)).toBe(Math.round(night.ccTips * 100));
+      }
+    }
   });
 });

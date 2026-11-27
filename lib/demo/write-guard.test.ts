@@ -106,3 +106,15 @@ describe('blocksDemoApiWrite', () => {
     expect(blocksDemoApiWrite('POST', '/app/inventory')).toBe(false); // server actions: guarded at the client
   });
 });
+
+// "Request access" sits behind the sample bar's "Make this my bar". Anyone signed out can already send it.
+describe('the public contact form from the sample bar', () => {
+  it('may add a request, and nothing else to that table', async () => {
+    const log: string[] = [];
+    const c = guardClient(fakeClient(log), async () => true);
+    expect((await (c.from('demo_requests') as any).insert({})).error).toBeNull();
+    for (const op of ['update', 'upsert', 'delete'])
+      expect((await (c.from('demo_requests') as any)[op]({})).error.message).toBe(DEMO_REFUSAL);
+    expect(log).toEqual(['insert demo_requests']);
+  });
+});

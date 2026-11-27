@@ -13,7 +13,7 @@ vi.mock('@/lib/org', () => ({ getCurrentOrg: m.org, getAuthUser: m.org, CURRENT_
 vi.mock('groq-sdk', () => ({ default: class { chat = { completions: { create: m.groq } }; } }));
 
 import { DEMO_REFUSAL } from './write-guard';
-import { isRefused } from './refused';
+import { isRefused, unrefused } from './refused';
 
 const A = '@/app/(app)/app';
 const cases: [string, string, unknown[]][] = [
@@ -49,6 +49,72 @@ const cases: [string, string, unknown[]][] = [
   ['mark paid', `${A}/payroll/payout-actions#markPaid`, [{}]],
   ['pay everyone', `${A}/payroll/payout-actions#markManyPaid`, [{}]],
   ['undo payment', `${A}/payroll/payout-actions#deletePayout`, [{}]],
+  ['log cash tips', `${A}/payroll/cash-actions#logCashTips`, [{}]],
+  ['count the drawer', `${A}/payroll/cash-actions#logCountedCash`, [{}]],
+  ['adjust hours', `${A}/payroll/adjust-actions#adjustShiftHours`, [{}]],
+  ['move tips', `${A}/payroll/adjust-actions#transferTips`, [{}]],
+  ['cash out', `${A}/payroll/adjust-actions#removeTipsFromPool`, [{}]],
+  ['set opener', `${A}/payroll/adjust-actions#setOpener`, [{}]],
+  ['remove from shift', `${A}/payroll/adjust-actions#removeFromShift`, [{}]],
+  ['unlock shift', `${A}/payroll/adjust-actions#revertShiftToPos`, [{}]],
+  ['save employee', `${A}/payroll/actions#saveEmployee`, [{}]],
+  ['archive employee', `${A}/payroll/actions#archiveEmployee`, ['e']],
+  ['restore employee', `${A}/payroll/actions#restoreEmployee`, ['e']],
+  ['set all tips', `${A}/payroll/actions#bulkSetTipMode`, ['pool']],
+  ['tax setup', `${A}/payroll/tax-settings-actions#saveOrgTaxConfig`, [{}]],
+  ['employee tax', `${A}/payroll/tax-settings-actions#saveEmployeeTaxProfile`, ['e', {}]],
+  ['approve claim', `${A}/payroll/claim-actions#approveClaim`, ['c', 'e']],
+  ['reject claim', `${A}/payroll/claim-actions#rejectClaim`, ['c']],
+  ['revoke login', `${A}/payroll/claim-actions#revokeAccount`, ['c']],
+  ['direct deposit add', `${A}/payroll/direct-deposit-actions#initiateDirectDeposit`, ['e', {}]],
+  ['direct deposit verify', `${A}/payroll/direct-deposit-actions#verifyAndCommit`, ['v', '000000']],
+  ['direct deposit remove', `${A}/payroll/direct-deposit-actions#initiateDeleteAccount`, ['e', 'a']],
+  ['direct deposit remove verify', `${A}/payroll/direct-deposit-actions#verifyAndDelete`, ['v', '000000']],
+  ['banking export', `${A}/payroll/direct-deposit-actions#exportBankingInfoCsv`, []],
+  ['admin phone', `${A}/payroll/direct-deposit-actions#saveAdminPhone`, ['+15555550100']],
+  ['add expense', `${A}/books/expense-actions#createExpense`, [{}]],
+  ['delete expense', `${A}/books/expense-actions#deleteExpense`, ['x']],
+  ['deactivate item', `${A}/inventory/actions#deactivateItem`, ['i']],
+  ['reactivate item', `${A}/inventory/actions#reactivateItem`, ['i']],
+  ['adjust stock', `${A}/inventory/actions#adjustStock`, [{}]],
+  ['add category', `${A}/inventory/actions#createCategory`, [{}]],
+  ['category cost type', `${A}/inventory/actions#updateCategoryCostType`, ['c', 'supplies']],
+  ['category pour', `${A}/inventory/actions#updateCategoryPour`, ['c', 1]],
+  ['delete category', `${A}/inventory/actions#deleteCategory`, ['c']],
+  ['new weigh report', `${A}/inventory/weigh/actions#createWeighReport`, [{}]],
+  ['add bottle', `${A}/inventory/weigh/actions#addWeighItem`, [{}]],
+  ['edit bottle', `${A}/inventory/weigh/actions#updateWeighItem`, ['i', {}]],
+  ['delete bottle', `${A}/inventory/weigh/actions#deleteWeighItem`, ['i']],
+  ['delete weigh report', `${A}/inventory/weigh/actions#deleteWeighReport`, ['r']],
+  ['add rep', `${A}/reps/actions#createRep`, [{}]],
+  ['edit rep', `${A}/reps/actions#updateRep`, ['r', {}]],
+  ['remove rep', `${A}/reps/actions#deleteRep`, ['r']],
+  ['general settings', `${A}/settings/actions#updateGeneralInfo`, [{}]],
+  ['tip and pay settings', `${A}/settings/actions#updateTipPaySettings`, [{}]],
+  ['inventory settings', `${A}/settings/actions#updateInventoryDefaults`, [{}]],
+  ['Clover sales sync', `${A}/settings/actions#syncCloverSales`, [3]],
+  ['Clover menu sync', `${A}/settings/actions#syncCloverInventory`, []],
+  ['disconnect POS', `${A}/settings/actions#disconnectPOS`, []],
+  ['2Touch config', `${A}/settings/actions#save2TouchConfig`, ['']],
+  ['Toast sales sync', `${A}/settings/actions#syncToastSales`, [3]],
+  ['Toast menu sync', `${A}/settings/actions#syncToastInventory`, []],
+  ['save deal', `${A}/settings/bundle-actions#saveBundle`, [{}]],
+  ['delete deal', `${A}/settings/bundle-actions#deleteBundle`, ['b']],
+  ['exclude item', `${A}/settings/excluded-items-actions#excludeItem`, [{}]],
+  ['remove exclusion', `${A}/settings/excluded-items-actions#removeExclusion`, ['x']],
+  ['staff sign-up on', `${A}/settings/staff-access-actions#rotateStaffJoinCode`, []],
+  ['staff sign-up off', `${A}/settings/staff-access-actions#disableStaffJoinCode`, []],
+  ['add teammate', `${A}/settings/team-actions#addTeamMember`, [{}]],
+  ['change role', `${A}/settings/team-actions#changeMemberRole`, [{}]],
+  ['remove teammate', `${A}/settings/team-actions#removeTeamMember`, [{}]],
+  ['enable push', `${A}/actions/notifications#subscribeToPush`, [{}]],
+  ['disable push', `${A}/actions/notifications#unsubscribeFromPush`, ['e']],
+  ['accept terms', '@/app/(app)/accept-terms/actions#acceptTerms', ['/app']],
+  ['create a bar', '@/app/(app)/setup/actions#createOrgWithSettings', [{}]],
+  ['resend confirmation', '@/app/(app)/setup/actions#resendConfirmation', []],
+  ['pick POS', '@/app/(app)/setup/pos/actions#selectPOSProvider', ['toast']],
+  ['connect Clover', '@/app/(app)/setup/pos/clover/actions#startCloverConnect', []],
+  ['connect Toast', '@/app/(app)/setup/pos/toast/actions#connectToast', [{ client_id: 'a', client_secret: 'b', restaurant_guid: '00000000-0000' }]],
 ];
 
 describe('sample-bar refusals', () => {
@@ -61,6 +127,12 @@ describe('sample-bar refusals', () => {
     expect(res.error).toBe(DEMO_REFUSAL);
     if (fn !== 'dismissOnboarding') expect(isRefused(res)).toBe(true);
     for (const spy of [m.admin, m.server, m.org, m.groq]) expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('unrefused passes real results through and throws the calm sentence for a refusal', () => {
+    expect(unrefused('ok')).toBe('ok');
+    expect(unrefused(undefined)).toBe(undefined);
+    expect(() => unrefused({ ok: false, refused: true, error: DEMO_REFUSAL, message: DEMO_REFUSAL })).toThrow(DEMO_REFUSAL);
   });
 
   it('isRefused is false for ordinary results', () => {

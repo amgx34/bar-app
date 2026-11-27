@@ -3,7 +3,7 @@ import {
   resolveDateRange, addDays, isIsoDate, todayIso, resolvePayPeriod,
   payPeriodFromParams, payRunHref,
   resolvePayrollView, monthRange, defaultPeriod, shiftPeriod,
-  resolveSalesView, defaultSalesPeriod, shiftSalesPeriod,
+  resolveSalesView, defaultSalesPeriod, shiftSalesPeriod, salesStepView, salesTabHref, sampleSalesLanding,
 } from './date-range';
 
 const TODAY = '2026-08-20';
@@ -328,5 +328,24 @@ describe('shiftSalesPeriod', () => {
   it('steps a month to the next month, not thirty days on', () => {
     expect(shiftSalesPeriod('month', '2026-01-01', '2026-01-31', 'next'))
       .toEqual({ start: '2026-02-01', end: '2026-02-28' });
+  });
+});
+
+describe('leaving Tonight', () => {
+  it('stepping from Tonight lands on the Day view, which does not claim to be live', () => {
+    expect(salesStepView('tonight')).toBe('day');
+    for (const v of ['day', 'week', 'month'] as const) expect(salesStepView(v)).toBe(v);
+  });
+
+  it('the Tonight tab names no date, so a past night is never shown as tonight', () => {
+    expect(salesTabHref('tonight', '2026-11-20', '2026-11-27')).toBe('/app/sales?view=tonight');
+    expect(salesTabHref('day', '2026-11-20', '2026-11-27')).toBe('/app/sales?view=day&start=2026-11-20&end=2026-11-20');
+  });
+
+  it('a sample bar opens Sales on last night; a real bar still opens on Tonight', () => {
+    expect(sampleSalesLanding(true, {}, '2026-11-27')).toBe('/app/sales?view=day&start=2026-11-26&end=2026-11-26');
+    expect(sampleSalesLanding(false, {}, '2026-11-27')).toBeNull();
+    expect(sampleSalesLanding(true, { view: 'tonight' }, '2026-11-27')).toBeNull();
+    expect(sampleSalesLanding(true, { start: '2026-11-20' }, '2026-11-27')).toBeNull();
   });
 });

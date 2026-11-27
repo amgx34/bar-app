@@ -10,6 +10,7 @@ import {
   recipeCostPerDrink,
   topUncostedByRevenue,
   slowMovers,
+  soldLine,
   type SoldLine,
   type CostRef,
 } from './sales-analytics';
@@ -662,5 +663,12 @@ describe('computeItemMargins — size variants', () => {
     expect(cats[0].revenue).toBe(700);
     // One item, not one per size.
     expect(cats[0].itemCount).toBe(1);
+  });
+});
+
+describe('the Week and Month headline', () => {
+  it('counts what was sold, matching the category table, not how many distinct items there are', () => {
+    expect(soldLine({ unitsSold: 1130.4, itemCount: 28 })).toBe('1,130 sold across 28 items');
+    expect(soldLine({ unitsSold: 1, itemCount: 1 })).toBe('1 sold across 1 item');
   });
 });
