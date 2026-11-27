@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { saveCount } from '../actions';
+import { MATCH, draftNumber, isBadEntry } from '@/lib/inventory/count';
 import { ItemImage } from '../../_components/item-image';
 
 export type CountItem = { id: string; name: string; unit: string; expected: number; category: string };
@@ -16,20 +17,11 @@ export type CountItem = { id: string; name: string; unit: string; expected: numb
 // A key that is present means the row was touched, even when its box is empty.
 // MATCH is the Matches tap: no change, never a number that goes stale.
 type Draft = Record<string, string>;
-const MATCH = '=';
 const MAX_AGE_MS = 2 * 24 * 3600 * 1000;
 
-const parse = (s: string | undefined) => {
-  if (s === undefined || s.trim() === '') return null;
-  return Number(s.replace(',', '.'));
-};
-const num = (i: CountItem, d: Draft) => (d[i.id] === MATCH ? i.expected : parse(d[i.id]));
+const num = (i: CountItem, d: Draft) => draftNumber(d[i.id], i.expected);
 const save1 = (key: string, draft: Draft) => {
   try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), draft })); } catch {}
-};
-const bad = (s: string | undefined) => {
-  const n = parse(s);
-  return n !== null && (!Number.isFinite(n) || n < 0);
 };
 
 export function CountSession({ orgId, items }: { orgId: string; items: CountItem[] }) {
@@ -71,7 +63,7 @@ export function CountSession({ orgId, items }: { orgId: string; items: CountItem
     update(rest);
   }
   const counted = items.filter((i) => num(i, draft) !== null).length;
-  const invalid = items.filter((i) => bad(draft[i.id]));
+  const invalid = items.filter((i) => isBadEntry(draft[i.id]));
   const left = items.length - counted;
 
   const shown = useMemo(() => {
@@ -179,7 +171,7 @@ export function CountSession({ orgId, items }: { orgId: string; items: CountItem
                       </span>
                     )}
                   </p>
-                  {bad(val) && <p id={`err-${i.id}`} className="text-xs text-destructive">Enter zero or more.</p>}
+                  {isBadEntry(val) && <p id={`err-${i.id}`} className="text-xs text-destructive">Enter zero or more.</p>}
                 </div>
                 {!touchedRow ? (
                   <div className="flex shrink-0 gap-2">
@@ -205,8 +197,8 @@ export function CountSession({ orgId, items }: { orgId: string; items: CountItem
                     <Input
                       aria-label={`Counted ${i.name}`} inputMode="decimal"
                       value={val === MATCH ? String(i.expected) : val}
-                      aria-invalid={bad(val) || undefined}
-                      aria-describedby={bad(val) ? `err-${i.id}` : undefined}
+                      aria-invalid={isBadEntry(val) || undefined}
+                      aria-describedby={isBadEntry(val) ? `err-${i.id}` : undefined}
                       onChange={(e) => edit(i.id, { ...draft, [i.id]: e.target.value })}
                       className="h-11 w-16 text-center tabular-nums"
                     />

@@ -14,6 +14,21 @@ export type CountPlan =
   | { ok: true; adjustments: CountAdjustment[]; unchanged: number; skipped: number }
   | { ok: false; error: string };
 
+/** The draft entry a Matches tap stores. It is not a number, so read entries through these two. */
+export const MATCH = '=';
+
+/** A count box as typed: null means not counted. */
+export function draftNumber(entry: string | undefined, expected: number): number | null {
+  if (entry === MATCH) return expected;
+  if (entry === undefined || entry.trim() === '') return null;
+  return Number(entry.replace(',', '.'));
+}
+
+export function isBadEntry(entry: string | undefined): boolean {
+  const n = draftNumber(entry, 0);
+  return n !== null && (!Number.isFinite(n) || n < 0);
+}
+
 const round3 = (n: number) => Math.round(n * 1000) / 1000;
 
 /**

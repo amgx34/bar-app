@@ -88,12 +88,12 @@ function RankedList({ entries, tone }: { entries: ChartEntry[]; tone: string }) 
 
 /**
  * InventoryDashboard displays an overview of inventory statistics, including top sellers,
- * biggest losses, total cost of products on hand, and details about the latest shipment.
+ * biggest losses, total cost of products on hand, and details about the last delivery entered.
  *
  * @param usageLogs - Array of usage log entries for inventory items.
  * @param items - Array of inventory items with current stock and cost price.
  * @param shipments - Logged shipment documents (Task 5+), newest invoice
- *   date first. Used only to upgrade the "Latest Shipment" panel from an
+ *   date first. Used only to upgrade the "Last delivery entered" panel from an
  *   inference to the real vendor/total when one is available for that day —
  *   see the comment on `latestRealShipment` below.
  */
@@ -283,19 +283,19 @@ export function InventoryDashboard({
             </CardContent>
           </Card>
 
-          {/* Latest Shipment */}
+          {/* Last delivery entered */}
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium flex items-center gap-2">
                 <Truck className="h-4 w-4 text-muted-foreground" />
-                Latest Shipment
+                Last delivery entered
               </CardTitle>
             </CardHeader>
             <CardContent className="pt-1">
               {!latestShipmentDate ? (
                 <p className="text-xs text-muted-foreground py-2">No deliveries recorded</p>
               ) : latestRealShipment ? (
-                // A real shipment document exists for this day — show what it
+                // The newest delivery row belongs to a shipment document — show what it
                 // actually says (vendor, invoice total) instead of the
                 // reconstruction below. invoiceTotal is the number on the
                 // paper invoice when one was entered; computedTotal (line
@@ -303,7 +303,7 @@ export function InventoryDashboard({
                 // wasn't, so the card never has nothing to show.
                 <>
                   <p className="text-xs text-muted-foreground mb-2.5">
-                    {formatInvoiceDate(latestRealShipment.invoiceDate)}
+                    Invoice dated {formatInvoiceDate(latestRealShipment.invoiceDate)}
                   </p>
                   <p className="text-sm font-medium truncate">{latestRealShipment.vendorName}</p>
                   {latestRealShipment.invoiceNumber && (
@@ -321,7 +321,7 @@ export function InventoryDashboard({
               ) : (
                 <>
                   <p className="text-xs text-muted-foreground mb-2.5">
-                    {format(new Date(latestShipmentDate), 'MMM d, yyyy')}
+                    Entered {format(new Date(latestShipmentDate), 'MMM d, yyyy')}
                   </p>
                   <ul className="space-y-2">
                     {latestShipmentItems.map((item) => (

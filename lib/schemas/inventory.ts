@@ -1,7 +1,14 @@
 import { z } from 'zod';
 
+/**
+ * Form value of an optional number box. react-hook-form runs this on the null
+ * default as well as on typed text, so null must stay null, never NaN.
+ */
+export const optionalNumber = (v: unknown): number | null =>
+  v === null || v === undefined || String(v).trim() === '' ? null : Number(v);
+
 export const inventoryItemSchema = z.object({
-  name:           z.string().min(1, 'Name is required').max(200),
+  name:           z.string().trim().min(1, 'Name is required').max(200),
   category_id:    z.string().uuid().nullable().optional(),
   rep_id:         z.string().uuid().nullable().optional(),
   sku:            z.string().max(64).optional().or(z.literal('')),
@@ -9,7 +16,8 @@ export const inventoryItemSchema = z.object({
   par_level:      z.number().nonnegative().nullable().optional(),
   cost_price:     z.number().nonnegative().nullable().optional(),
   sale_price:     z.number().nonnegative().nullable().optional(),
-  current_stock:  z.number().nonnegative(),
+  current_stock:  z.number({ error: 'Enter the starting stock, or 0 if there is none' })
+    .nonnegative('Starting stock cannot be below zero'),
   // Liquor / bottle tracking
   bottle_size_ml: z.number().int().positive().nullable().optional(),
   pour_size_oz:   z.number().positive().nullable().optional(),

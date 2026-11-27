@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/select';
 import { describePour } from '@/lib/pos/pour';
 import { isMixedDrinkCategory } from '@/lib/pos/setup-gaps';
-import { inventoryItemSchema, type InventoryItemInput } from '@/lib/schemas/inventory';
+import { inventoryItemSchema, optionalNumber, type InventoryItemInput } from '@/lib/schemas/inventory';
 import { createItem, updateItem } from '../actions';
 import type { ItemRow } from './inventory-table';
 import { hasPack, toSingles } from '@/lib/inventory/packs';
@@ -70,6 +70,12 @@ export function ItemFormDialog({
       units_per_pack: item?.units_per_pack ?? null,
     },
   });
+
+  // Every box that can be refused shows why, so Add item can never do nothing.
+  const invalid = (f: keyof InventoryItemInput) =>
+    errors[f] ? { 'aria-invalid': true, 'aria-describedby': `${f}-error` } : {};
+  const fieldError = (f: keyof InventoryItemInput) =>
+    errors[f] && <p id={`${f}-error`} role="alert" className="text-xs text-destructive">{errors[f].message}</p>;
 
   const currentCategory  = watch('category_id');
   const currentUnit      = watch('unit');
@@ -185,8 +191,8 @@ export function ItemFormDialog({
           {/* ── Identity ────────────────────────────────────────────── */}
           <div className="space-y-1">
             <Label htmlFor="name">Name *</Label>
-            <Input id="name" {...register('name')} />
-            {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
+            <Input id="name" {...register('name')} {...invalid('name')} />
+            {fieldError('name')}
           </div>
 
           <div className="grid grid-cols-2 gap-3">
@@ -285,7 +291,8 @@ export function ItemFormDialog({
             <div className="space-y-1">
               <Label htmlFor="cost_price">Cost per {currentUnit}</Label>
               <Input id="cost_price" type="number" step="0.01" min="0"
-                {...register('cost_price', { setValueAs: (v) => v === '' ? null : parseFloat(v) })} />
+                {...register('cost_price', { setValueAs: optionalNumber })} {...invalid('cost_price')} />
+              {fieldError('cost_price')}
               <p className="text-xs text-muted-foreground">
                 What you pay for one {currentUnit} from the supplier.
               </p>
@@ -295,7 +302,8 @@ export function ItemFormDialog({
                 Menu price {isBottle ? 'per pour' : `per ${currentUnit}`}
               </Label>
               <Input id="sale_price" type="number" step="0.01" min="0"
-                {...register('sale_price', { setValueAs: (v) => v === '' ? null : parseFloat(v) })} />
+                {...register('sale_price', { setValueAs: optionalNumber })} {...invalid('sale_price')} />
+              {fieldError('sale_price')}
               <p className="text-xs text-muted-foreground">
                 {isBottle
                   ? 'What a customer pays for one pour of this.'
@@ -308,7 +316,8 @@ export function ItemFormDialog({
             <div className="space-y-1">
               <Label htmlFor="par_level">Par level</Label>
               <Input id="par_level" type="number" step="0.01" min="0" placeholder="Target stock"
-                {...register('par_level', { setValueAs: (v) => v === '' ? null : parseFloat(v) })} />
+                {...register('par_level', { setValueAs: optionalNumber })} {...invalid('par_level')} />
+              {fieldError('par_level')}
             </div>
             <div className="space-y-1">
               <Label htmlFor="current_stock">
@@ -316,7 +325,8 @@ export function ItemFormDialog({
               </Label>
               <Input id="current_stock" type="number" step="0.01" min="0"
                 disabled={mode === 'edit'}
-                {...register('current_stock', { valueAsNumber: true })} />
+                {...register('current_stock', { valueAsNumber: true })} {...invalid('current_stock')} />
+              {fieldError('current_stock')}
               {mode === 'edit' && (
                 <p className="text-xs text-muted-foreground">Use &quot;Adjust stock&quot; to change.</p>
               )}
@@ -335,10 +345,9 @@ export function ItemFormDialog({
               <Input
                 id="units_per_pack" type="number" step="1" min="2"
                 placeholder="e.g. 24 for a case of cans"
-                {...register('units_per_pack', {
-                  setValueAs: (v) => v === '' || v === null ? null : parseInt(v, 10),
-                })}
+                {...register('units_per_pack', { setValueAs: optionalNumber })} {...invalid('units_per_pack')}
               />
+              {fieldError('units_per_pack')}
               <p className="text-xs text-muted-foreground">
                 {hasPack(unitsPerPack)
                   ? `Lets you receive and count in ${currentUnit}s — "2 + 9 loose" is stored as ${toSingles({ packs: 2, loose: 9 }, unitsPerPack)} singles.`
@@ -398,10 +407,11 @@ export function ItemFormDialog({
                     <Label htmlFor="pour_size_oz">Pour Size</Label>
                     <div className="relative">
                       <Input id="pour_size_oz" type="number" min="0.25" step="0.25"
-                        {...register('pour_size_oz', { setValueAs: (v) => v === '' ? null : parseFloat(v) })}
+                        {...register('pour_size_oz', { setValueAs: optionalNumber })} {...invalid('pour_size_oz')}
                         placeholder={String(defaultPourOz)} />
                       <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">oz</span>
                     </div>
+                    {fieldError('pour_size_oz')}
                   </div>
                 </div>
 

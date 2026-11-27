@@ -2,6 +2,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { DEMO_SLUG_PREFIX, UNIVERSAL_SLUG_PREFIX } from '@/lib/demo/constants';
 import { accessFor, accessFromLookup, type Access, type BillingRow } from './access';
 import { enforcementOn } from './stripe';
+import { isMissingTable } from '@/lib/pos/credentials';
 
 export type OrgBillingRow = BillingRow & {
   stripe_customer_id: string | null;
@@ -16,7 +17,8 @@ export async function getOrgBillingLookup(orgId: string): Promise<{ row: OrgBill
     .eq('organization_id', orgId)
     .maybeSingle();
   if (error) {
-    console.error('[billing/store] org_billing lookup failed', orgId, error.message);
+    // A database without the billing migration is an expected state, not a fault to log.
+    if (!isMissingTable(error)) console.error('[billing/store] org_billing lookup failed', orgId, error.message);
     return { row: null, failed: true };
   }
   return { row: data as OrgBillingRow | null, failed: false };

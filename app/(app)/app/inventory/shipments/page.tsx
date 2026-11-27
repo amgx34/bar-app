@@ -20,7 +20,7 @@ export default async function ShipmentsPage() {
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Shipments</h1>
         <p className="text-muted-foreground">
-          Every logged delivery, with what it cost and whether it ties out to the invoice.
+          Every logged delivery by the date on its invoice, with what it cost and whether it ties out.
         </p>
       </div>
 

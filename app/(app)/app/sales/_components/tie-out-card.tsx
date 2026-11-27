@@ -85,10 +85,14 @@ export function TieOutCard({ date, live = false }: { date: string; live?: boolea
           <>
             {/* Live region so the gap is announced when a count is saved. */}
             <div aria-live="polite" role="status">
+              {result.reason === 'no-report' && (
+                <p className="text-sm text-muted-foreground">
+                  No sales report is recorded for this night, so there is nothing to tie out.
+                </p>
+              )}
               {result.state === 'cannot-tie-out' && result.reason === 'no-cash-split' && (
                 <p className="text-sm">
-                  Cannot tie out. Your POS did not send the cash and card split
-                  {data.hasZReport ? ' for this night.' : ', and it has not sent this night at all yet.'}
+                  Cannot tie out. Your POS did not send the cash and card split for this night.
                   {' '}Ask your POS provider to turn on the cash and card split, or check the{' '}
                   <Link href="/app/settings?tab=pos" className="underline underline-offset-2">POS Integration tab</Link>.
                 </p>
@@ -119,12 +123,14 @@ export function TieOutCard({ date, live = false }: { date: string; live?: boolea
               )}
             </div>
 
-            <p className="text-xs text-muted-foreground">
-              Tips owed for the night: <span className="tabular-nums">{money(result.tipsOwed)}</span> (card
-              {' '}{money(data.ccTips)} plus cash {money(data.cashTips)}).
-            </p>
+            {result.tipsKnown && (
+              <p className="text-xs text-muted-foreground">
+                Tips owed for the night: <span className="tabular-nums">{money(result.tipsOwed)}</span> (card
+                {' '}{money(data.ccTips)} plus cash {money(data.cashTips)}).
+              </p>
+            )}
 
-            {!data.countedCashAvailable ? (
+            {result.reason === 'no-report' ? null : !data.countedCashAvailable ? (
               <p className="text-xs text-muted-foreground">
                 Counting the drawer is not switched on for this bar yet.
               </p>

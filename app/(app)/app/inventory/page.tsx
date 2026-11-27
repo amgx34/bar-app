@@ -73,7 +73,7 @@ export default async function InventoryPage({
       .eq('organization_id', org.id)
       .order('logged_at', { ascending: false })
       .limit(500),
-    // Feeds the dashboard's "Latest Shipment" panel. This is a server
+    // Feeds the dashboard's "Last delivery entered" panel. This is a server
     // component, so the real document (vendor, invoice total) can be
     // awaited here and passed straight down as a prop instead of the
     // dashboard reaching for it itself — it stays a plain client component

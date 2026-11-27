@@ -113,7 +113,7 @@ export function ShipmentList({
         <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Date</TableHead>
+            <TableHead>Invoice date</TableHead>
             <TableHead>Vendor</TableHead>
             <TableHead className="hidden sm:table-cell">Invoice #</TableHead>
             <TableHead className="hidden text-right sm:table-cell">Lines</TableHead>

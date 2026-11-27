@@ -12,7 +12,7 @@ export type LatestDelivery =
   | { kind: 'manual'; loggedAt: string; items: { name: string; quantity: number }[] };
 
 /**
- * What the "Latest Shipment" card shows. Delivery rows are tied to a shipment
+ * What the "Last delivery entered" card shows. Delivery rows are tied to a shipment
  * document by `shipment_id` only, never by comparing dates (logged_at and
  * invoice_date are different clocks). Rows of a voided shipment are dropped;
  * rows with no shipment_id are manual or pre-shipments deliveries and are

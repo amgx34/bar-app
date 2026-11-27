@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { MoreHorizontal, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Sheet, SheetClose, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { MOBILE_PRIMARY, mobileOverflow, isActive } from './nav-config';
 
 /**
@@ -19,11 +20,12 @@ import { MOBILE_PRIMARY, mobileOverflow, isActive } from './nav-config';
  * one more destination.
  *
  * Layering uses the named scale in globals.css rather than raw z-40/z-50.
- * z-nav-top puts both backdrop and sheet above any other floating control.
+ * z-nav-top puts the sheet above any other floating control.
  */
 export function BottomNav() {
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
+  const moreButton = useRef<HTMLButtonElement>(null);
   const overflow = mobileOverflow();
 
   // A section reached from the More sheet should still show More as current,
@@ -32,30 +34,23 @@ export function BottomNav() {
 
   return (
     <>
-      {moreOpen && (
-        <div
-          className="fixed inset-0 z-nav-top bg-background/80 backdrop-blur-sm sm:hidden"
-          onClick={() => setMoreOpen(false)}
-          aria-hidden
-        />
-      )}
-
-      {moreOpen && (
-        <div
-          className="fixed inset-x-0 bottom-0 z-nav-top rounded-t-2xl border-t bg-card p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:hidden"
-          role="dialog"
-          aria-label="More sections"
+      {/* A real dialog: focus moves in on open, stays in, and Escape closes it
+          and hands focus back to the More button. */}
+      <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
+        <SheetContent
+          side="bottom"
+          showCloseButton={false}
+          finalFocus={moreButton}
+          className="z-nav-top gap-0 rounded-t-2xl bg-card p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:hidden"
         >
           <div className="mb-3 flex items-center justify-between">
-            <p className="text-sm font-semibold">More</p>
-            <button
-              type="button"
-              onClick={() => setMoreOpen(false)}
+            <SheetTitle className="text-sm font-semibold">More</SheetTitle>
+            <SheetClose
               aria-label="Close"
               className="inline-flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted"
             >
               <X className="h-5 w-5" aria-hidden />
-            </button>
+            </SheetClose>
           </div>
 
           <ul className="grid grid-cols-2 gap-2">
@@ -81,8 +76,8 @@ export function BottomNav() {
               );
             })}
           </ul>
-        </div>
-      )}
+        </SheetContent>
+      </Sheet>
 
       <nav
         aria-label="Primary"
@@ -110,8 +105,10 @@ export function BottomNav() {
           })}
 
           <button
+            ref={moreButton}
             type="button"
             onClick={() => setMoreOpen((o) => !o)}
+            aria-haspopup="dialog"
             aria-expanded={moreOpen}
             aria-label="More sections"
             className={cn(

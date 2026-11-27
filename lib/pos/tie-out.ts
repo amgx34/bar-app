@@ -14,15 +14,20 @@ export type TieOutInput = {
   ccTips: number;
   countedCash: number | null;
   tipsPaidOut?: number | null;
+  /** False when nothing at all is stored for the night. */
+  hasZReport?: boolean;
+  totalSales?: number;
 };
 
 export type TieOut = {
   state: 'balanced' | 'over' | 'short' | 'cannot-tie-out';
-  reason: 'no-cash-split' | 'no-count' | 'tips-not-entered' | null;
+  reason: 'no-report' | 'no-cash-split' | 'no-count' | 'tips-not-entered' | null;
   expected: number | null;
   /** Counted less expected, in dollars. Positive is over. Null unless tied out. */
   gap: number | null;
   tipsOwed: number;
+  /** False on a night with no report and no tips: the zero is absence, not a figure. */
+  tipsKnown: boolean;
   tipsUnpaid: number | null;
 };
 
@@ -33,7 +38,13 @@ const cents = (n: number) => Math.round(n * 100) / 100;
 export function tieOut(i: TieOutInput): TieOut {
   const tipsOwed = cents(i.cashTips + i.ccTips);
   const tipsUnpaid = i.tipsPaidOut == null ? null : cents(tipsOwed - i.tipsPaidOut);
-  const common = { tipsOwed, tipsUnpaid };
+  // A row can exist with only hand-entered cash tips, before the report arrives.
+  const noReport = i.hasZReport === false || (i.cashSales === null && i.totalSales === 0);
+  const common = { tipsOwed, tipsUnpaid, tipsKnown: !noReport || tipsOwed > 0 };
+
+  if (noReport) {
+    return { state: 'cannot-tie-out', reason: 'no-report', expected: null, gap: null, ...common };
+  }
 
   if (i.cashSales === null) {
     return { state: 'cannot-tie-out', reason: 'no-cash-split', expected: null, gap: null, ...common };
