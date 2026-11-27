@@ -37,8 +37,10 @@ export function OrgSwitcher({ currentOrg, allMemberships }: Props) {
     if (orgId === currentOrg.id) return;
     startTransition(async () => {
       try {
-        // No success toast: it appeared while the old bar's figures were still on screen.
         await switchOrg(orgId);
+        // A full load: the in-place refresh sometimes never painted, and a success
+        // toast appeared while the old bar's figures were still on screen.
+        window.location.reload();
       } catch (err: unknown) {
         toast.error(err instanceof Error ? err.message : 'Failed to switch');
       }
