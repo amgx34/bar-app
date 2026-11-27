@@ -37,9 +37,9 @@ export default async function InventoryAnalyticsPage() {
 
   const kpis = [
     { label: 'Inventory Value', value: fmtMoney(data.totalInventoryValue), sub: `${data.totalActiveItems} active items`, icon: Package, color: 'text-primary', bg: 'bg-primary/10' },
-    { label: 'Par Compliance',  value: fmtPct(data.parCompliancePct), sub: `${data.lowStockCount} below par · ${data.outOfStockCount} out`, icon: Scale, color: data.parCompliancePct >= 80 ? 'text-emerald-600' : data.parCompliancePct >= 60 ? 'text-amber-600' : 'text-destructive', bg: data.parCompliancePct >= 80 ? 'bg-emerald-100 dark:bg-emerald-900/40' : data.parCompliancePct >= 60 ? 'bg-amber-100 dark:bg-amber-900/40' : 'bg-red-100 dark:bg-red-900/40' },
-    { label: 'Shrinkage (30d)', value: fmtMoney(data.totalShrinkageCost30d), sub: 'spillage + comps + staff', icon: AlertTriangle, color: 'text-rose-600', bg: 'bg-rose-100 dark:bg-rose-900/40' },
-    { label: 'Avg Pour Cost',   value: data.avgPourCost > 0 ? `$${fmtDecimal(data.avgPourCost)}` : '-', sub: `across ${data.pourCosts.length} spirit SKUs`, icon: DollarSign, color: 'text-violet-600', bg: 'bg-violet-100 dark:bg-violet-900/40' },
+    { label: 'Par Compliance',  value: fmtPct(data.parCompliancePct), sub: `${data.lowStockCount} below par · ${data.outOfStockCount} out`, icon: Scale, color: data.parCompliancePct >= 80 ? 'text-emerald-700 dark:text-emerald-400' : data.parCompliancePct >= 60 ? 'text-amber-700 dark:text-amber-400' : 'text-destructive', bg: data.parCompliancePct >= 80 ? 'bg-emerald-100 dark:bg-emerald-900/40' : data.parCompliancePct >= 60 ? 'bg-amber-100 dark:bg-amber-900/40' : 'bg-red-100 dark:bg-red-900/40' },
+    { label: 'Shrinkage (30d)', value: fmtMoney(data.totalShrinkageCost30d), sub: 'spillage + comps + staff', icon: AlertTriangle, color: 'text-rose-700 dark:text-rose-400', bg: 'bg-rose-100 dark:bg-rose-900/40' },
+    { label: 'Avg Pour Cost',   value: data.avgPourCost > 0 ? `$${fmtDecimal(data.avgPourCost)}` : '-', sub: `across ${data.pourCosts.length} spirit SKUs`, icon: DollarSign, color: 'text-violet-700 dark:text-violet-400', bg: 'bg-violet-100 dark:bg-violet-900/40' },
   ];
 
   return (
@@ -119,7 +119,7 @@ export default async function InventoryAnalyticsPage() {
         </Card>
         <Card className="md:col-span-1 lg:col-span-3">
           <CardHeader className="pb-2">
-            <div className="flex items-center gap-2"><Zap className="h-4 w-4 text-amber-500" /><CardTitle className="text-sm font-semibold">Fast Movers</CardTitle></div>
+            <div className="flex items-center gap-2"><Zap className="h-4 w-4 text-amber-700 dark:text-amber-400" /><CardTitle className="text-sm font-semibold">Fast Movers</CardTitle></div>
             <p className="text-xs text-muted-foreground">
               Fastest moving over 30 days: POS sales plus logged losses. Stock on hand is not part of it.
             </p>
@@ -133,7 +133,7 @@ export default async function InventoryAnalyticsPage() {
         <Card>
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2"><AlertTriangle className="h-4 w-4 text-amber-500" /><CardTitle className="text-sm font-semibold">Stock Alerts</CardTitle></div>
+              <div className="flex items-center gap-2"><AlertTriangle className="h-4 w-4 text-amber-700 dark:text-amber-400" /><CardTitle className="text-sm font-semibold">Stock Alerts</CardTitle></div>
               <Link href="/app/inventory" className="text-xs text-primary hover:underline flex items-center gap-1">View inventory <ArrowRight className="h-3 w-3" /></Link>
             </div>
             <p className="text-xs text-muted-foreground">Predictive reorder recommendations</p>
@@ -170,7 +170,7 @@ export default async function InventoryAnalyticsPage() {
                   <div key={cat.category} className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-medium truncate max-w-[160px]">{cat.category}</span>
-                      <span className={`font-semibold ${pct === 100 ? 'text-emerald-600' : pct >= 70 ? 'text-amber-600' : 'text-destructive'}`}>{fmtPct(pct)}</span>
+                      <span className={`font-semibold ${pct === 100 ? 'text-emerald-700 dark:text-emerald-400' : pct >= 70 ? 'text-amber-700 dark:text-amber-400' : 'text-destructive'}`}>{fmtPct(pct)}</span>
                     </div>
                     <div className="h-2 bg-muted rounded-full overflow-hidden"><div className={`h-full ${color} rounded-full transition-all`} style={{ width: `${pct}%` }} /></div>
                     <p className="text-xs text-muted-foreground">{cat.itemCount - cat.lowCount} / {cat.itemCount} items · {cat.lowCount > 0 ? `${cat.lowCount} low` : 'all good'}</p>
@@ -220,7 +220,7 @@ export default async function InventoryAnalyticsPage() {
                 <div key={item.id} className="px-4 py-3">
                   <p className="text-sm font-medium truncate">{item.name}</p>
                   <p className="text-xs text-muted-foreground">{item.category}</p>
-                  <p className="text-xs mt-1"><span className="font-semibold text-amber-600">{item.currentStock}</span><span className="text-muted-foreground"> in stock</span></p>
+                  <p className="text-xs mt-1"><span className="font-semibold text-amber-700 dark:text-amber-400">{item.currentStock}</span><span className="text-muted-foreground"> in stock</span></p>
                 </div>
               ))}
             </div>
@@ -255,7 +255,7 @@ export default async function InventoryAnalyticsPage() {
                       <td className="hidden sm:table-cell py-1.5 text-right tabular-nums text-muted-foreground">{p.bottleSizeMl}ml</td>
                       <td className="hidden sm:table-cell py-1.5 text-right tabular-nums text-muted-foreground">{p.pourSizeOz}oz</td>
                       <td className="py-1.5 text-right tabular-nums">${p.costPerOz.toFixed(3)}</td>
-                      <td className="py-1.5 text-right tabular-nums font-semibold text-violet-600">${p.costPerPour.toFixed(3)}</td>
+                      <td className="py-1.5 text-right tabular-nums font-semibold text-violet-700 dark:text-violet-400">${p.costPerPour.toFixed(3)}</td>
                     </tr>
                   ))}
                 </tbody>

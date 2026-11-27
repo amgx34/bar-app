@@ -124,7 +124,7 @@ export default function EmployeesTab({ employees: initialEmployees, canEditTax =
             <p className="text-xs text-muted-foreground">
               {configured.length} configured
               {unconfigured.length > 0 && (
-                <span className="text-yellow-600 dark:text-yellow-400">
+                <span className="text-yellow-800 dark:text-yellow-400">
                   {' '}· {unconfigured.length} incomplete
                 </span>
               )}
@@ -251,7 +251,7 @@ export default function EmployeesTab({ employees: initialEmployees, canEditTax =
                     </TableCell>
                     <TableCell className="hidden md:table-cell text-sm text-muted-foreground">
                       {employee.role === 'security'
-                        ? <span className="text-muted-foreground/40">-</span>
+                        ? <span className="text-muted-foreground">-</span>
                         : TIP_MODE_LABELS[employee.tip_mode] ?? 'Pool'}
                     </TableCell>
                     <TableCell className="hidden sm:table-cell">

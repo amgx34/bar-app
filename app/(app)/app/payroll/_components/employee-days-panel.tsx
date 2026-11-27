@@ -194,7 +194,7 @@ export function EmployeeDaysPanel({
                     <span className="text-muted-foreground">{fmtDate(row.date)}</span>
                     {row.isOpener && (
                       <span
-                        className="ml-1.5 inline-flex items-center gap-0.5 align-middle text-[11px] text-amber-600 dark:text-amber-300"
+                        className="ml-1.5 inline-flex items-center gap-0.5 align-middle text-[11px] text-amber-700 dark:text-amber-300"
                         title="Opened the bar"
                       >
                         <Sunrise className="h-3 w-3" aria-hidden />
@@ -277,7 +277,7 @@ export function EmployeeDaysPanel({
         <span className="font-medium">
           Period total{' '}
           <span className="tabular-nums">{totalHours.toFixed(2)} hrs</span>
-          {dirty && <span className="ml-2 text-xs text-amber-600 dark:text-amber-300">unsaved</span>}
+          {dirty && <span className="ml-2 text-xs text-amber-700 dark:text-amber-300">unsaved</span>}
         </span>
         <span className="text-xs text-muted-foreground tabular-nums">
           Regular {split.regularHours.toFixed(2)} · Overtime {split.overtimeHours.toFixed(2)}

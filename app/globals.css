@@ -368,6 +368,13 @@
       font-size: 16px; /* prevents iOS zoom on focus */
     }
 
+    /* Same 44px floor for fields, disclosures and menu rows. Checkboxes and
+       radios get it from their label. */
+    input:not([type="checkbox"]):not([type="radio"]), select, summary,
+    [role="menuitem"], [role="option"] {
+      min-height: 44px;
+    }
+
     td, th {
       padding-top: 0.625rem;
       padding-bottom: 0.625rem;

@@ -190,7 +190,7 @@ export function PayoutDialog({
                 days. Payday pays the approved total less everything handed over.
               </p>
               {transferGap && (
-                <p className="text-xs text-amber-600 dark:text-amber-400">
+                <p className="text-xs text-amber-700 dark:text-amber-400">
                   These nights add up to {money(nightsTotal)}, but the run says{' '}
                   {money(amount + alreadyPaid)}: a tip transfer, a tip cash-out
                   or removal, or opener bonus hours belong to no single night.

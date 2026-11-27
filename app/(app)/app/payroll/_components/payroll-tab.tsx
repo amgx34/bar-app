@@ -159,7 +159,7 @@ export default function PayrollTab({
     <div className="space-y-6">
       {unconfiguredEmployees.length > 0 && (
         <div className="flex items-start gap-3 rounded-lg border border-yellow-200 bg-yellow-50 p-4 dark:border-yellow-900/60 dark:bg-yellow-950/30">
-          <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0 text-yellow-600 dark:text-yellow-400" />
+          <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0 text-yellow-800 dark:text-yellow-400" />
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium text-yellow-800 dark:text-yellow-200">
               {unconfiguredEmployees.length} employee{unconfiguredEmployees.length > 1 ? 's' : ''} need configuration
@@ -340,7 +340,7 @@ export default function PayrollTab({
             <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
               Total Pay
             </CardTitle>
-            <Wallet className="h-4 w-4 text-violet-500" />
+            <Wallet className="h-4 w-4 text-violet-700 dark:text-violet-400" />
           </CardHeader>
           <CardContent className="px-4 pb-4">
             <div className="text-2xl font-bold tabular-nums text-primary">

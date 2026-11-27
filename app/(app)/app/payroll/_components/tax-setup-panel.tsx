@@ -84,7 +84,7 @@ export default function TaxSetupPanel({ initial, tables, frequencyChosen }: TaxS
         </div>
       )}
 
-      <label className="flex items-center gap-2 text-sm">
+      <label className="flex min-h-11 items-center gap-2 text-sm">
         <input
           type="checkbox"
           checked={config.enabled}
@@ -124,7 +124,7 @@ export default function TaxSetupPanel({ initial, tables, frequencyChosen }: TaxS
 
         <div className="space-y-2">
           <Label>How do tips reach your staff?</Label>
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex min-h-11 items-center gap-2 text-sm">
             <input
               type="radio"
               name="taxTipsPaid"
@@ -134,7 +134,7 @@ export default function TaxSetupPanel({ initial, tables, frequencyChosen }: TaxS
             />
             Tips are cashed out nightly
           </label>
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex min-h-11 items-center gap-2 text-sm">
             <input
               type="radio"
               name="taxTipsPaid"
@@ -147,7 +147,7 @@ export default function TaxSetupPanel({ initial, tables, frequencyChosen }: TaxS
         </div>
 
         <div className="space-y-2">
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex min-h-11 items-center gap-2 text-sm">
             <input
               type="checkbox"
               checked={config.stateEnabled}

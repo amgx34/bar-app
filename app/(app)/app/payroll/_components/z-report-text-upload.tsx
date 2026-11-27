@@ -145,13 +145,13 @@ export default function ZReportTextUpload() {
           <div className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2.5">
             <CheckCircle className="h-4 w-4 text-emerald-700 dark:text-emerald-300 shrink-0" />
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-emerald-300">{parsed.reportDate}</p>
+              <p className="text-sm font-medium text-emerald-700 dark:text-emerald-300">{parsed.reportDate}</p>
               <p className="text-xs text-emerald-700 dark:text-emerald-300/80">
                 ${parsed.totalSales.toFixed(2)} sales · ${parsed.totalTips.toFixed(2)} tips · {parsed.serverData.length} servers
               </p>
             </div>
             {usedAI && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-violet-500/20 px-2 py-0.5 text-xs text-violet-300 shrink-0">
+              <span className="inline-flex items-center gap-1 rounded-full bg-violet-500/20 px-2 py-0.5 text-xs text-violet-700 dark:text-violet-300 shrink-0">
                 <Sparkles className="h-3 w-3" />
                 AI
               </span>

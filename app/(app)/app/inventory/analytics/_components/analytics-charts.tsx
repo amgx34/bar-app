@@ -100,7 +100,7 @@ export function ShrinkagePie({ data }: { data: ShrinkageRow[] }) {
             {data.map((_, i) => <Cell key={i} fill={PALETTE[i % PALETTE.length]} />)}
           </Pie>
           <Tooltip contentStyle={tooltipStyle} formatter={(v, name) => [fmtDollar(v as number), name]} />
-          <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11 }} />
+          <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11 }} formatter={(v) => <span style={{ color: 'var(--foreground)' }}>{v}</span>} />
         </PieChart>
       </ResponsiveContainer>
     </div>

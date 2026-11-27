@@ -62,16 +62,16 @@ export default function AnalyticsTab({
           {flaggedCount > 0 && (
             <Link href="/app/tips?tab=flags">
               <div className="flex items-center gap-3 rounded-lg border border-yellow-500/40 bg-yellow-500/10 p-4 cursor-pointer hover:bg-yellow-500/15 transition-colors">
-                <AlertTriangle className="h-5 w-5 text-yellow-500 flex-shrink-0" />
+                <AlertTriangle className="h-5 w-5 text-yellow-800 dark:text-yellow-400 flex-shrink-0" />
                 <div className="flex-1">
                   <p className="text-sm font-semibold text-accent-text">
                     {flaggedCount} bartender{flaggedCount > 1 ? 's' : ''} flagged for unusual tip %
                   </p>
-                  <p className="text-xs text-yellow-500/80 mt-0.5">
+                  <p className="text-xs text-yellow-800 dark:text-yellow-400 mt-0.5">
                     Average tip % is 2+ standard deviations above the bar average, click to review
                   </p>
                 </div>
-                <span className="text-xs text-yellow-500 font-medium">View Flags →</span>
+                <span className="text-xs text-yellow-800 dark:text-yellow-400 font-medium">View Flags →</span>
               </div>
             </Link>
           )}

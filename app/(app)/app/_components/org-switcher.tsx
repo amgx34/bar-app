@@ -48,7 +48,7 @@ export function OrgSwitcher({ currentOrg, allMemberships }: Props) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'gap-2 min-h-11 min-w-11 shrink max-w-[10rem] sm:max-w-none')}
+        className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'gap-2 min-h-11 min-w-0 shrink sm:max-w-none')}
         disabled={isPending}
       >
         <span className="truncate sm:max-w-[160px]">{currentOrg.name}</span>

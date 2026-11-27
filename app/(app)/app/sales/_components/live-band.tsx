@@ -129,7 +129,7 @@ export function LiveBand({
             No comparable nights recorded yet, so there is nothing to measure this against.
           </span>
         ) : (
-          <span className={up ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}>
+          <span className={up ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}>
             {up ? '▲' : '▼'} {Math.abs(delta).toFixed(0)}% on the last{' '}
             {baseline.sampleSize} {baseline.sampleSize === 1 ? 'night' : 'nights'} like this
             {/* Said out loud: one night is an anecdote, not a baseline. */}

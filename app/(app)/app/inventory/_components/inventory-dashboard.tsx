@@ -35,7 +35,7 @@ type ChartEntry = { name: string; total: number };
 
 const CHART_PRIMARY = '#c07830';
 const CHART_LOSS = '#d84040';
-const TICK_COLOR = '#666';
+const TICK_COLOR = 'var(--muted-foreground)';
 const TOOLTIP_STYLE = {
   background: '#1a1a1a',
   border: '1px solid #2e2e2e',

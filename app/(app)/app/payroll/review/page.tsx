@@ -182,25 +182,25 @@ export default async function PayrollReviewPage({ searchParams }: { searchParams
             icon={<Clock className="h-4 w-4" />}
             label={`Total hours · ${entries.length} ${entries.length === 1 ? 'employee' : 'employees'}`}
             value={totals.totalHours.toFixed(1)}
-            color="text-sky-600"
+            color="text-sky-700 dark:text-sky-400"
           />
           <SummaryKpi
             icon={<DollarSign className="h-4 w-4" />}
             label="Wages incl. overtime"
             value={noDetail ? 'n/a' : fmtMoney(totals.regularPay + totals.overtimePay)}
-            color="text-amber-600"
+            color="text-amber-700 dark:text-amber-400"
           />
           <SummaryKpi
             icon={<DollarSign className="h-4 w-4" />}
             label="Tips"
             value={noDetail ? 'n/a' : fmtMoney(totals.tips)}
-            color="text-amber-600"
+            color="text-amber-700 dark:text-amber-400"
           />
           <SummaryKpi
             icon={<DollarSign className="h-4 w-4" />}
             label={isApproved ? 'Approved total (gross)' : 'Total payroll (gross)'}
             value={fmtMoney(totals.totalCompensation)}
-            color="text-emerald-600"
+            color="text-emerald-700 dark:text-emerald-400"
             highlight
           />
         </div>
@@ -210,7 +210,7 @@ export default async function PayrollReviewPage({ searchParams }: { searchParams
         {/* Unconfigured employees warning */}
         {unconfigured.length > 0 && (
           <div className="flex items-start gap-3 rounded-xl border border-amber-300/50 bg-amber-50 dark:bg-amber-950/40 px-4 py-3">
-            <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+            <AlertTriangle className="h-4 w-4 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
             <div className="text-sm">
               <p className="font-medium text-amber-800 dark:text-amber-200">
                 {unconfigured.length} employee{unconfigured.length > 1 ? 's are' : ' is'} missing a role or hourly rate.
@@ -340,7 +340,7 @@ export default async function PayrollReviewPage({ searchParams }: { searchParams
           <div className="rounded-xl border bg-card px-5 py-4">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm font-semibold">Period Total</h3>
-              <span className="text-xl font-bold tabular-nums text-emerald-600">
+              <span className="text-xl font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
                 {fmtMoney(totals.totalCompensation)}
               </span>
             </div>
@@ -429,7 +429,7 @@ function WithholdingNotice({ state }: { state: Awaited<ReturnType<typeof compute
   if (state.kind === 'unusable') {
     return (
       <div className="flex items-start gap-3 rounded-xl border border-amber-300/50 bg-amber-50 dark:bg-amber-950/40 px-4 py-3">
-        <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+        <AlertTriangle className="h-4 w-4 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
         <div className="text-sm">
           <p className="font-medium text-amber-800 dark:text-amber-200">Withholding is not shown for this period.</p>
           <p className="text-amber-700 dark:text-amber-300 text-xs mt-0.5">{state.message}</p>

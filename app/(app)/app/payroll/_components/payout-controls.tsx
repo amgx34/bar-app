@@ -179,7 +179,7 @@ export function PayoutProgress({ summary, bulk }: ProgressProps) {
     >
       <div className="flex items-center gap-2">
         {allPaid ? (
-          <Check className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />
+          <Check className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" aria-hidden />
         ) : (
           <HandCoins className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
         )}
@@ -212,7 +212,7 @@ export function PayoutProgress({ summary, bulk }: ProgressProps) {
           <button
             type="button"
             onClick={() => setPayAllOpen(true)}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
           >
             <HandCoins className="h-3.5 w-3.5" aria-hidden />
             Pay remaining {totalCount - paidCount}
@@ -360,7 +360,7 @@ export function PayoutCell({
         >
           <Check className="h-3.5 w-3.5 shrink-0" aria-hidden />
           <span className="truncate">{label}</span>
-          <span className="text-emerald-600/70 opacity-0 transition-opacity group-hover:opacity-100 dark:text-emerald-300/70">
+          <span className="text-emerald-700 opacity-0 transition-opacity group-hover:opacity-100 dark:text-emerald-300/70">
             Undo
           </span>
         </button>

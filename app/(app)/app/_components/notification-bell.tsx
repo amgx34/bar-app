@@ -430,7 +430,7 @@ export function NotificationBell({ orgSlug }: { orgSlug: string }) {
   const unreadInStream = stream === 'alerts' ? unreadAlerts : unreadMessages;
 
   return (
-    <div className="relative">
+    <div className="sm:relative">
       <button
         ref={buttonRef}
         onClick={() => setOpen((v) => !v)}
@@ -448,7 +448,8 @@ export function NotificationBell({ orgSlug }: { orgSlug: string }) {
       {open && (
         <div
           ref={panelRef}
-          className="absolute right-0 top-11 z-50 w-[400px] max-w-[95vw] rounded-xl border bg-card shadow-xl overflow-hidden"
+          // On phones the sticky header is the anchor, so the panel spans the screen.
+          className="absolute inset-x-2 top-14 z-50 sm:left-auto sm:right-0 sm:top-11 sm:w-[400px] rounded-xl border bg-card shadow-xl overflow-hidden"
         >
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b bg-card">
@@ -460,6 +461,7 @@ export function NotificationBell({ orgSlug }: { orgSlug: string }) {
                   onClick={checkForReplies}
                   disabled={checking}
                   title="Check Gmail for order replies"
+                  aria-label="Check Gmail for order replies"
                   className="text-muted-foreground hover:text-primary transition-colors disabled:opacity-40"
                 >
                   <RefreshCw className={cn('h-3.5 w-3.5', checking && 'animate-spin')} />
@@ -473,7 +475,7 @@ export function NotificationBell({ orgSlug }: { orgSlug: string }) {
                   <CheckCheck className="h-3.5 w-3.5" /> Mark all read
                 </button>
               )}
-              <button onClick={() => setOpen(false)} className="text-muted-foreground hover:text-foreground">
+              <button onClick={() => setOpen(false)} aria-label="Close notifications" className="flex items-center justify-center text-muted-foreground hover:text-foreground">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -509,7 +511,7 @@ export function NotificationBell({ orgSlug }: { orgSlug: string }) {
                 <p className="text-sm text-muted-foreground">
                   {stream === 'alerts' ? 'No alerts' : 'No messages yet'}
                 </p>
-                <p className="text-xs text-muted-foreground/60">
+                <p className="text-xs text-muted-foreground">
                   {stream === 'alerts'
                     ? 'Low stock, nightly sales and payroll approvals show up here'
                     : 'Reply emails from reps appear here automatically'}

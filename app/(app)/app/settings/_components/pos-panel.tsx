@@ -125,7 +125,7 @@ function TwoTouchPanel({
       <div className="rounded-md bg-blue-500/5 border border-blue-500/20 p-3 space-y-1.5 text-xs text-muted-foreground">
         <p className="font-semibold text-foreground">How 2Touch integration works:</p>
         <ol className="list-decimal list-inside space-y-1 leading-relaxed">
-          <li>In 2Touch Cloud, set nightly Z reports to email to the Rail reports address. We will send you that address when we set up your bar: <a className="underline" href={`mailto:${LEGAL_CONTACT_EMAIL}`}>{LEGAL_CONTACT_EMAIL}</a></li>
+          <li>In 2Touch Cloud, set nightly Z reports to email to the Rail reports address. We will send you that address when we set up your bar: <a className="inline-flex min-h-11 items-center break-all underline" href={`mailto:${LEGAL_CONTACT_EMAIL}`}>{LEGAL_CONTACT_EMAIL}</a></li>
           <li>Rail checks for new reports regularly and adds them for you</li>
           <li>New report emails are parsed by AI and inserted into your Dashboard &amp; Payroll automatically</li>
           <li>Each email is processed exactly once, so duplicates are skipped</li>

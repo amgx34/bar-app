@@ -27,7 +27,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
       <div className="relative z-10 w-full flex flex-col items-center gap-6">
         <h1 className="sr-only">Create your Rail account</h1>
         <p aria-hidden="true" className="font-heading text-sidebar-foreground/60 text-xs font-bold tracking-[0.3em] uppercase select-none">Rail</p>
-        {SIGNUP_OPEN ? <SignupForm fromDemo={carry} /> : <SignupClosed />}
+        {SIGNUP_OPEN ? <SignupForm fromDemo={carry} /> : <SignupClosed fromDemo={carry} />}
         <Link href="/" className="flex min-h-11 items-center gap-1.5 text-xs text-sidebar-foreground/60 hover:text-sidebar-foreground transition-colors duration-200">
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
           Back to home

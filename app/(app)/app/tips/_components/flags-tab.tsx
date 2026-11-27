@@ -72,7 +72,7 @@ export default function FlagsTab({ serverStats, populationMean, populationStdDev
       {/* Flagged banner */}
       {flagged.length > 0 ? (
         <div className="flex items-center gap-3 rounded-lg border border-yellow-500/40 bg-yellow-500/10 p-4">
-          <AlertTriangle className="h-5 w-5 text-yellow-500 flex-shrink-0" />
+          <AlertTriangle className="h-5 w-5 text-yellow-800 dark:text-yellow-400 flex-shrink-0" />
           <p className="text-sm font-medium text-accent-text">
             {flagged.length} bartender{flagged.length > 1 ? 's' : ''} flagged:{' '}
             {flagged.map((s) => s.name).join(', ')}
@@ -80,7 +80,7 @@ export default function FlagsTab({ serverStats, populationMean, populationStdDev
         </div>
       ) : (
         <div className="flex items-center gap-3 rounded-lg border border-green-500/30 bg-green-500/10 p-4">
-          <ShieldCheck className="h-5 w-5 text-green-500 flex-shrink-0" />
+          <ShieldCheck className="h-5 w-5 text-green-800 dark:text-green-400 flex-shrink-0" />
           <p className="text-sm font-medium text-green-700 dark:text-green-300">
             No bartenders flagged. All tip percentages within normal range
           </p>
@@ -124,7 +124,7 @@ export default function FlagsTab({ serverStats, populationMean, populationStdDev
                   {pct(s.avgTipPct)}
                 </td>
                 <td className={`px-4 py-3 text-right tabular-nums text-xs ${
-                  s.avgTipPct > populationMean ? 'text-yellow-500' : 'text-muted-foreground'
+                  s.avgTipPct > populationMean ? 'text-yellow-800 dark:text-yellow-400' : 'text-muted-foreground'
                 }`}>
                   {diffLabel(s.avgTipPct, populationMean)}
                 </td>
@@ -135,7 +135,7 @@ export default function FlagsTab({ serverStats, populationMean, populationStdDev
                       Flagged
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-green-500/10 px-2.5 py-0.5 text-xs font-medium text-green-500">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-green-500/10 px-2.5 py-0.5 text-xs font-medium text-green-800 dark:text-green-400">
                       <ShieldCheck className="h-3 w-3" />
                       Normal
                     </span>

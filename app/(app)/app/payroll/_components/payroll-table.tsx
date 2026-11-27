@@ -252,7 +252,7 @@ export default function PayrollTable({
                   </div>
                   <div className="flex justify-between">
                     <dt className="text-muted-foreground">OT hrs</dt>
-                    <dd className={`tabular-nums ${entry.overtimeHours > 0 ? 'font-medium text-amber-600 dark:text-amber-300' : 'text-muted-foreground'}`}>
+                    <dd className={`tabular-nums ${entry.overtimeHours > 0 ? 'font-medium text-amber-700 dark:text-amber-300' : 'text-muted-foreground'}`}>
                       {entry.overtimeHours.toFixed(2)}
                     </dd>
                   </div>
@@ -262,7 +262,7 @@ export default function PayrollTable({
                   </div>
                   <div className="flex justify-between">
                     <dt className="text-muted-foreground">OT pay</dt>
-                    <dd className={`tabular-nums ${entry.overtimePay > 0 ? 'text-amber-600 dark:text-amber-300' : 'text-muted-foreground'}`}>
+                    <dd className={`tabular-nums ${entry.overtimePay > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-muted-foreground'}`}>
                       {fmt(entry.overtimePay)}
                     </dd>
                   </div>
@@ -347,7 +347,7 @@ export default function PayrollTable({
             </div>
             <div className="flex justify-between">
               <dt className="text-muted-foreground">OT pay</dt>
-              <dd className="tabular-nums text-amber-600 dark:text-amber-300">{fmt(totals.overtimePay)}</dd>
+              <dd className="tabular-nums text-amber-700 dark:text-amber-300">{fmt(totals.overtimePay)}</dd>
             </div>
           </dl>
         </div>
@@ -432,7 +432,7 @@ export default function PayrollTable({
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
                     {entry.overtimeHours > 0 ? (
-                      <span className="font-medium text-amber-600 dark:text-amber-300">
+                      <span className="font-medium text-amber-700 dark:text-amber-300">
                         {entry.overtimeHours.toFixed(2)}
                       </span>
                     ) : (
@@ -448,7 +448,7 @@ export default function PayrollTable({
                   <TableCell className="text-right tabular-nums">{fmt(entry.regularPay)}</TableCell>
                   <TableCell className="text-right tabular-nums">
                     {entry.overtimePay > 0 ? (
-                      <span className="text-amber-600 dark:text-amber-300">
+                      <span className="text-amber-700 dark:text-amber-300">
                         {fmt(entry.overtimePay)}
                       </span>
                     ) : (
@@ -528,7 +528,7 @@ export default function PayrollTable({
                 <TableCell className="text-right tabular-nums text-sm">
                   {group.subtotal.regularHours.toFixed(2)}
                 </TableCell>
-                <TableCell className="text-right tabular-nums text-sm text-amber-600 dark:text-amber-300">
+                <TableCell className="text-right tabular-nums text-sm text-amber-700 dark:text-amber-300">
                   {group.subtotal.overtimeHours.toFixed(2)}
                 </TableCell>
                 <TableCell className="text-right tabular-nums text-sm font-medium">
@@ -538,7 +538,7 @@ export default function PayrollTable({
                 <TableCell className="text-right tabular-nums text-sm">
                   {fmt(group.subtotal.regularPay)}
                 </TableCell>
-                <TableCell className="text-right tabular-nums text-sm text-amber-600 dark:text-amber-300">
+                <TableCell className="text-right tabular-nums text-sm text-amber-700 dark:text-amber-300">
                   {fmt(group.subtotal.overtimePay)}
                 </TableCell>
                 <TableCell className="text-right tabular-nums text-sm text-cyan-700 dark:text-cyan-300">
@@ -573,13 +573,13 @@ export default function PayrollTable({
             <TableCell className="text-right tabular-nums">
               {entries.reduce((s, e) => s + e.regularHours, 0).toFixed(2)}
             </TableCell>
-            <TableCell className="text-right tabular-nums text-amber-600 dark:text-amber-300">
+            <TableCell className="text-right tabular-nums text-amber-700 dark:text-amber-300">
               {entries.reduce((s, e) => s + e.overtimeHours, 0).toFixed(2)}
             </TableCell>
             <TableCell className="text-right tabular-nums">{totals.totalHours.toFixed(2)}</TableCell>
             <TableCell />
             <TableCell className="text-right tabular-nums">{fmt(totals.regularPay)}</TableCell>
-            <TableCell className="text-right tabular-nums text-amber-600 dark:text-amber-300">
+            <TableCell className="text-right tabular-nums text-amber-700 dark:text-amber-300">
               {fmt(totals.overtimePay)}
             </TableCell>
             <TableCell className="text-right tabular-nums text-cyan-700 dark:text-cyan-300">

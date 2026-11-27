@@ -248,7 +248,7 @@ export function CashTipsButton({
             ? <>Cash tips <span className="tabular-nums font-semibold">{money(current.cashTips)}</span></>
             : (canEdit ? 'Log cash tips' : 'No cash tips logged')}
         {logged && current?.cashTipsCounted && (
-          <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden />
+          <Check className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" aria-hidden />
         )}
       </button>
 

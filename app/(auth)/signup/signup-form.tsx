@@ -91,13 +91,15 @@ export function SignupForm({ fromDemo = false }: { fromDemo?: boolean }) {
   );
 }
 
-export function SignupClosed() {
+export function SignupClosed({ fromDemo = false }: { fromDemo?: boolean }) {
   return (
     <Card className="w-full max-w-sm bg-white/10 backdrop-blur-xl border-white/15 shadow-2xl">
       <CardHeader>
         <CardTitle className="text-white">Rail is invite only right now</CardTitle>
         <CardDescription className="text-white/60">
-          We set up each bar by hand. Request access and we will get you started.
+          {fromDemo
+            ? 'Sign-up is closed for now, so you cannot turn the sample bar into your own yet. Request access and we will set up your bar with you.'
+            : 'We set up each bar by hand. Request access and we will get you started.'}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">

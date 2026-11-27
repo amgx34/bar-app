@@ -356,7 +356,7 @@ export default function EmployeeSetupDialog({
                       </SelectContent>
                     </Select>
                   </div>
-                  <label className="flex items-center gap-2 text-sm">
+                  <label className="flex min-h-11 items-center gap-2 text-sm">
                     <input
                       type="checkbox"
                       checked={tax.multipleJobs}
@@ -384,7 +384,7 @@ export default function EmployeeSetupDialog({
                       </div>
                     ))}
                   </div>
-                  <label className="flex items-center gap-2 text-sm">
+                  <label className="flex min-h-11 items-center gap-2 text-sm">
                     <input
                       type="checkbox"
                       checked={tax.exempt}

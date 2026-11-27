@@ -12,7 +12,7 @@ export default function NotFound() {
   return (
     <main className="min-h-dvh bg-slate-50 text-slate-900 flex items-center justify-center px-6">
       <div className="max-w-md text-center">
-        <p className="text-sm font-semibold tracking-widest uppercase text-teal-600">
+        <p className="text-sm font-semibold tracking-widest uppercase text-teal-700">
           404
         </p>
 
@@ -28,7 +28,7 @@ export default function NotFound() {
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
           <Link
             href="/"
-            className="inline-flex items-center justify-center h-11 px-6 rounded-xl bg-teal-500 hover:bg-teal-400 text-white font-semibold transition-colors w-full sm:w-auto"
+            className="inline-flex items-center justify-center h-11 px-6 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold transition-colors w-full sm:w-auto"
           >
             Back to home
           </Link>

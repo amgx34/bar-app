@@ -239,7 +239,7 @@ export default async function SalesPage({
                           <td className="py-2.5 pr-3 font-medium whitespace-normal">
                             {c.category}
                             {c.itemsMissingCost > 0 && (
-                              <span className="block text-xs font-normal text-amber-600 dark:text-amber-400">
+                              <span className="block text-xs font-normal text-amber-700 dark:text-amber-400">
                                 {c.itemsMissingCost}/{c.itemCount} uncosted
                               </span>
                             )}
@@ -290,7 +290,7 @@ export default async function SalesPage({
                     href={itemSortHref(k)}
                     aria-current={itemSort === k ? 'page' : undefined}
                     className={cn(
-                      'flex min-h-9 items-center rounded-md border px-3 text-xs font-medium transition-colors',
+                      'flex min-h-11 items-center rounded-md border px-3 text-xs font-medium transition-colors',
                       itemSort === k
                         ? 'border-primary bg-primary text-primary-foreground'
                         : 'border-border text-muted-foreground hover:text-foreground',
@@ -394,7 +394,7 @@ export default async function SalesPage({
                       </div>
                       <span className="text-xs sm:shrink-0 sm:text-right">
                         {s.neverSold ? (
-                          <span className="font-medium text-amber-600 dark:text-amber-400">Never sold</span>
+                          <span className="font-medium text-amber-700 dark:text-amber-400">Never sold</span>
                         ) : (
                           <span className="tabular-nums text-muted-foreground">
                             {Math.round(s.unitsSold).toLocaleString()} sold

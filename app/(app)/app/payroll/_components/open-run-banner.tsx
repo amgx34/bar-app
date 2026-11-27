@@ -26,7 +26,7 @@ const TONES = {
   waiting: {
     Icon: Clock,
     wrap: 'border-amber-500/40 bg-amber-500/5',
-    dot:  'text-amber-600 dark:text-amber-400',
+    dot:  'text-amber-700 dark:text-amber-400',
   },
   returned: {
     Icon: Undo2,

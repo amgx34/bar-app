@@ -145,7 +145,7 @@ export function DealsPanel({ data }: { data: DealsAnalytics }) {
             {summary.needsAttention.length > 0 && (
               <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-4">
                 <p className="flex items-center gap-2 font-heading text-sm font-semibold">
-                  <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-300" aria-hidden />
+                  <AlertTriangle className="h-4 w-4 text-amber-700 dark:text-amber-300" aria-hidden />
                   {summary.needsAttention.length}{' '}
                   {summary.needsAttention.length === 1 ? 'deal needs' : 'deals need'} a look
                 </p>

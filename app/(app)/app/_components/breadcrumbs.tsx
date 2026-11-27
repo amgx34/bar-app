@@ -40,7 +40,7 @@ export function Breadcrumbs() {
                 // Padding grows the hit area, the margin gives the space back.
                 <Link
                   href={crumb.href}
-                  className="-my-2 inline-flex min-h-9 items-center py-2 transition-colors hover:text-foreground"
+                  className="-my-3 inline-flex min-h-11 min-w-11 items-center py-2 transition-colors hover:text-foreground"
                 >
                   {crumb.breadcrumb ?? crumb.label}
                 </Link>

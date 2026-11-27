@@ -35,7 +35,7 @@ export function AppHeader({ email, posProvider, orgName, orgSlug, org, membershi
     <header className="sticky top-0 z-nav flex h-14 items-center border-b border-border/60 bg-card/95 backdrop-blur-sm px-2 sm:px-6 gap-1 sm:gap-3">
       <SidebarTrigger className="shrink-0" />
 
-      <span className="font-bold text-base sm:text-lg tracking-[0.2em] text-primary uppercase select-none">
+      <span className="hidden sm:inline font-bold text-base sm:text-lg tracking-[0.2em] text-primary uppercase select-none">
         Rail
       </span>
 
@@ -45,7 +45,7 @@ export function AppHeader({ email, posProvider, orgName, orgSlug, org, membershi
       {orgName && (memberships.length > 1 ? (
         <OrgSwitcher currentOrg={org} allMemberships={memberships} />
       ) : (
-        <span className="text-sm text-muted-foreground truncate max-w-[8rem] sm:max-w-[14rem]">
+        <span className="min-w-0 text-sm text-muted-foreground truncate sm:max-w-[14rem]">
           {orgName}
         </span>
       ))}
@@ -57,7 +57,7 @@ export function AppHeader({ email, posProvider, orgName, orgSlug, org, membershi
           never depends on a `title` tooltip (unavailable on touch, unreliably
           announced) or on colour alone. The dot is decorative reinforcement. */}
       {hasPOS && (
-        <p className="flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-2 sm:px-2.5 py-1 text-xs font-medium text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
+        <p className="hidden sm:flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-2 sm:px-2.5 py-1 text-xs font-medium text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
           <Wifi className="h-3.5 w-3.5 shrink-0" aria-hidden />
           <span className="sr-only">POS connected: </span>
           {POS_LABELS[posProvider!] ?? posProvider}

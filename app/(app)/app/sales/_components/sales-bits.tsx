@@ -22,8 +22,8 @@ export function Stat({
       <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
       <p className={cn(
         'mt-1 text-2xl font-bold tabular-nums',
-        tone === 'good' && 'text-emerald-600 dark:text-emerald-400',
-        tone === 'warn' && 'text-amber-600 dark:text-amber-400',
+        tone === 'good' && 'text-emerald-700 dark:text-emerald-400',
+        tone === 'warn' && 'text-amber-700 dark:text-amber-400',
       )}>
         {value}
       </p>
@@ -76,7 +76,7 @@ export function CostCoverageNotice({
 
   return (
     <div className="flex gap-2 rounded-lg border border-amber-500/40 bg-amber-50/60 p-3 text-sm dark:bg-amber-950/20">
-      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden />
+      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" aria-hidden />
       <p className="text-muted-foreground">
         <span className="font-medium text-foreground">
           {itemsMissingCost} item{itemsMissingCost === 1 ? '' : 's'} have no cost price

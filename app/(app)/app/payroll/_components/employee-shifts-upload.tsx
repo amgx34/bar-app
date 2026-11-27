@@ -19,7 +19,7 @@ type State = 'idle' | 'parsing' | 'preview' | 'saving';
 const FORMAT_BADGE: Record<DetectedFormat, { icon: React.ElementType; label: string; className: string }> = {
   'text-report': { icon: FileText,        label: 'Text Report', className: 'bg-primary/15 text-primary' },
   csv:           { icon: FileSpreadsheet, label: 'CSV',         className: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' },
-  ai:            { icon: Sparkles,        label: 'AI Parsed',   className: 'bg-violet-500/20 text-violet-300' },
+  ai:            { icon: Sparkles,        label: 'AI Parsed',   className: 'bg-violet-500/20 text-violet-700 dark:text-violet-300' },
 };
 
 export default function EmployeeShiftsUpload() {
@@ -177,7 +177,7 @@ export default function EmployeeShiftsUpload() {
             <div className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2.5">
               <CheckCircle className="h-4 w-4 text-emerald-700 dark:text-emerald-300 shrink-0" />
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-emerald-300">
+                <p className="text-sm font-medium text-emerald-700 dark:text-emerald-300">
                   {summary.shifts} shift{summary.shifts !== 1 ? 's' : ''}, {summary.employees} employees
                 </p>
                 <p className="text-xs text-emerald-700 dark:text-emerald-300/80">

@@ -108,7 +108,7 @@ export function InventoryTab({ role, settings }: Props) {
         </div>
         <div className="grid gap-2 sm:grid-cols-2">
           {ALL_BOTTLE_SIZES.map(({ ml, label }) => (
-            <label key={ml} className={`flex items-center gap-3 rounded-lg border px-4 py-2.5 cursor-pointer transition-colors ${
+            <label key={ml} className={`flex min-h-11 items-center gap-3 rounded-lg border px-4 py-2.5 cursor-pointer transition-colors ${
               sizes.includes(ml) ? 'border-primary/40 bg-primary/5' : 'border-border hover:border-primary/20'
             } ${!canEdit ? 'cursor-not-allowed opacity-60' : ''}`}>
               <input type="checkbox" checked={sizes.includes(ml)} onChange={() => canEdit && toggleSize(ml)} className="rounded" />
@@ -130,10 +130,10 @@ export function InventoryTab({ role, settings }: Props) {
               Show reorder prompts on the dashboard when stock falls below par for items with a linked rep
             </p>
           </div>
-          <label className="relative inline-flex items-center cursor-pointer ml-4 shrink-0">
-            <input type="checkbox" className="sr-only peer" disabled={!canEdit}
+          <label className="relative inline-flex min-h-11 min-w-11 items-center justify-center cursor-pointer ml-4 shrink-0">
+            <input type="checkbox" aria-label="Auto-order suggestions" className="sr-only peer" disabled={!canEdit}
               checked={autoOrder} onChange={(e) => setAutoOrder(e.target.checked)} />
-            <div className="w-9 h-5 bg-muted rounded-full peer peer-checked:bg-primary transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4" />
+            <div className="relative w-9 h-5 bg-muted rounded-full peer peer-checked:bg-primary transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4" />
           </label>
         </div>
       </div>

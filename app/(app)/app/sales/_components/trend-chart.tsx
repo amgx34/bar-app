@@ -38,7 +38,7 @@ export function TrendChart({ data }: { data: TrendPoint[] }) {
             contentStyle={tooltipStyle}
             formatter={(v, n) => [fmtDollar(Number(v) || 0), String(n)]}
           />
-          <Legend wrapperStyle={{ fontSize: 12 }} />
+          <Legend wrapperStyle={{ fontSize: 12 }} formatter={(v) => <span style={{ color: 'var(--foreground)' }}>{v}</span>} />
           <Line type="monotone" dataKey="revenue" name="Revenue" stroke="var(--primary)"
             strokeWidth={2} dot={false} />
           <Line type="monotone" dataKey="margin" name="Margin" stroke="var(--chart-2, #10b981)"

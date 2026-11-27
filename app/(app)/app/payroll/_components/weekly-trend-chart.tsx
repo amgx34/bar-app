@@ -50,7 +50,7 @@ export default function WeeklyTrendChart({ data }: Props) {
             name,
           ]}
         />
-        <Legend iconType="square" wrapperStyle={{ fontSize: 12 }} />
+        <Legend iconType="square" wrapperStyle={{ fontSize: 12 }} formatter={(v) => <span style={{ color: 'var(--foreground)' }}>{v}</span>} />
         <Bar dataKey="sales" name="Sales" fill="#10b981" radius={[3, 3, 0, 0]} maxBarSize={40} />
         <Bar dataKey="tips" name="Tips" fill="#22d3ee" radius={[3, 3, 0, 0]} maxBarSize={40} />
       </ComposedChart>

@@ -45,7 +45,7 @@ function StaleDiff({ diff, approved }: { diff: RunDiff; approved?: boolean }) {
 
       <p className="text-xs font-semibold tabular-nums border-t border-amber-300/60 dark:border-amber-800/60 pt-2">
         Total {money(diff.payBefore)} → {money(diff.payAfter)}
-        <span className={cn('ml-2', diff.payDelta >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600')}>
+        <span className={cn('ml-2', diff.payDelta >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700')}>
           ({diff.payDelta >= 0 ? '+' : ''}{money(diff.payDelta)})
         </span>
       </p>
