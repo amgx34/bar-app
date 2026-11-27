@@ -17,7 +17,17 @@ const NO_EM_DASH = [
   'app/(app)/setup', 'app/(app)/app/settings/_components/pos-panel.tsx', 'app/(auth)/join',
 ];
 
+// Everything a sample-bar visitor can reach, including the strings lib/ builds for those screens.
+const SAMPLE_BAR = [
+  'app/(app)', 'app/(auth)', 'app/not-found.tsx', 'components', 'lib/demo', 'lib/pos', 'lib/payroll',
+  'lib/notifications', 'lib/inventory', 'lib/books', 'lib/direct-deposit', 'lib/uploads.ts',
+];
+
 describe('owner-facing copy', () => {
+  it('has no em dashes on any sample bar screen', () => {
+    const hits = SAMPLE_BAR.flatMap(sources).filter((f) => /—|&mdash;|\\u2014/.test(code(f)));
+    expect(hits).toEqual([]);
+  });
   it('has no em dashes on the named screens', () => {
     const hits = NO_EM_DASH.flatMap(sources).filter((f) => /—|&mdash;|\\u2014/.test(code(f)));
     expect(hits).toEqual([]);

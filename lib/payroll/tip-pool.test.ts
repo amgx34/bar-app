@@ -73,7 +73,7 @@ describe('tipExclusionReason', () => {
     expect(tipExclusionReason({ role: 'bartender', tipMode: 'individual' }))
       .toBe('Keeps their own tips');
     expect(tipExclusionReason({ role: 'manager', tipMode: 'pool' }))
-      .toBe('Manager — not in the tip pool');
+      .toBe('Manager: not in the tip pool');
   });
 
   it('always returns something for an excluded person', () => {
