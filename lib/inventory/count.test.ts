@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { planCount, type CountRow } from './count';
+import { planCount, MATCH, draftNumber, isBadEntry, type CountRow } from './count';
 
 const A = '00000000-0000-0000-0000-00000000000a';
 const B = '00000000-0000-0000-0000-00000000000b';
@@ -60,5 +60,24 @@ describe('planCount', () => {
     // POS depleted 10 -> 7 after the person tapped Matches on 10.
     const p = planCount([{ ...row(A, 7, 10), matches: true }], mine);
     expect(p).toMatchObject({ ok: true, adjustments: [], unchanged: 1, skipped: 0 });
+  });
+});
+
+describe('count draft entries', () => {
+  it('a Matches tap is a valid entry, so it never blocks saving the count', () => {
+    expect(isBadEntry(MATCH)).toBe(false);
+    expect(draftNumber(MATCH, 7)).toBe(7);
+  });
+  it('an empty or missing box is not counted, and not an error', () => {
+    for (const s of [undefined, '', '  ']) {
+      expect(draftNumber(s, 7)).toBeNull();
+      expect(isBadEntry(s)).toBe(false);
+    }
+  });
+  it('refuses text and negatives, accepts zero and a comma decimal', () => {
+    expect(isBadEntry('abc')).toBe(true);
+    expect(isBadEntry('-1')).toBe(true);
+    expect(isBadEntry('0')).toBe(false);
+    expect(draftNumber('2,5', 7)).toBe(2.5);
   });
 });

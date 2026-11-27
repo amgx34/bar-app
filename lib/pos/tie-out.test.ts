@@ -64,3 +64,27 @@ describe('tieOut when cash tips were never entered', () => {
     expect(r.reason).toBe('no-cash-split');
   });
 });
+
+describe('tieOut on a night with no report', () => {
+  const empty = { cashSales: null, cardSales: null, cashTips: 0, cashTipsCounted: false, ccTips: 0, countedCash: null };
+
+  it('says there is no report, not that the POS left out the split', () => {
+    expect(tieOut({ ...empty, hasZReport: false, totalSales: 0 }).reason).toBe('no-report');
+  });
+
+  it('treats a row holding only hand-entered cash tips as no report', () => {
+    const r = tieOut({ ...empty, cashTips: 40, cashTipsCounted: true, hasZReport: true, totalSales: 0 });
+    expect(r.reason).toBe('no-report');
+    expect(r.tipsOwed).toBe(40);
+  });
+
+  it('does not state a tips-owed figure when nothing is known', () => {
+    expect(tieOut({ ...empty, hasZReport: false, totalSales: 0 }).tipsKnown).toBe(false);
+    expect(tieOut({ ...empty, cashTips: 40, hasZReport: true, totalSales: 0 }).tipsKnown).toBe(true);
+    expect(tieOut({ ...base, hasZReport: true, totalSales: 3000, ccTips: 0, cashTips: 0 }).tipsKnown).toBe(true);
+  });
+
+  it('a real night with sales and no split is still no-cash-split', () => {
+    expect(tieOut({ ...empty, hasZReport: true, totalSales: 900 }).reason).toBe('no-cash-split');
+  });
+});
