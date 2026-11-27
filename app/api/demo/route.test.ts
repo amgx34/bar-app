@@ -3,8 +3,9 @@ import { NextRequest } from 'next/server';
 
 const m = vi.hoisted(() => ({
   createClient: vi.fn(), createAdminClient: vi.fn(), checkRateLimit: vi.fn(),
-  getUser: vi.fn(), signIn: vi.fn(),
+  getUser: vi.fn(), signIn: vi.fn(), reset: vi.fn(),
 }));
+vi.mock('@/lib/demo/demo-user', () => ({ resetDemoUser: m.reset }));
 vi.mock('server-only', () => ({}));
 vi.mock('botid/server', () => ({ checkBotId: vi.fn(async () => ({ isBot: false })) }));
 vi.mock('@/lib/supabase/server', () => ({ createClient: m.createClient }));
@@ -64,5 +65,43 @@ describe('POST /api/demo enters the shared sample bar', () => {
   it('allows a whole classroom behind one address', async () => {
     const { RATE_LIMITS } = await import('@/lib/rate-limit');
     expect(RATE_LIMITS.demoCreate.limit).toBeGreaterThanOrEqual(120);
+  });
+});
+
+describe('POST /api/demo heals the shared visitor', () => {
+  const bad = { error: { code: 'invalid_credentials', message: 'Invalid login credentials' } };
+
+  it('resets the password and retries once when someone changed it or the address', async () => {
+    m.signIn.mockResolvedValueOnce(bad);
+    m.reset.mockResolvedValue(true);
+    const { POST } = await import('./route');
+    expect((await POST(post())).status).toBe(200);
+    expect(m.reset).toHaveBeenCalledTimes(1);
+    expect(m.reset.mock.calls[0][1]).toBe(process.env.DEMO_USER_PASSWORD);
+    expect(m.signIn).toHaveBeenCalledTimes(2);
+  });
+
+  it('retries only once', async () => {
+    m.signIn.mockResolvedValue(bad);
+    m.reset.mockResolvedValue(true);
+    const { POST } = await import('./route');
+    expect((await POST(post())).status).toBe(503);
+    expect(m.signIn).toHaveBeenCalledTimes(2);
+    expect(m.reset).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not retry when there is no demo user to reset', async () => {
+    m.signIn.mockResolvedValue(bad);
+    m.reset.mockResolvedValue(false);
+    const { POST } = await import('./route');
+    expect((await POST(post())).status).toBe(503);
+    expect(m.signIn).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves the password alone for any other sign-in failure', async () => {
+    m.signIn.mockResolvedValue({ error: { code: 'over_request_rate_limit', message: 'Request rate limit reached' } });
+    const { POST } = await import('./route');
+    expect((await POST(post())).status).toBe(503);
+    expect(m.reset).not.toHaveBeenCalled();
   });
 });
