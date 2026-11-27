@@ -343,7 +343,7 @@ describe('leaving Tonight', () => {
   });
 
   it('a sample bar opens Sales on last night; a real bar still opens on Tonight', () => {
-    expect(sampleSalesLanding(true, {}, '2026-11-27')).toBe('/app/sales?view=day&start=2026-11-26&end=2026-11-26');
+    expect(sampleSalesLanding(true, {}, '2026-11-27')).toEqual({ start: '2026-11-26', end: '2026-11-26' });
     expect(sampleSalesLanding(false, {}, '2026-11-27')).toBeNull();
     expect(sampleSalesLanding(true, { view: 'tonight' }, '2026-11-27')).toBeNull();
     expect(sampleSalesLanding(true, { start: '2026-11-20' }, '2026-11-27')).toBeNull();
