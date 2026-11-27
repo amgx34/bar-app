@@ -15,7 +15,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { assessSyncHealth, describeAge, type PosConfigShape } from '@/lib/pos/sync-health';
+import { assessSyncHealth, describeAge, isConnected as hasPosLogin, type PosConfigShape } from '@/lib/pos/sync-health';
 import { LEGAL_CONTACT_EMAIL } from '@/lib/legal';
 import { friendlySyncError } from '@/lib/pos/sync-errors';
 import {
@@ -272,6 +272,8 @@ export function POSPanel({ role, posProvider, posConfig, cloverAuthUrl, flashCon
   // The login lives in the encrypted store. Toast reports its own zone and closeout hour at connect.
   const isToastConnected  = provider === 'toast'  && !!posConfig.restaurant_guid && !!posConfig.timezone && !posConfig.needs_reauth;
   const isConnected       = isCloverConnected || isToastConnected;
+  // 2Touch has no sign-in step here: it is connected once its pairing code exists.
+  const showsConnected    = isConnected || (provider === '2touch' && hasPosLogin('2touch', posConfig as PosConfigShape));
 
   useEffect(() => {
     if (flashConnected) toast.success('Clover connected successfully!');
@@ -368,14 +370,14 @@ export function POSPanel({ role, posProvider, posConfig, cloverAuthUrl, flashCon
                   <div className="flex-1">
                     <p className="font-semibold text-sm">{meta.name}</p>
                     <p className="text-xs text-muted-foreground flex items-center gap-1.5 mt-0.5">
-                      {isConnected ? (
+                      {showsConnected ? (
                         <><CheckCircle className="h-3.5 w-3.5 text-emerald-500" /> Connected &amp; ready to sync</>
                       ) : (
                         <><AlertTriangle className="h-3.5 w-3.5 text-amber-700 dark:text-amber-300" /> Selected, authorization required</>
                       )}
                     </p>
                   </div>
-                  {isConnected && (
+                  {showsConnected && (
                     <Badge variant="outline" className="text-emerald-800 dark:text-emerald-300 border-emerald-500/30 bg-emerald-500/10">
                       Active
                     </Badge>

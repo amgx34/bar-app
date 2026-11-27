@@ -15,6 +15,7 @@ import { BottomNav } from '@/app/(app)/app/_components/bottom-nav';
 import { RouteFocus } from '@/app/(app)/app/_components/route-focus';
 import { getOrgAccess, getOrgBilling } from '@/lib/billing/store';
 import type { PosConfigShape } from '@/lib/pos/sync-health';
+import { demoDisplayEmail } from '@/lib/demo/write-guard';
 import { DemoBanner } from '@/app/(app)/app/_components/demo-banner';
 import { isDemoOrg } from '@/lib/billing/store';
 import { Breadcrumbs } from '@/app/(app)/app/_components/breadcrumbs';
@@ -73,7 +74,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <SidebarInset>
           {isDemoOrg(org.slug) && <DemoBanner />}
           <AppHeader
-            email={user?.email ?? ''}
+            email={demoDisplayEmail(user?.email ?? '')}
             posProvider={org.pos_provider}
             orgName={org.name}
             orgSlug={org.slug}

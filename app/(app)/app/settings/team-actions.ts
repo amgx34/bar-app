@@ -5,6 +5,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentOrg } from '@/lib/org';
 import { canManagePayroll, type Role } from '@/lib/permissions';
+import { demoDisplayEmail } from '@/lib/demo/write-guard';
 
 export type TeamMember = {
   user_id:   string;
@@ -84,7 +85,7 @@ export async function listTeamMembers(): Promise<{
       const { data: u } = await admin.auth.admin.getUserById(row.user_id);
       return {
         user_id:   row.user_id,
-        email:     u?.user?.email ?? '(unknown)',
+        email:     demoDisplayEmail(u?.user?.email ?? '(unknown)'),
         role:      row.role as Role,
         joined_at: row.created_at ?? null,
         is_self:   row.user_id === user?.id,

@@ -6,12 +6,14 @@ import { getCurrentOrg, getAuthUser } from '@/lib/org';
 import { canSubmitPayroll, canApprovePayroll } from '@/lib/permissions';
 import {
   diffPayrollRun,
-  type RunDiff, type SnapshotEntry, type ShiftNight, type TipNight,
+  type RunDiff, type SnapshotEntry,
 } from '@/lib/payroll/run-diff';
+import { freezeEntries } from '@/lib/payroll/freeze-run';
 import { canSeeOpenRun, type OpenRun } from '@/lib/payroll/open-run';
+import { demoDisplayEmail } from '@/lib/demo/write-guard';
 import { dispatch } from '@/lib/notifications/deliver';
 import { computeRunWithholding } from './run-withholding';
-import { snapshotWithholding, type RunWithholding } from '@/lib/payroll/tax/run';
+import { type RunWithholding } from '@/lib/payroll/tax/run';
 import { computePayroll, type PayrollEntry } from './actions';
 
 /**
@@ -95,72 +97,7 @@ async function freezeRun(
       )
     : { kind: 'off' };
 
-  const [{ data: shiftRows }, { data: tipDays }] = await Promise.all([
-    supabase
-      .from('employee_shifts')
-      .select('employee_id, shift_date, regular_hours, overtime_hours, is_opener')
-      .eq('organization_id', orgId)
-      .gte('shift_date', periodStart)
-      .lte('shift_date', periodEnd),
-    supabase
-      .from('z_report_days')
-      .select('report_date, cash_tips, cc_tips')
-      .eq('organization_id', orgId)
-      .gte('report_date', periodStart)
-      .lte('report_date', periodEnd),
-  ]);
-
-  const shiftsByEmployee = new Map<string, ShiftNight[]>();
-  for (const r of shiftRows ?? []) {
-    const list = shiftsByEmployee.get(r.employee_id as string) ?? [];
-    list.push({
-      date:     r.shift_date as string,
-      hours:    (Number(r.regular_hours) || 0) + (Number(r.overtime_hours) || 0),
-      isOpener: Boolean(r.is_opener),
-    });
-    shiftsByEmployee.set(r.employee_id as string, list);
-  }
-  for (const list of shiftsByEmployee.values()) {
-    list.sort((a, b) => a.date.localeCompare(b.date));
-  }
-
-  // A NULL tip column is nothing here rather than a reason to drop the night —
-  // the same reading as lib/pos/tip-rate.ts.
-  const poolByDate = new Map<string, number>(
-    (tipDays ?? []).map((d) => [
-      d.report_date as string,
-      (Number(d.cash_tips) || 0) + (Number(d.cc_tips) || 0),
-    ]),
-  );
-
-  return entries.map((e) => {
-    const shifts = shiftsByEmployee.get(e.employeeId) ?? [];
-    return {
-      employeeId:        e.employeeId,
-      employeeName:      e.employeeName,
-      totalHours:        e.totalHours,
-      totalCompensation: e.totalCompensation,
-      breakdown: {
-        role:                e.role,
-        regularHours:        e.regularHours,
-        overtimeHours:       e.overtimeHours,
-        hourlyRate:          e.hourlyRate,
-        regularPay:          e.regularPay,
-        overtimePay:         e.overtimePay,
-        tipAmount:           e.tipAmount,
-        tipsPerHour:         e.tipsPerHour,
-        effectiveHourlyRate: e.effectiveHourlyRate,
-        payType:             e.payType,
-      },
-      shifts,
-      // Only the nights this person actually worked. The pool on a night they
-      // were not in the building is not context, it is the bar's takings.
-      tipContext: shifts
-        .filter((s) => poolByDate.has(s.date))
-        .map((s) => ({ date: s.date, poolTotal: poolByDate.get(s.date) as number } as TipNight)),
-      ...snapshotWithholding(withholding, e.employeeId),
-    };
-  });
+  return freezeEntries(supabase, orgId, periodStart, periodEnd, entries, withholding);
 }
 
 export async function getPayrollRun(
@@ -267,7 +204,7 @@ export async function getApproverName(userId: string | null): Promise<string | n
   const { data } = await admin.auth.admin.getUserById(userId);
   const u = data?.user;
   const meta = (u?.user_metadata ?? {}) as { full_name?: string; name?: string };
-  return meta.full_name ?? meta.name ?? u?.email ?? null;
+  return meta.full_name ?? meta.name ?? (u?.email ? demoDisplayEmail(u.email) : null);
 }
 
 /**

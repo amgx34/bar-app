@@ -87,11 +87,13 @@ export type PosConfigShape = {
   merchant_id?: unknown;
   restaurant_guid?: unknown;
   needs_reauth?: unknown;
+  /** Set only on the permanent sample bars: nothing syncs, and nothing is wrong. */
+  sample?: unknown;
 };
 
 /** A provider with a login on file. 2Touch needs its agent token; Clover and Toast need their account id. */
 export function isConnected(provider: string | null | undefined, cfg: PosConfigShape): boolean {
-  if (provider === '2touch') return !!cfg.agent_token;
+  if (provider === '2touch') return !!cfg.agent_token || cfg.sample === true;
   if (provider === 'clover') return !!cfg.merchant_id;
   if (provider === 'toast') return !!cfg.restaurant_guid;
   return false;
@@ -190,6 +192,13 @@ export function assessSyncHealth(
   const lastSyncAt = typeof cfg.last_sync_at === 'string' ? cfg.last_sync_at : null;
   const api = isApiProvider(posProvider);
   const name = api ? API_NAMES[posProvider] : 'The POS agent';
+
+  if (cfg.sample === true) {
+    return {
+      ...base, status: 'healthy', lastSyncAt, minutesAgo: lastSyncAt ? minutesBetween(lastSyncAt, now) : null,
+      message: 'Sample connection. The figures here are sample data.',
+    };
+  }
 
   // Nothing else matters until the login works: every later sync will fail the same way.
   if (api && cfg.needs_reauth) {

@@ -24,6 +24,9 @@ import { TieOutCard } from './tie-out-card';
  * they paying (the drawer). Anything below the fold is something you go
  * looking for, not something you glance at.
  */
+export const isEmptyNight = (data: PeriodSalesData, items: ItemMargin[]) =>
+  !data.night && !data.daypart && !data.servers && items.length === 0;
+
 export function NightView({
   data,
   title,
@@ -47,6 +50,20 @@ export function NightView({
   /** Set only for owner and manager; the drawer count is not for every role. */
   tieOutDate?: string;
 }) {
+  // Nothing at all for this night: say that, rather than "$0 tips owed" or blaming the POS feed.
+  if (isEmptyNight(data, items)) {
+    return (
+      <Card>
+        <CardContent className="py-8 text-center">
+          <p className="text-sm font-medium">{live ? 'Nothing has come in for tonight yet' : 'No report for this night'}</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {live ? 'Sales show here after they sync from your POS.' : 'No sales have been recorded for this date. Use the arrows to pick another night.'}
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
+
   if (!data.capabilities.hasHourly || !data.daypart) {
     // The tie-out needs only the Z row, not hourly data, so it stays outside this gate.
     return (

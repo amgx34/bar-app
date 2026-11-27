@@ -8,7 +8,7 @@ import { canManagePayroll } from '@/lib/permissions';
 import { PeriodToggle } from '../_components/period-toggle';
 import { MissingPanel } from './_components/missing-panel';
 import { ServerTable } from './_components/server-table';
-import { NightView } from './_components/night-view';
+import { NightView, isEmptyNight } from './_components/night-view';
 import { MenuQuadrant } from './_components/menu-quadrant';
 import { TrendChart } from './_components/trend-chart';
 import { TonightClock } from './_components/tonight-clock';
@@ -422,7 +422,7 @@ export default async function SalesPage({
         </>
       )}
 
-      {data.capabilities.hasServer && data.servers ? (
+      {singleNight && isEmptyNight(data, legacy.items) ? null : data.capabilities.hasServer && data.servers ? (
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-semibold">Who was pouring</CardTitle>

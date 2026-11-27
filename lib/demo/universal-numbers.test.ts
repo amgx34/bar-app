@@ -2,7 +2,7 @@
  * The sample bars' figures, checked end to end: the real seed writes into an
  * in-memory database, then the real pay-run, Books and POS-status code reads it.
  */
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll, vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { refreshUniversalDemo } from './universal-seed.ts';
 import { addDays, localDate } from './universal.ts';
@@ -15,6 +15,9 @@ import { allocateShipmentCharges } from '../inventory/shipments';
 import { splitRevenue, salesTaxFromSettings } from '../books/sales-tax';
 import { assessSyncHealth } from '../pos/sync-health';
 import { buildChecklist } from '../onboarding/checklist';
+
+// The pay run's imports reach server-only modules; there is no client bundle here.
+vi.mock('server-only', () => ({}));
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- a test double over untyped rows
 type Row = Record<string, any>;

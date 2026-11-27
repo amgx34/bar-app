@@ -9,8 +9,11 @@
  */
 import { DEMO_PROFILES, shapeNights, type DemoProfile } from './profiles.ts';
 import {
-  CATEGORIES, REPS, EMPLOYEES_SEED, ITEMS, NIGHTS, USAGE_LOGS, type ItemSeed,
+  CATEGORIES, REPS, EMPLOYEES_SEED, ITEMS, NIGHTS, USAGE_LOGS, type ItemSeed, type NightConfig,
 } from './seed.ts';
+
+import { unitsPerSale } from '../pos/pour.ts';
+import { posItemMatchKey } from '../pos/excluded-items.ts';
 
 import { UNIVERSAL_SLUG_PREFIX } from './constants.ts';
 export { UNIVERSAL_SLUG_PREFIX };
@@ -65,9 +68,22 @@ export function assertSeedTarget(target: string | undefined, dev: string | undef
 // ── Nights ─────────────────────────────────────────────────────────────────
 
 // The weekday each base night in seed.ts stands for (its comments say Fri, Sat...).
-const BASE_DOW: Record<number, number> = { 14: 4, 13: 5, 12: 6, 11: 0, 10: 1, 8: 3, 7: 4, 6: 5, 5: 6, 4: 0, 3: 1, 1: 3 };
+const BASE_DOW: Record<number, number> = { 14: 4, 13: 5, 12: 6, 11: 0, 10: 1, 8: 3, 7: 4, 6: 5, 5: 6, 4: 0, 3: 1, 2: 2, 1: 3 };
 const HOUR_WEIGHTS = [0.03, 0.05, 0.08, 0.12, 0.17, 0.22, 0.19, 0.09, 0.05];
 const HOURS = [17, 18, 19, 20, 21, 22, 23, 0, 1];
+// The sample bars open seven nights, so there is no night without a report. Tuesday is the quiet one.
+const TUESDAY: NightConfig = {
+  offset: 2, sales: 1300, ccTips: 234,
+  servers: [{ name: 'Kayla Chen', sales: 1300, tips: 234 }],
+  shifts: [{ name: 'Kayla Chen', reg: 7, ot: 0 }, { name: 'Alex Torres', reg: 5, ot: 0 }],
+};
+
+/** A repeatable number from 0 to 1 for a string, so weeks differ but a rerun does not. */
+function jitter(key: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
+  return (h >>> 0) / 4294967295;
+}
 
 export type Night = {
   date: string; offset: number; sales: number; ccTips: number;
@@ -76,16 +92,129 @@ export type Night = {
   shifts: { name: string; reg: number; ot: number }[];
 };
 
-/** Fourteen nights ending yesterday. A date takes the base night for its weekday, so a Saturday is always busy and Tuesday always closed. */
-function baseNights(today: string) {
-  const out = [];
-  for (let offset = 14; offset >= 1; offset--) {
-    const date = addDays(today, -offset);
-    const same = NIGHTS.filter((n) => BASE_DOW[n.offset] === dow(date));
-    if (!same.length) continue;
-    out.push({ ...same[Math.floor(offset / 7) % same.length], offset, date });
+/** The first of the month two months back, to match the three months of expenses. */
+function historyStart(today: string): string {
+  const d = new Date(`${today.slice(0, 7)}-01T12:00:00Z`);
+  d.setUTCMonth(d.getUTCMonth() - 2);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Every night from historyStart to yesterday. A date takes the base night for its weekday, so Saturdays are always busy. */
+function baseNights(today: string, barKey: string) {
+  const out: (NightConfig & { date: string })[] = [];
+  const all = [...NIGHTS, TUESDAY];
+  for (let date = historyStart(today); date < today; date = addDays(date, 1)) {
+    const offset = Math.round((Date.parse(today) - Date.parse(date)) / 86_400_000);
+    const same = all.filter((n) => BASE_DOW[n.offset] === dow(date));
+    const base = same[Math.floor(offset / 7) % same.length];
+    out.push(scaleNight({ ...base, offset, date }, 0.94 + jitter(`${barKey}:${date}`) * 0.12));
   }
   return out;
+}
+
+/** Sales and card tips follow the server rows, so they stay equal after scaling. */
+function scaleNight<N extends NightConfig>(n: N, f: number): N {
+  const servers = n.servers.map((s) => ({ ...s, sales: r2(s.sales * f), tips: r2(s.tips * f) }));
+  return { ...n, servers, sales: r2(servers.reduce((a, s) => a + s.sales, 0)), ccTips: r2(servers.reduce((a, s) => a + s.tips, 0)) };
+}
+
+/** The dashboard headlines last night against the 13 before it, so a quiet weekday is lifted to about that average. */
+function liftLastNight<N extends NightConfig>(nights: N[]) {
+  const last = nights[nights.length - 1];
+  const before = nights.slice(-14, -1);
+  const avg = before.reduce((a, n) => a + n.sales, 0) / before.length;
+  return last.sales >= avg ? nights : [...nights.slice(0, -1), scaleNight(last, avg / last.sales)];
+}
+
+// ── What sold, and what was delivered ──────────────────────────────────────
+
+/** Share of a drink's price that is the drink itself. Purchases follow what is poured, so Books lands near the blend of these. */
+const COST_SHARE: Record<string, number> = { Spirits: 0.186, 'Beer & Seltzers': 0.232, Wine: 0.266 };
+const POPULARITY: Record<string, number> = {
+  "Tito's Handmade Vodka 750ml": 5, "Jack Daniel's Tennessee Whiskey": 3.5, 'Jameson Irish Whiskey 750ml': 3.5,
+  'Modelo Especial (case/24)': 5, 'House Pilsner Draft': 5, 'Lagunitas IPA Keg (1/2 bbl)': 3, 'Heineken (case/24)': 3,
+  'Corona Extra (case/24)': 3, 'Casamigos Blanco Tequila 750ml': 2, 'Don Julio Blanco Tequila 750ml': 1.5,
+};
+
+/** Container and pour in the units depletion uses, so one beer is not costed as a whole case. */
+function pourSizes(i: ItemSeed): { bottle_size_ml: number | null; pour_size_oz: number | null } {
+  if (i.category === 'Beer & Seltzers') return i.unit === 'keg' ? { bottle_size_ml: 58674, pour_size_oz: 16 } : { bottle_size_ml: 24 * 355, pour_size_oz: 12 };
+  if (i.category === 'Wine') return { bottle_size_ml: i.bottle_size_ml, pour_size_oz: 5 };
+  return { bottle_size_ml: i.bottle_size_ml, pour_size_oz: i.pour_size_oz };
+}
+const perSale = (i: ItemSeed) => unitsPerSale({ bottleSizeMl: i.bottle_size_ml, pourSizeOz: i.pour_size_oz }, { orgPourOz: 1.5 });
+const priceOf = (i: ItemSeed) => Math.max(3, Math.round(((i.cost_price ?? 0) * perSale(i) / COST_SHARE[i.category]) * 4) / 4);
+
+/** One line per drink per night. The lines add back to the night's Z total to the cent. */
+function itemSalesFor(nights: Night[], items: ItemSeed[], barKey: string) {
+  const menu = items.filter((i) => COST_SHARE[i.category] && i.cost_price);
+  return nights.flatMap((n) => {
+    const weight = menu.map((i) => (POPULARITY[i.name] ?? (i.category === 'Wine' ? 0.7 : 1.2)) * (0.75 + jitter(`${barKey}:${n.date}:${i.name}`) * 0.5));
+    const total = weight.reduce((a, b) => a + b, 0);
+    // Weights are drinks poured; the price turns them into money.
+    const drinks = n.sales / menu.reduce((a, i, k) => a + (weight[k] / total) * priceOf(i), 0);
+    const qty = menu.map((_, k) => Math.max(1, Math.round((drinks * weight[k]) / total)));
+    const net = splitByWeights(n.sales, menu.map((i, k) => qty[k] * priceOf(i)));
+    return menu.map((i, k) => ({ sale_date: n.date, item_name: i.name, category_name: i.category, qty_sold: qty[k], net_sales: net[k], units: qty[k] * perSale(i) }));
+  });
+}
+
+/** Weekly sales dollars that use up one unit of each stock item nobody rings up. */
+const RESTOCK_EVERY: Record<string, number> = { 'Mixers & Non-Alcoholic': 9000, Supplies: 12000 };
+/** Bought a little above what was rung up: spills, comps and foam. */
+const WASTE = 1.03;
+
+type DeliveryLine = { item: string; quantity: number; unit_cost: number };
+
+/**
+ * One delivery per vendor for each week, cut at month ends so a calendar month's
+ * purchases match what that month poured. Whole units, remainder carried over.
+ * shortcut: Books counts purchases, not use, so a range cut mid-week is off by a few days of stock.
+ */
+function deliveriesFor(
+  today: string, nights: Night[], items: ItemSeed[], sold: ReturnType<typeof itemSalesFor>,
+  recent: { logged: string; lines: DeliveryLine[] } | null, barKey: string,
+) {
+  const monday = (d: string) => addDays(d, -((dow(d) + 6) % 7));
+  const segments = new Map<string, Night[]>();
+  for (const n of nights) {
+    const key = `${n.date.slice(0, 7)}:${monday(n.date)}`;
+    segments.set(key, [...(segments.get(key) ?? []), n]);
+  }
+  const owed = new Map<string, number>(items.map((i) => [i.name, 0]));
+  return [...segments.values()].flatMap((seg, week) => {
+    const dates = new Set(seg.map((n) => n.date));
+    const takings = seg.reduce((a, n) => a + n.sales, 0);
+    if (recent && dates.has(recent.logged)) for (const l of recent.lines) owed.set(l.item, owed.get(l.item)! - l.quantity);
+    const wanted = items.filter((i) => i.cost_price).map((i) => {
+      const need = RESTOCK_EVERY[i.category] ? takings / RESTOCK_EVERY[i.category]
+        : sold.filter((s) => s.item_name === i.name && dates.has(s.sale_date)).reduce((a, s) => a + s.units, 0) * WASTE;
+      const due = owed.get(i.name)! + need;
+      return { item: i.name, unit_cost: i.cost_price!, rep: i.rep_name, need, due, quantity: Math.max(0, Math.floor(due)) };
+    });
+    // Round up the closest ones until the money matches, so a short week is not thrown off by many roundings.
+    let short = wanted.reduce((a, w) => a + (w.need - w.quantity) * w.unit_cost, 0)
+      - (recent && dates.has(recent.logged) ? recent.lines.reduce((a, l) => a + l.quantity * l.unit_cost, 0) : 0);
+    for (const w of [...wanted].sort((a, b) => (b.due - b.quantity) - (a.due - a.quantity))) {
+      if (short < w.unit_cost / 2) continue;
+      w.quantity += 1;
+      short -= w.unit_cost;
+    }
+    for (const w of wanted) owed.set(w.item, w.due - w.quantity);
+    const lines = wanted.filter((w) => w.quantity > 0);
+    const date = seg[Math.min(2, seg.length - 1)].date;
+    return REPS.flatMap((rep, r) => {
+      const mine = lines.filter((l) => l.rep === rep.name).map(({ item, quantity, unit_cost }) => ({ item, quantity, unit_cost }));
+      if (!mine.length) return [];
+      const goods = mine.reduce((a, l) => a + l.quantity * l.unit_cost, 0);
+      const freight = r2(Math.min(12, goods * 0.01));
+      return [{
+        vendor_name: rep.company, rep_name: rep.name, invoice_number: `INV-${barKey.toUpperCase()}-${week + 1}-${r + 1}`,
+        invoice_date: addDays(date, -1), received_date: date, logged_at: `${date}T18:00:00Z`,
+        freight, tax: 0, invoice_total: r2(goods + freight), lines: mine,
+      }];
+    });
+  });
 }
 
 // ── The plan for one bar ───────────────────────────────────────────────────
@@ -105,6 +234,7 @@ function itemsFor(p: DemoProfile) {
   const overrides = STOCK_BY_BAR[p.key] ?? {};
   return ITEMS.filter((i) => !drop.has(i.name)).map((i, idx) => ({
     ...i,
+    ...pourSizes(i),
     // The small bar runs thin: every second item sits at half of par.
     current_stock: overrides[i.name] ?? (p.key === 'corner' && i.category !== 'Supplies' && idx % 2 === 0 ? Math.floor(i.par_level / 2) : healthy(i)),
   }));
@@ -115,7 +245,7 @@ const VENDOR_FOR = (rep: string) => REPS.find((r) => r.name === rep)?.company ??
 export function buildBar(p: DemoProfile, now: Date) {
   const tz = TZ;
   const today = localDate(now, tz);
-  const shaped = shapeNights(baseNights(today), p);
+  const shaped = liftLastNight(shapeNights(baseNights(today, p.key), { ...p, closedOffsets: [] }));
   const last = shaped.length - 1;
   const nights: Night[] = shaped.map((n, i) => {
     const cashSales = r2(n.sales * 0.34);
@@ -135,7 +265,6 @@ export function buildBar(p: DemoProfile, now: Date) {
     w4_filing_status: e.name === 'Mike Santos' ? null : e.name === 'Lisa Taylor' ? 'married_jointly' : 'single',
   }));
   const rateOf = new Map(employees.map((e) => [e.name, e.hourly_rate]));
-  const roleOf = new Map(employees.map((e) => [e.name, e.role]));
 
   const shifts = nights.flatMap((n) => n.shifts.filter((s) => rateOf.has(s.name))
     .map((s) => ({ employee: s.name, date: n.date, regular_hours: s.reg, overtime_hours: s.ot })));
@@ -153,12 +282,14 @@ export function buildBar(p: DemoProfile, now: Date) {
   const have = new Set(items.map((i) => i.name));
   const at = (daysAgo: number, hour = 18) => `${addDays(today, -daysAgo)}T${String(hour).padStart(2, '0')}:00:00Z`;
 
-  // Spread the hand-written movements over the last ten days, newest first.
-  const movements = USAGE_LOGS.filter((l) => have.has(l.item))
-    .map((l, i) => ({ item: l.item, quantity: l.qty, reason: l.reason, note: l.note, logged_at: at(1 + (i % 10)), shipment: false }));
-  // Sales deplete stock in stock units, one row per busy night for the first five spirits.
-  const posSales = nights.slice(-7).flatMap((n) => items.filter((i) => i.category === 'Spirits').slice(0, 5)
-    .map((i, k) => ({ item: i.name, quantity: r2((n.sales / 1000) * (0.9 - k * 0.12)), reason: 'pos_sale', note: 'Sold through the POS', logged_at: `${n.date}T23:59:00Z`, shipment: false })));
+  // Spread the hand-written movements over the last ten days, newest first. Deliveries come from shipments below.
+  const movements = USAGE_LOGS.filter((l) => have.has(l.item) && l.reason !== 'delivery')
+    .map((l, i) => ({ item: l.item, quantity: l.qty, reason: l.reason, note: l.note, logged_at: at(1 + (i % 10)) }));
+  const itemSales = itemSalesFor(nights, items, p.key);
+  // Sales deplete stock in stock units. One week only, so 90 days of usage stays under the 1,000 row read limit.
+  const soldFrom = nights[nights.length - 7].date;
+  const posSales = itemSales.filter((s) => s.sale_date >= soldFrom)
+    .map((s) => ({ item: s.item_name, quantity: Math.round(s.units * 1e4) / 1e4, reason: 'pos_sale', note: 'Sold through the POS', logged_at: `${s.sale_date}T23:59:00Z` }));
 
   // A delivery invoice dated five days back, entered two days later. Not joined on date.
   const lines = {
@@ -180,35 +311,28 @@ export function buildBar(p: DemoProfile, now: Date) {
       freight, tax, invoice_total: r2(goods + freight + tax), lines: priced,
     };
   })() : null;
+  const shipments = [
+    ...deliveriesFor(today, nights, items, itemSales, shipment ? { logged: shipment.logged_at.slice(0, 10), lines: shipment.lines } : null, p.key),
+    ...(shipment ? [shipment] : []),
+  ];
 
-  // Pay runs: tavern's last week is waiting on the owner, lounge's week before was approved.
-  const period = p.key === 'tavern' ? { start: addDays(today, -7), end: addDays(today, -1) }
-    : p.key === 'lounge' ? { start: addDays(today, -14), end: addDays(today, -8) } : null;
-  const payrollRun = period ? (() => {
-    const mult = 1.5;
-    const inRange = shifts.filter((s) => s.date >= period.start && s.date <= period.end);
-    const names = [...new Set(inRange.map((s) => s.employee))];
-    const snapshot = names.map((name) => {
-      const mine = inRange.filter((s) => s.employee === name);
-      const reg = r2(mine.reduce((a, s) => a + s.regular_hours, 0));
-      const ot = r2(mine.reduce((a, s) => a + s.overtime_hours, 0));
-      const rate = rateOf.get(name)!;
-      const regularPay = r2(reg * rate);
-      const overtimePay = r2(ot * rate * mult);
-      return {
-        employeeName: name, totalHours: r2(reg + ot), totalCompensation: r2(regularPay + overtimePay),
-        breakdown: { role: roleOf.get(name) ?? null, regularHours: reg, overtimeHours: ot, hourlyRate: rate, regularPay, overtimePay, tipAmount: 0, tipsPerHour: 0, effectiveHourlyRate: rate, payType: 'percentage' },
-      };
-    });
-    return { status: p.key === 'tavern' ? 'pending_approval' : 'approved', period_start: period.start, period_end: period.end, snapshot };
-  })() : null;
+  // Pay runs cover whole Monday-to-Sunday weeks: tavern's last one waits on the owner, lounge's week before is approved.
+  // The figures are not here: the seed asks the real pay run for them (universal-seed.ts).
+  const monday = addDays(today, -((dow(today) + 6) % 7));
+  const weeksBack = p.key === 'tavern' ? 1 : p.key === 'lounge' ? 2 : 0;
+  const payrollRun = weeksBack ? {
+    status: p.key === 'tavern' ? 'pending_approval' as const : 'approved' as const,
+    period_start: addDays(monday, -7 * weeksBack), period_end: addDays(monday, -7 * weeksBack + 6),
+  } : null;
 
-  const adjustment = p.key === 'tavern' && shifts.length
-    ? { shift_date: shifts.find((s) => s.employee === 'Wes Berns')?.date ?? shifts[0].date, employee: 'Wes Berns', hours_before: 7, hours_after: 7.5, reason: 'Stayed to close out the register' }
-    : null;
-  const payout = payrollRun?.status === 'approved' && payrollRun.snapshot[0]
-    ? { employee: payrollRun.snapshot[0].employeeName, period_start: payrollRun.period_start, period_end: payrollRun.period_end, method: 'cash', amount_paid: r2(payrollRun.snapshot[0].totalCompensation / 2), paid_at: at(4) }
-    : null;
+  // The correction is already in the shift it describes.
+  const fixed = p.key === 'tavern'
+    ? shifts.find((s) => s.employee === 'Wes Berns' && s.date >= payrollRun!.period_start && s.date <= payrollRun!.period_end)
+    : undefined;
+  if (fixed) fixed.regular_hours = 7.5;
+  const adjustment = fixed ? { shift_date: fixed.date, employee: fixed.employee, hours_before: 7, hours_after: 7.5, reason: 'Stayed to close out the register' } : null;
+  // Part of what is owed to the first person on the approved run has been paid in cash.
+  const payout = payrollRun?.status === 'approved' ? { share: 0.5, method: 'cash', paid_at: at(4) } : null;
 
   const reps = REPS.map((r) => ({ ...r }));
   const stocked = items.filter((i) => i.rep_name === 'Marcus Johnson' && i.current_stock < i.par_level).slice(0, 3);
@@ -223,13 +347,16 @@ export function buildBar(p: DemoProfile, now: Date) {
   ];
 
   const e = (description: string, category: string, amount: number, monthsBack: number, day: number) => {
-    const d = new Date(`${today}T12:00:00Z`); d.setUTCMonth(d.getUTCMonth() - monthsBack, day);
-    return { description, category, amount: r2(amount * p.salesScale ** 0.5), expense_date: d.toISOString().slice(0, 10), is_recurring: false };
+    const d = new Date(`${today.slice(0, 7)}-01T12:00:00Z`); d.setUTCMonth(d.getUTCMonth() - monthsBack, day);
+    return { description, category, amount: r2(amount * p.salesScale), expense_date: d.toISOString().slice(0, 10), is_recurring: false };
   };
+  // Dated early in the month so the current month carries its costs, and never ahead of today.
   const expenses = [0, 1, 2].flatMap((m) => [
-    e('Utilities', 'utilities', 1480 + m * 35, m, 5), e('Music licence', 'licensing', 320, m, 12),
-    e('Cleaning service', 'cleaning', 640, m, 20), e('Bookkeeping', 'professional', 450, m, 25),
-  ]);
+    e('Rent', 'other', 14500, m, 1), e('Insurance', 'other', 2100, m, 1),
+    e('Utilities', 'utilities', 2480 + m * 35, m, 2), e('DJ and live music', 'entertainment', 3200, m, 8),
+    e('Card processing and POS fees', 'other', 2600, m, 10), e('Music licence', 'licensing', 320, m, 12),
+    e('Cleaning service', 'cleaning', 940, m, 18), e('Bookkeeping', 'professional', 450, m, 25),
+  ]).filter((x) => x.expense_date <= today);
 
   const n = (event_type: string, title: string, body: string, link: string, is_read: boolean, daysAgo: number, key: string, payload: object = {}) =>
     ({ event_type, title, body, link, payload, dedupe_key: `universal-demo:${p.key}:${key}`, is_read, created_at: at(daysAgo, 14) });
@@ -247,6 +374,7 @@ export function buildBar(p: DemoProfile, now: Date) {
     slug: universalSlug(p.key), name: p.name.replace('Demo Bar - ', ''), bar_type: p.barType, bar_address: p.address,
     pos_provider: '2touch',
     pos_config: {
+      sample: true,
       agent_version: '1.4.0', agent_seen_at: now.toISOString(), last_sync_at: now.toISOString(), last_sync_errors: [],
       last_sync_summary: { zReports: 2, ewReports: 14, shiftsProtected: 0, itemAudit: 38, stockMoved: 21, unresolvedItems: 0, hoursRecorded: 9, serversRecorded: 3 },
     },
@@ -261,7 +389,9 @@ export function buildBar(p: DemoProfile, now: Date) {
   };
 
   return { key: p.key, role: p.role, tz, today, org, categories: CATEGORIES, reps, employees, items, nights, shifts, hourly, serverSales,
-    movements: [...movements, ...posSales], shipment, payrollRun, adjustment, payout, repOrders, messages, expenses, notifications };
+    movements: [...movements, ...posSales], itemSales: itemSales.map(({ sale_date, item_name, category_name, qty_sold, net_sales }) =>
+      ({ sale_date, item_name, category_name, qty_sold, net_sales, match_key: posItemMatchKey(item_name), base_match_key: posItemMatchKey(item_name) })),
+    shipment, shipments, payrollRun, adjustment, payout, repOrders, messages, expenses, notifications };
 }
 
 export const buildUniversalBars = (now: Date) => DEMO_PROFILES.map((p) => buildBar(p, now));

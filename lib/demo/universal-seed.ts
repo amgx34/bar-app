@@ -12,6 +12,12 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { randomBytes } from 'node:crypto';
 import { buildUniversalBars, UNIVERSAL_EMAIL, type BarPlan } from './universal.ts';
 import { TERMS_VERSION } from '../legal.ts';
+import { freezeEntries } from '../payroll/freeze-run.ts';
+import { UNIVERSAL_DISPLAY_NAME } from './write-guard.ts';
+import type { PayrollEntry } from '../../app/(app)/app/payroll/actions';
+
+/** The app's own computePayrollForOrg, passed in so the command and the cron run the same pay run. */
+export type ComputePayroll = (orgId: string, start: string, end: string, db: SupabaseClient) => Promise<PayrollEntry[]>;
 
 export type SeedReport = { dryRun: boolean; user: string; bars: { slug: string; rows: Record<string, number> }[]; notes: string[] };
 
@@ -19,13 +25,13 @@ export type SeedReport = { dryRun: boolean; user: string; bars: { slug: string; 
 const WIPE = [
   'notifications', 'bar_messages', 'rep_orders', 'payroll_payouts', 'payroll_adjustments', 'payroll_runs',
   'usage_logs', 'inventory_shipments', 'pos_stock_applications', 'employee_shifts', 'z_report_server_tips',
-  'z_report_days', 'pos_hourly_sales', 'pos_server_sales', 'operating_expenses', 'employees',
+  'z_report_days', 'pos_item_sales', 'pos_hourly_sales', 'pos_server_sales', 'operating_expenses', 'employees',
   'inventory_items', 'reps', 'inventory_categories',
 ] as const;
 
 export async function refreshUniversalDemo(
   db: SupabaseClient,
-  opts: { now?: Date; dryRun?: boolean; password?: string } = {},
+  opts: { computePayroll: ComputePayroll; now?: Date; dryRun?: boolean; password?: string },
 ): Promise<SeedReport> {
   const now = opts.now ?? new Date();
   const dryRun = !!opts.dryRun;
@@ -44,15 +50,16 @@ export async function refreshUniversalDemo(
   await check('terms_acceptances', db.from('terms_acceptances')
     .upsert({ user_id: userId, terms_version: TERMS_VERSION }, { onConflict: 'user_id,terms_version', ignoreDuplicates: true }));
 
-  for (const b of plans) report.bars.push({ slug: b.org.slug, rows: await writeBar(db, userId, b, now) });
+  // The bars share no rows, so they are written side by side to fit the cron's time limit.
+  report.bars = await Promise.all(plans.map(async (b) => ({ slug: b.org.slug, rows: await writeBar(db, userId, b, now, opts.computePayroll) })));
   return report;
 }
 
 function countRows(b: BarPlan): Record<string, number> {
   return {
     inventory_items: b.items.length, employees: b.employees.length, z_report_days: b.nights.length,
-    employee_shifts: b.shifts.length, pos_hourly_sales: b.hourly.length, pos_server_sales: b.serverSales.length,
-    usage_logs: b.movements.length + (b.shipment?.lines.length ?? 0), inventory_shipments: b.shipment ? 1 : 0,
+    pos_item_sales: b.itemSales.length, employee_shifts: b.shifts.length, pos_hourly_sales: b.hourly.length, pos_server_sales: b.serverSales.length,
+    usage_logs: b.movements.length + b.shipments.reduce((a, x) => a + x.lines.length, 0), inventory_shipments: b.shipments.length,
     payroll_runs: b.payrollRun ? 1 : 0, rep_orders: b.repOrders.length, bar_messages: b.messages.length,
     operating_expenses: b.expenses.length, notifications: b.notifications.length,
   };
@@ -69,20 +76,21 @@ async function ensureUser(db: SupabaseClient, password: string | undefined, note
     if (error) throw new Error(`Demo seed could not list users: ${error.message}`);
     const hit = data.users.find((u) => u.email?.toLowerCase() === UNIVERSAL_EMAIL);
     if (hit) {
-      if (password) await db.auth.admin.updateUserById(hit.id, { password });
+      await check('the demo user', db.auth.admin.updateUserById(hit.id, { ...(password ? { password } : {}), user_metadata: { full_name: UNIVERSAL_DISPLAY_NAME } }));
       return hit.id;
     }
     if (data.users.length < 200) break;
   }
   const { data, error } = await db.auth.admin.createUser({
     email: UNIVERSAL_EMAIL, email_confirm: true, password: password ?? randomBytes(32).toString('base64url'),
+    user_metadata: { full_name: UNIVERSAL_DISPLAY_NAME },
   });
   if (error || !data.user) throw new Error(`Demo seed could not create the demo user: ${error?.message}`);
   if (!password) notes.push('Created the demo user with a random password nobody has. Set DEMO_USER_PASSWORD and run again to set a known one.');
   return data.user.id;
 }
 
-async function writeBar(db: SupabaseClient, userId: string, b: BarPlan, now: Date): Promise<Record<string, number>> {
+async function writeBar(db: SupabaseClient, userId: string, b: BarPlan, now: Date, computePayroll: ComputePayroll): Promise<Record<string, number>> {
   const rows: Record<string, number> = {};
   const ins = async <T extends { id: string }>(table: string, data: object[], cols = 'id'): Promise<T[]> => {
     if (!data.length) return [];
@@ -131,19 +139,20 @@ async function writeBar(db: SupabaseClient, userId: string, b: BarPlan, now: Dat
   const emps = await ins<{ id: string; name: string }>('employees', b.employees.map((e) => ({ ...o, ...e })), 'id, name');
   const empId = new Map(emps.map((e) => [e.name, e.id]));
 
-  // ── Shipment first, so its lines can carry shipment_id ───────────────────
-  const logs = b.movements.filter((m) => itemId.has(m.item)).map((m) => ({
+  // ── Shipments first, so their lines can carry shipment_id ────────────────
+  const logs: object[] = b.movements.filter((m) => itemId.has(m.item)).map((m) => ({
     ...o, item_id: itemId.get(m.item), quantity: m.quantity, reason: m.reason, note: m.note, logged_at: m.logged_at,
+    shipment_id: null, unit_cost: null,
   }));
-  if (b.shipment) {
-    const s = b.shipment;
-    const [ship] = await ins<{ id: string }>('inventory_shipments', [{
-      ...o, rep_id: repId.get(s.rep_name) ?? null, vendor_name: s.vendor_name, invoice_number: s.invoice_number,
-      invoice_date: s.invoice_date, received_date: s.received_date, freight: s.freight, tax: s.tax, other_charges: 0, deposits: 0,
-      invoice_total: s.invoice_total, notes: 'Weekly delivery', source: 'manual',
-    }]);
+  const ships = await ins<{ id: string; invoice_number: string }>('inventory_shipments', b.shipments.map((s) => ({
+    ...o, rep_id: repId.get(s.rep_name) ?? null, vendor_name: s.vendor_name, invoice_number: s.invoice_number,
+    invoice_date: s.invoice_date, received_date: s.received_date, freight: s.freight, tax: s.tax, other_charges: 0, deposits: 0,
+    invoice_total: s.invoice_total, notes: 'Weekly delivery', source: 'manual',
+  })), 'id, invoice_number');
+  const shipId = new Map(ships.map((s) => [s.invoice_number, s.id]));
+  for (const s of b.shipments) {
     for (const l of s.lines) {
-      logs.push({ ...o, item_id: itemId.get(l.item), quantity: l.quantity, reason: 'delivery', note: `Invoice ${s.invoice_number}`, logged_at: s.logged_at, shipment_id: ship.id, unit_cost: l.unit_cost } as never);
+      logs.push({ ...o, item_id: itemId.get(l.item), quantity: l.quantity, reason: 'delivery', note: `Invoice ${s.invoice_number}`, logged_at: s.logged_at, shipment_id: shipId.get(s.invoice_number), unit_cost: l.unit_cost });
     }
   }
   await ins('usage_logs', logs);
@@ -156,6 +165,7 @@ async function writeBar(db: SupabaseClient, userId: string, b: BarPlan, now: Dat
   await ins('z_report_server_tips', b.nights.flatMap((n) => n.servers.map((s) => ({
     ...o, report_date: n.date, employee_name: s.name, total_sales: s.sales, tips_paid_out: s.tips,
   }))));
+  await ins('pos_item_sales', b.itemSales.map((s) => ({ ...o, ...s })));
   await ins('pos_hourly_sales', b.hourly.map((h) => ({ ...o, ...h })));
   await ins('pos_server_sales', b.serverSales.map((s) => ({ ...o, ...s, employee_id: empId.get(s.server_name) ?? null })));
   await ins('employee_shifts', b.shifts.filter((s) => empId.has(s.employee)).map((s) => ({
@@ -163,22 +173,26 @@ async function writeBar(db: SupabaseClient, userId: string, b: BarPlan, now: Dat
   })));
 
   // ── Payroll ──────────────────────────────────────────────────────────────
+  // The adjustment goes in first: the pay run reads adjustments.
+  if (b.adjustment && empId.has(b.adjustment.employee)) {
+    const a = b.adjustment;
+    await ins('payroll_adjustments', [{ ...o, shift_date: a.shift_date, kind: 'hours', employee_id: empId.get(a.employee), hours_before: a.hours_before, hours_after: a.hours_after, reason: a.reason, created_by: userId }]);
+  }
   if (b.payrollRun) {
     const r = b.payrollRun;
-    const snapshot = r.snapshot.map((e) => ({ ...e, employeeId: empId.get(e.employeeName) }));
+    // Computed from the rows just written, by the code the review screen compares against.
+    const entries = await computePayroll(org, r.period_start, r.period_end, db);
+    const snapshot = await freezeEntries(db, org, r.period_start, r.period_end, entries, { kind: 'off' });
     await ins('payroll_runs', [{
       ...o, period_start: r.period_start, period_end: r.period_end, status: r.status, snapshot,
       submitted_by: userId, submitted_at: new Date(now.getTime() - 36e5).toISOString(),
       ...(r.status === 'approved' ? { reviewed_by: userId, reviewed_at: new Date(now.getTime() - 18e5).toISOString() } : {}),
     }]);
-  }
-  if (b.adjustment && empId.has(b.adjustment.employee)) {
-    const a = b.adjustment;
-    await ins('payroll_adjustments', [{ ...o, shift_date: a.shift_date, kind: 'hours', employee_id: empId.get(a.employee), hours_before: a.hours_before, hours_after: a.hours_after, reason: a.reason, created_by: userId }]);
-  }
-  if (b.payout && empId.has(b.payout.employee)) {
-    const p = b.payout;
-    await ins('payroll_payouts', [{ ...o, employee_id: empId.get(p.employee), period_start: p.period_start, period_end: p.period_end, method: p.method, amount_paid: p.amount_paid, paid_at: p.paid_at, marked_by: userId, idempotency_key: crypto.randomUUID() }]);
+    const first = snapshot[0];
+    if (b.payout && first) {
+      const p = b.payout;
+      await ins('payroll_payouts', [{ ...o, employee_id: first.employeeId, period_start: r.period_start, period_end: r.period_end, method: p.method, amount_paid: Math.round(first.totalCompensation * p.share * 100) / 100, paid_at: p.paid_at, marked_by: userId, idempotency_key: crypto.randomUUID() }]);
+    }
   }
 
   // ── Reps, books, notifications ───────────────────────────────────────────

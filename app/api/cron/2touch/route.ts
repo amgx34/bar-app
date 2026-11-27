@@ -10,6 +10,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { poll2TouchEmails } from '@/lib/2touch/poll-emails';
 import { purgeExpiredDemoUsers } from '@/lib/demo/purge';
 import { refreshUniversalDemo } from '@/lib/demo/universal-seed';
+import { computePayrollForOrg } from '@/app/(app)/app/payroll/actions';
 import { createAdminClient, createSeedAdminClient } from '@/lib/supabase/admin';
 import { runDailyNotifications } from '@/lib/notifications/run-daily';
 import { runDailyProviderSync } from '@/lib/pos/run-daily-providers';
@@ -40,7 +41,7 @@ export async function GET(req: NextRequest) {
   // Hard 20s limit so a slow database cannot eat the rest of this job's budget.
   let demoTimer: ReturnType<typeof setTimeout> | undefined;
   const demoRefresh = await Promise.race([
-    refreshUniversalDemo(createSeedAdminClient(), { password: process.env.DEMO_USER_PASSWORD })
+    refreshUniversalDemo(createSeedAdminClient(), { password: process.env.DEMO_USER_PASSWORD, computePayroll: computePayrollForOrg })
       .then((r) => ({ bars: r.bars.length, error: null as string | null })),
     new Promise<never>((_, no) => { demoTimer = setTimeout(() => no(new Error('timed out after 20s')), 20_000); }),
   ]).catch((e) => {

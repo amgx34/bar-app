@@ -19,6 +19,10 @@ const DEFAULT_DEMO_EMAIL = 'shared-visitor@demo.example';
 export const isUniversalDemoEmail = (email?: string | null) =>
   !!email && email.toLowerCase() === (process.env.DEMO_USER_EMAIL || DEFAULT_DEMO_EMAIL).toLowerCase();
 
+/** What screens show in place of the shared visitor's address. */
+export const UNIVERSAL_DISPLAY_NAME = 'Sam Parker';
+export const demoDisplayEmail = (email: string) => (isUniversalDemoEmail(email) ? UNIVERSAL_DISPLAY_NAME : email);
+
 /** Either kind of demo account: the shared sample visitor, or an old per-visitor one. */
 export const isDemoEmail = (email?: string | null) =>
   isUniversalDemoEmail(email) || !!email?.toLowerCase().endsWith('@rail.demo');
