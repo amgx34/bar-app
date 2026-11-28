@@ -8,6 +8,7 @@ Say one sentence per screen, then stop talking. Do the tapping yourself.
 ## Before you start (checklist)
 
 - [ ] Local only. The audit used a local production build; a deployed URL has not been tested. `npm run dev` (localhost:3000) is the simple way to run it (uses dev); the final audit did not walk the dev server. Live needs the owner steps in the results file.
+- [ ] The sample bar is off by default. In `.env.development.local` set `DEMO_ENABLED=true` and `DEMO_USER_PASSWORD` (32+ random characters), then restart `npm run dev`. Without both there is no Try the demo button. A Vercel preview needs both too, set before its build.
 - [ ] Run `npm run demo:seed` (dev only) so the dates are current. The dev server has no daily job.
 - [ ] Use the Try the demo button on the landing page. It opens the shared sample bar at once and does not expire.
 - [ ] Check that "Last night" is yesterday.

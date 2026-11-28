@@ -10,6 +10,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { poll2TouchEmails } from '@/lib/2touch/poll-emails';
 import { purgeExpiredDemoUsers } from '@/lib/demo/purge';
 import { refreshUniversalDemo } from '@/lib/demo/universal-seed';
+import { demoEnabled } from '@/lib/demo/enabled';
 import { computePayrollForOrg } from '@/app/(app)/app/payroll/actions';
 import { createAdminClient, createSeedAdminClient } from '@/lib/supabase/admin';
 import { runDailyNotifications } from '@/lib/notifications/run-daily';
@@ -38,9 +39,10 @@ export async function GET(req: NextRequest) {
   }));
 
   // The shared sample bars get their dates moved up to today, before the purge.
+  // Only when the owner turned them on: otherwise nothing is created.
   // Hard 20s limit so a slow database cannot eat the rest of this job's budget.
   let demoTimer: ReturnType<typeof setTimeout> | undefined;
-  const demoRefresh = await Promise.race([
+  const demoRefresh = !demoEnabled() ? { bars: 0, error: null } : await Promise.race([
     refreshUniversalDemo(createSeedAdminClient(), { password: process.env.DEMO_USER_PASSWORD, computePayroll: computePayrollForOrg })
       .then((r) => ({ bars: r.bars.length, error: null as string | null })),
     new Promise<never>((_, no) => { demoTimer = setTimeout(() => no(new Error('timed out after 20s')), 20_000); }),

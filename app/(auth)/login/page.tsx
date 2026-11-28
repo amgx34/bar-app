@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { LoginForm } from './login-form';
 import { DemoButton } from '@/app/_components/landing/demo-button';
+import { demoEnabled } from '@/lib/demo/enabled';
 import { ArrowLeft } from 'lucide-react';
 
 export const metadata: Metadata = {
@@ -39,9 +40,15 @@ export default function LoginPage() {
         <div className="flex flex-col items-center gap-3">
           {/* Was a <Link> to /api/demo — that route is POST-only now, so the
               shared button owns the request and its error states. */}
-          <DemoButton
-            className="border-sidebar-border !text-sidebar-foreground hover:!bg-sidebar-accent hover:!text-sidebar-foreground"
-          />
+          {demoEnabled() ? (
+            <DemoButton
+              className="border-sidebar-border !text-sidebar-foreground hover:!bg-sidebar-accent hover:!text-sidebar-foreground"
+            />
+          ) : (
+            <Link href="/#contact" className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
+              Request a demo
+            </Link>
+          )}
           <Link
             href="/"
             className="flex items-center gap-1.5 text-xs text-sidebar-foreground/60 hover:text-sidebar-foreground transition-colors duration-200"

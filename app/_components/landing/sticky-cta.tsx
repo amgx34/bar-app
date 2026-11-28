@@ -66,7 +66,7 @@ export function StickyCta() {
     >
       <div className="flex items-center gap-3 pb-3">
         <p className="flex-1 text-xs leading-snug text-muted-foreground">
-          See your own numbers in a live demo bar.
+          See your own numbers in a walkthrough.
         </p>
         <a
           href="#contact"

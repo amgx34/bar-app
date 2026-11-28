@@ -9,6 +9,7 @@ import {
   ClipboardX, Calculator, AlertTriangle,
 } from 'lucide-react';
 import { DemoButton } from './_components/landing/demo-button';
+import { demoEnabled } from '@/lib/demo/enabled';
 import { DemoRequestFormLazy } from './_components/landing/demo-request-form-lazy';
 import { StickyCta } from './_components/landing/sticky-cta';
 import { MobileNav } from './_components/landing/mobile-nav';
@@ -76,7 +77,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: 'How long does setup take?',
-    a: 'Try the demo now. Setup is done with you; ask us how long your bar\u2019s would take.',
+    a: 'Setup is done with you; ask us how long your bar\u2019s would take.',
   },
   {
     q: 'Can I move my existing inventory across?',
@@ -196,6 +197,7 @@ const NAV_LINKS: [string, string][] = [
 ];
 
 export default function HomePage() {
+  const demo = demoEnabled();
   return (
     <div className="min-h-dvh bg-background text-foreground flex flex-col">
       {/* Escaping `<` guards against HTML injection if any of the strings above
@@ -296,14 +298,16 @@ export default function HomePage() {
                   >
                     Request a Demo <ArrowRight className="h-4 w-4" aria-hidden />
                   </a>
-                  <DemoButton
-                    size="lg"
-                    className="border-sidebar-border !text-sidebar-foreground hover:!bg-sidebar-accent hover:!text-sidebar-foreground"
-                  />
+                  {demo && (
+                    <DemoButton
+                      size="lg"
+                      className="border-sidebar-border !text-sidebar-foreground hover:!bg-sidebar-accent hover:!text-sidebar-foreground"
+                    />
+                  )}
                 </div>
                 <p className="mt-4 text-xs text-sidebar-foreground/55 flex items-center gap-1.5">
                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                  Demo uses realistic sample data. No credit card required
+                  {demo ? 'Demo uses realistic sample data. No credit card required' : 'A walkthrough with a real person. No credit card required'}
                 </p>
                 {/* Marks where the hero CTA leaves the viewport; the sticky
                     mobile bar reveals itself past this point. */}
@@ -486,22 +490,25 @@ export default function HomePage() {
           <div aria-hidden className="absolute inset-0 grid-texture text-primary-foreground opacity-30" />
           <div className="relative z-10 max-w-4xl mx-auto px-6 text-center space-y-6">
             <h2 className="font-heading text-3xl sm:text-4xl font-bold tracking-tight">
-              See Rail in action right now
+              {demo ? 'See Rail in action right now' : 'See Rail in action'}
             </h2>
             <p className="text-primary-foreground/80 max-w-xl mx-auto">
-              Launch a fully pre-loaded demo bar in seconds. No signup, no credit card,
-              no commitment.
+              {demo
+                ? 'Launch a fully pre-loaded demo bar in seconds. No signup, no credit card, no commitment.'
+                : 'Book a walkthrough. No credit card, no commitment.'}
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-1">
-              <DemoButton
-                size="lg"
-                className="bg-cta !border-cta !text-cta-foreground hover:!bg-cta hover:brightness-95"
-              />
+              {demo && (
+                <DemoButton
+                  size="lg"
+                  className="bg-cta !border-cta !text-cta-foreground hover:!bg-cta hover:brightness-95"
+                />
+              )}
               <a
                 href="#contact"
                 className="inline-flex items-center gap-1.5 min-h-11 text-primary-foreground/85 hover:text-primary-foreground font-medium transition-colors duration-200"
               >
-                Or schedule a guided demo <ChevronRight className="h-4 w-4" aria-hidden />
+                {demo ? 'Or schedule a guided demo' : 'Request a demo'} <ChevronRight className="h-4 w-4" aria-hidden />
               </a>
             </div>
           </div>
@@ -537,27 +544,29 @@ export default function HomePage() {
                     </li>
                   ))}
                 </ul>
-                <div className="rounded-xl border border-border bg-card p-5 space-y-2">
-                  <p className="font-heading font-semibold text-sm">Can&rsquo;t wait? Try the demo now.</p>
-                  <p className="text-muted-foreground text-xs leading-relaxed">
-                    Explore a live demo bar with realistic data. No form needed.
-                  </p>
-                  <div className="pt-1.5"><DemoButton size="sm" /></div>
-                  {/* The demo signs you straight in, so this is where the terms
-                      are disclosed — there is no signup screen to put them on.
-                      The acceptance is recorded server-side in /api/demo. */}
-                  <p className="text-muted-foreground text-[0.6875rem] leading-relaxed pt-1">
-                    Starting a demo means you accept our{' '}
-                    <Link href="/terms" className="inline-block min-h-6 underline underline-offset-2 hover:text-foreground">
-                      Terms
-                    </Link>{' '}
-                    and{' '}
-                    <Link href="/privacy" className="inline-block min-h-6 underline underline-offset-2 hover:text-foreground">
-                      Privacy Policy
-                    </Link>
-                    .
-                  </p>
-                </div>
+                {demo && (
+                  <div className="rounded-xl border border-border bg-card p-5 space-y-2">
+                    <p className="font-heading font-semibold text-sm">Can&rsquo;t wait? Try the demo now.</p>
+                    <p className="text-muted-foreground text-xs leading-relaxed">
+                      Explore a live demo bar with realistic data. No form needed.
+                    </p>
+                    <div className="pt-1.5"><DemoButton size="sm" /></div>
+                    {/* The demo signs you straight in, so this is where the terms
+                        are disclosed — there is no signup screen to put them on.
+                        The acceptance is recorded server-side in /api/demo. */}
+                    <p className="text-muted-foreground text-[0.6875rem] leading-relaxed pt-1">
+                      Starting a demo means you accept our{' '}
+                      <Link href="/terms" className="inline-block min-h-6 underline underline-offset-2 hover:text-foreground">
+                        Terms
+                      </Link>{' '}
+                      and{' '}
+                      <Link href="/privacy" className="inline-block min-h-6 underline underline-offset-2 hover:text-foreground">
+                        Privacy Policy
+                      </Link>
+                      .
+                    </p>
+                  </div>
+                )}
               </div>
               {/* Right: form */}
               <div className="rounded-xl border border-border bg-card card-shadow-md p-6 sm:p-8">

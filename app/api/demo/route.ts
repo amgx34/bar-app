@@ -3,7 +3,8 @@
  *
  * Signs the visitor in to the shared, read-only sample bars. Nothing is created
  * per visit: the demo user and its three bars are seeded once (and refreshed
- * daily) by lib/demo/universal-seed.ts, so entering is one sign-in.
+ * daily) by lib/demo/universal-seed.ts, so entering is one sign-in. Off unless
+ * lib/demo/enabled.ts says otherwise.
  *
  * Deliberately POST, not GET: it sets a session cookie, and a GET fires on link
  * previews, prefetches and crawlers.
@@ -11,6 +12,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { resetDemoUser } from '@/lib/demo/demo-user';
+import { demoEnabled } from '@/lib/demo/enabled';
 import { UNIVERSAL_EMAIL } from '@/lib/demo/universal';
 import { isDemoEmail, isUniversalDemoUser } from '@/lib/demo/write-guard';
 import { checkRateLimit, clientIp, RATE_LIMITS } from '@/lib/rate-limit';
@@ -20,6 +22,11 @@ import { NextRequest, NextResponse } from 'next/server';
 export async function POST(req: NextRequest) {
   if (await isBotRequest()) {
     return NextResponse.json({ error: BOT_BLOCKED_MESSAGE }, { status: 429 });
+  }
+
+  // Before the rate limit: even that builds the service-role client.
+  if (!demoEnabled()) {
+    return NextResponse.json({ error: 'The sample bar is not available. Request a demo instead.' }, { status: 404 });
   }
 
   const limit = await checkRateLimit(RATE_LIMITS.demoCreate, clientIp(req.headers));
@@ -42,11 +49,7 @@ export async function POST(req: NextRequest) {
     }
     if (isUniversalDemoUser(user)) return NextResponse.json({ redirectTo: '/app/dashboard' });
 
-    const password = process.env.DEMO_USER_PASSWORD;
-    if (!password) {
-      console.error('[demo] DEMO_USER_PASSWORD is not set; run the demo seed first.');
-      return NextResponse.json({ error: 'The sample bar is unavailable right now.' }, { status: 503 });
-    }
+    const password = process.env.DEMO_USER_PASSWORD!; // demoEnabled() checked it
 
     const signIn = () => supabase.auth.signInWithPassword({ email: UNIVERSAL_EMAIL, password });
     let { error } = await signIn();

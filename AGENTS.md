@@ -363,6 +363,13 @@ BEFORE bundles are resolved, so an item that is both is never expanded —
 `saveBundle()` removes the exclusion for that reason.
 - AI parsing uses Groq (`lib/ai-parsers/`).
 
+**The sample bar is off by default.** `demoEnabled()` (`lib/demo/enabled.ts`) needs
+`DEMO_ENABLED=true` AND `DEMO_USER_PASSWORD`. Off, the cron creates nothing,
+`/api/demo` builds no database client and no page offers the button. Redeploy after
+changing either. `supabase/optional/20261127000000_demo_read_only.sql` has never run
+on any Postgres, puts a trigger on every table and is deliberately outside
+`migrations/`.
+
 **Demo orgs are swept by slug, never by membership.** Deleting a demo auth user
 cascades its `memberships` row away, so a purge that finds orgs by joining
 through memberships destroys its own only handle on them — 34 orgs were orphaned
@@ -502,6 +509,7 @@ until one has (`docs/go-to-market/claims-register.md`, A20 to A22). Owner steps:
 `CLOVER_CLIENT_ID`, `CLOVER_CLIENT_SECRET`, `CLOVER_REDIRECT_URI`, `OAUTH_STATE_SECRET`,
 `CLOVER_SANDBOX`. Plus `CRON_SECRET` on Vercel. Optional for Clover: `CLOVER_API_REGION`,
 `CLOVER_WEBHOOK_KEY`.
+Optional, sample bar only (leave both unset on live): `DEMO_ENABLED`, `DEMO_USER_PASSWORD`.
 Optional: `SUPPORT_EMAIL`, the one support address shown to users (`lib/support.ts`; falls back to the
 existing address). `next.config.ts` inlines it at build time, so redeploy after changing it. Demo request
 notifications (`app/actions/contact.ts`) are delivered separately and do not read it.

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { CheckCircle2, ArrowLeft, Clock, Mail } from 'lucide-react';
 import { DemoButton } from '@/app/_components/landing/demo-button';
 import { SITE_NAME } from '@/lib/site';
+import { demoEnabled } from '@/lib/demo/enabled';
 
 export const metadata: Metadata = {
   title: 'Request received',
@@ -67,17 +68,19 @@ export default function ThankYouPage() {
             ))}
           </ol>
 
-          <div className="mt-10 rounded-xl border border-border bg-card p-5">
-            <p className="font-heading font-semibold text-sm">
-              Don&rsquo;t want to wait?
-            </p>
-            <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">
-              Open a demo bar loaded with realistic data and click around right now.
-            </p>
-            <div className="mt-4">
-              <DemoButton />
+          {demoEnabled() && (
+            <div className="mt-10 rounded-xl border border-border bg-card p-5">
+              <p className="font-heading font-semibold text-sm">
+                Don&rsquo;t want to wait?
+              </p>
+              <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">
+                Open a demo bar loaded with realistic data and click around right now.
+              </p>
+              <div className="mt-4">
+                <DemoButton />
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="mt-8">
             <Link
