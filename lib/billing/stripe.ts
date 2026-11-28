@@ -3,7 +3,8 @@ import type { Plan, PriceMap } from './access';
 
 /** Billing is a no-op until a secret key exists. */
 export const stripeConfigured = () => !!process.env.STRIPE_SECRET_KEY;
-export const enforcementOn = () => process.env.BILLING_ENFORCE === 'true';
+/** Never on without Stripe: a blocked bar would have no way to pay. */
+export const enforcementOn = () => stripeConfigured() && process.env.BILLING_ENFORCE === 'true';
 
 export function planPrices(): Record<Plan, string | undefined> {
   return { close: process.env.STRIPE_PRICE_CLOSE, whole_bar: process.env.STRIPE_PRICE_WHOLE_BAR };
