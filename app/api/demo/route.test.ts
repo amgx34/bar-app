@@ -16,6 +16,7 @@ const post = () => new NextRequest('http://localhost/api/demo', { method: 'POST'
 
 beforeEach(() => {
   vi.resetAllMocks();
+  process.env.DEMO_ENABLED = 'true';
   process.env.DEMO_USER_PASSWORD = 'a-long-random-demo-password-0123456789';
   m.createClient.mockResolvedValue({ auth: { getUser: m.getUser, signInWithPassword: m.signIn } });
   m.getUser.mockResolvedValue({ data: { user: null } });
@@ -58,13 +59,27 @@ describe('POST /api/demo enters the shared sample bar', () => {
   it('says so plainly when the demo account is not set up', async () => {
     delete process.env.DEMO_USER_PASSWORD;
     const { POST } = await import('./route');
-    expect((await POST(post())).status).toBe(503);
+    expect((await POST(post())).status).toBe(404);
     expect(m.signIn).not.toHaveBeenCalled();
   });
 
   it('allows a whole classroom behind one address', async () => {
     const { RATE_LIMITS } = await import('@/lib/rate-limit');
     expect(RATE_LIMITS.demoCreate.limit).toBeGreaterThanOrEqual(120);
+  });
+});
+
+describe('POST /api/demo when the sample bar is off', () => {
+  it('creates nothing and never builds a database client, not even for the rate limit', async () => {
+    delete process.env.DEMO_ENABLED;
+    const { POST } = await import('./route');
+    const res = await POST(post());
+    expect(res.status).toBe(404);
+    expect(m.createAdminClient).not.toHaveBeenCalled();
+    expect(m.createClient).not.toHaveBeenCalled();
+    expect(m.checkRateLimit).not.toHaveBeenCalled();
+    expect(m.signIn).not.toHaveBeenCalled();
+    expect(m.reset).not.toHaveBeenCalled();
   });
 });
 
