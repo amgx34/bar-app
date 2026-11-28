@@ -45,3 +45,9 @@ Whether their effects are already in dev and live is **OWNER TO CONFIRM**.
 The base org and membership tables were created outside this repo, so replaying `migrations/` on an empty
 database will not work. `supabase/schema-export/baseline.sql` is the baseline export. Whether it is
 complete and current is **OWNER TO CONFIRM**.
+
+## Optional SQL
+
+`optional/` holds SQL that must never be picked up by "apply every migration". Today that is
+`20261127000000_demo_read_only.sql`: never run on any Postgres, and it refuses to run unless edited.
+Release order for November 2026: `docs/release/2026-11-release-to-master.md`.
