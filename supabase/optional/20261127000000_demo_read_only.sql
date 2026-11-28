@@ -1,3 +1,24 @@
+-- OPTIONAL. NOT PART OF THE RELEASE. DO NOT RUN ON LIVE.
+--
+-- This SQL has never run on any Postgres. It puts a trigger on EVERY public
+-- table, so a mistake in it would stop real bars saving anything, including the
+-- POS sync. It is only needed if the sample bar is turned on (DEMO_ENABLED).
+-- Test it on a throwaway or dev project first. It lives outside
+-- supabase/migrations so no "apply all migrations" step picks it up, and it
+-- stops unless you change 'no' to 'yes' below.
+--
+-- To remove it again: select format('drop trigger rail_demo_guard on %s;',
+--   tgrelid::regclass) from pg_trigger where tgname = 'rail_demo_guard';
+-- then run the statements it returns.
+
+begin;
+set local rail.apply_demo_read_only = 'no';
+do $$ begin
+  if current_setting('rail.apply_demo_read_only', true) is distinct from 'yes' then
+    raise exception 'Not applied. Read the top of this file first.';
+  end if;
+end $$;
+
 -- Read-only sample bars, enforced by the database.
 --
 -- The app already refuses writes for the shared sample visitor
@@ -160,3 +181,5 @@ begin
 exception when insufficient_privilege then
   raise warning 'Storage policies not added: add them in the dashboard (restrictive, not public.rail_demo_actor()).';
 end $$;
+
+commit;
