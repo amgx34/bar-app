@@ -1,5 +1,11 @@
 # Release to the live site, November 2026
 
+> **Preflight result on live (user-supplied CSV). Do these two before anything else:**
+> 1. Run `supabase/migrations/20261129000000_lock_open_tables.sql`. Six tables, including direct deposit, were readable and writable with the public key.
+> 2. Run `supabase/optional/remove_demo_read_only.sql`. The sample bar write block (51 triggers) is installed and should not be.
+> The other pending migrations already show as present. Neither script has run on any Postgres; each runs in one transaction.
+
+
 Merging into `master` deploys to your live site and live database. Do these in order, outside bar hours. Stop if a step does not match. Nothing here has been run on live.
 
 ## Steps (one page)
