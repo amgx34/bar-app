@@ -10,6 +10,7 @@ import { ApprovalPanel } from './_components/approval-panel';
 import { getPayrollRun, getPayrollRunDiff, getApproverName } from '../approval-actions';
 import { approvedTotal, snapshotToEntries } from '@/lib/payroll/approved-view';
 import { diffPayrollRun } from '@/lib/payroll/run-diff';
+import { sumPay, toPay } from '@/lib/payroll/payouts';
 import { canSubmitPayroll, canApprovePayroll } from '@/lib/permissions';
 import { computeRunWithholding } from '../run-withholding';
 import type { Withholding } from '@/lib/payroll/tax/types';
@@ -89,7 +90,7 @@ export default async function PayrollReviewPage({ searchParams }: { searchParams
       regularPay:        acc.regularPay        + e.regularPay,
       overtimePay:       acc.overtimePay       + e.overtimePay,
       tips:              acc.tips              + e.tipAmount,
-      totalCompensation: acc.totalCompensation + e.totalCompensation,
+      totalCompensation: sumPay([acc.totalCompensation, e.totalCompensation]),
     }),
     { totalHours: 0, regularPay: 0, overtimePay: 0, tips: 0, totalCompensation: 0 },
   );
@@ -267,7 +268,7 @@ export default async function PayrollReviewPage({ searchParams }: { searchParams
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="text-lg font-bold tabular-nums">{fmtMoney(entry.totalCompensation)}</p>
+                      <p className="text-lg font-bold tabular-nums">{fmtMoney(toPay(entry.totalCompensation))}</p>
                       <p className="text-xs text-muted-foreground">gross</p>
                     </div>
                   </div>

@@ -9,6 +9,7 @@ import {
   type RunDiff, type SnapshotEntry,
 } from '@/lib/payroll/run-diff';
 import { freezeEntries } from '@/lib/payroll/freeze-run';
+import { approvedTotal } from '@/lib/payroll/approved-view';
 import { canSeeOpenRun, type OpenRun } from '@/lib/payroll/open-run';
 import { demoDisplayEmail } from '@/lib/demo/write-guard';
 import { dispatch } from '@/lib/notifications/deliver';
@@ -170,7 +171,7 @@ export async function submitPayrollForApproval(
 
   if (error) return { ok: false, error: error.message };
 
-  const total = snapshot.reduce((s, e) => s + e.totalCompensation, 0);
+  const total = approvedTotal(snapshot);
   await dispatch(org.id, {
     eventType: 'payroll.approval_needed',
     title:     'Payroll needs approval',
@@ -253,7 +254,7 @@ export async function getOpenPayrollRun(): Promise<OpenRun | null> {
     status:      run.status as OpenRun['status'],
     reviewNote:  (run.review_note as string | null) ?? null,
     employees:   snapshot.length,
-    total:       snapshot.reduce((sum, e) => sum + (Number(e.totalCompensation) || 0), 0),
+    total:       approvedTotal(snapshot),
     alsoWaiting: Math.max(0, (count ?? 1) - 1),
   };
 }

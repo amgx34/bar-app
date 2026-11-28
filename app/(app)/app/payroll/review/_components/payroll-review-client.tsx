@@ -4,6 +4,7 @@ import { Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import type { PayrollEntry } from '../../actions';
+import { sumPay, toPay } from '@/lib/payroll/payouts';
 
 const NACHA_NEEDS_APPROVAL = 'The bank file unlocks once an owner approves this pay run.';
 
@@ -35,7 +36,7 @@ export function PayrollReviewClient({ entries, startDate, endDate, periodLabel, 
       e.regularPay.toFixed(2),
       e.overtimePay.toFixed(2),
       e.tipAmount.toFixed(2),
-      e.totalCompensation.toFixed(2),
+      toPay(e.totalCompensation).toFixed(2),
     ]);
 
     const totals = entries.reduce(
@@ -46,7 +47,7 @@ export function PayrollReviewClient({ entries, startDate, endDate, periodLabel, 
         rp:  a.rp  + e.regularPay,
         op:  a.op  + e.overtimePay,
         tp:  a.tp  + e.tipAmount,
-        tc:  a.tc  + e.totalCompensation,
+        tc:  sumPay([a.tc, e.totalCompensation]),
       }),
       { reg: 0, ot: 0, tot: 0, rp: 0, op: 0, tp: 0, tc: 0 },
     );

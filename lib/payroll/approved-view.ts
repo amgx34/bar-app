@@ -1,11 +1,12 @@
 import type { PayrollEntry } from '@/app/(app)/app/payroll/actions';
 import type { SnapshotEntry } from './run-diff';
+import { sumPay } from './payouts.ts';
 
 /** A pay-run row rebuilt from the frozen snapshot. `hasDetail` is false for runs frozen before breakdowns existed. */
 export type FrozenEntry = PayrollEntry & { hasDetail: boolean };
 
 export function approvedTotal(snapshot: readonly SnapshotEntry[]): number {
-  return snapshot.reduce((s, e) => s + (Number(e.totalCompensation) || 0), 0);
+  return sumPay(snapshot.map((e) => Number(e.totalCompensation)));
 }
 
 /**

@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { WeeklyPoint } from './weekly-trend-chart';
 import { PayoutProgress } from './payout-controls';
-import { summarizePayouts, totalPaidTo, type Payout } from '@/lib/payroll/payouts';
+import { summarizePayouts, sumPay, totalPaidTo, type Payout } from '@/lib/payroll/payouts';
 import ZReportTextUpload from './z-report-text-upload';
 import EmployeeShiftsUpload from './employee-shifts-upload';
 import { PeriodToggle } from '../../_components/period-toggle';
@@ -128,7 +128,7 @@ export default function PayrollTab({
       regularPay: acc.regularPay + entry.regularPay,
       overtimePay: acc.overtimePay + entry.overtimePay,
       tips: acc.tips + entry.tipAmount,
-      totalCompensation: acc.totalCompensation + entry.totalCompensation,
+      totalCompensation: sumPay([acc.totalCompensation, entry.totalCompensation]),
     }),
     { totalHours: 0, regularPay: 0, overtimePay: 0, tips: 0, totalCompensation: 0 }
   );

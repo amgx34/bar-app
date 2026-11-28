@@ -16,6 +16,8 @@
  * see that the two disagree.
  */
 
+import { centsToDollars, sumCents, toCents } from '../pos/money.ts';
+
 export type PayoutMethod = 'cash' | 'direct_deposit' | 'check' | 'other';
 
 export const PAYOUT_METHODS: readonly PayoutMethod[] = [
@@ -84,6 +86,20 @@ export type PayoutSummary = {
  */
 export const SETTLED_WITHIN = 0.005;
 
+/** One figure as it is paid: to the cent, rounded the one way the ledger is. */
+export function toPay(amount: number): number {
+  return centsToDollars(toCents(amount));
+}
+
+/**
+ * Every run total on every screen. Each figure is rounded FIRST, then added:
+ * people are paid per person, so rounding the sum instead can print a total a
+ * cent away from what the rows add to and what gets written.
+ */
+export function sumPay(amounts: readonly number[]): number {
+  return centsToDollars(sumCents(amounts.map(toCents)));
+}
+
 /** What somebody has been handed for a period. Zero when nothing is recorded. */
 export function totalPaidTo(payouts: readonly Payout[] | undefined): number {
   return (payouts ?? []).reduce((sum, p) => sum + p.amountPaid, 0);
@@ -110,32 +126,29 @@ export function summarizePayouts(
   payoutsByEmployee: ReadonlyMap<string, readonly Payout[]>,
 ): PayoutSummary {
   let paidCount = 0;
-  let total = 0;
-  let outstanding = 0;
-  let advancedTotal = 0;
+  const owed: number[] = [];
+  const advances: number[] = [];
 
   for (const entry of entries) {
-    total += entry.totalCompensation;
-
     const paidSoFar = totalPaidTo(payoutsByEmployee.get(entry.employeeId));
     const balance = entry.totalCompensation - paidSoFar;
 
     if (balance <= SETTLED_WITHIN) {
       paidCount += 1;
     } else {
-      outstanding += balance;
+      owed.push(balance);
       // Only counted for the not-yet-finished: this figure answers "how much
       // have I already put out against what is still open".
-      advancedTotal += paidSoFar;
+      advances.push(paidSoFar);
     }
   }
 
   return {
     paidCount,
     totalCount: entries.length,
-    total,
-    outstanding,
-    advancedTotal,
+    total: sumPay(entries.map((e) => e.totalCompensation)),
+    outstanding: sumPay(owed),
+    advancedTotal: sumPay(advances),
     allPaid: entries.length > 0 && paidCount === entries.length,
   };
 }
@@ -255,7 +268,7 @@ export function planBulkPayout(
     lines.push({
       employeeId:   entry.employeeId,
       employeeName: entry.employeeName,
-      amount:       Math.round(balance * 100) / 100,
+      amount:       toPay(balance),
       alreadyPaid,
     });
   }
@@ -263,7 +276,7 @@ export function planBulkPayout(
   return {
     lines,
     skipped,
-    total: Math.round(lines.reduce((sum, l) => sum + l.amount, 0) * 100) / 100,
+    total: sumPay(lines.map((l) => l.amount)),
   };
 }
 

@@ -12,6 +12,7 @@
  */
 
 import type { Withholding } from './tax/types';
+import { sumPay } from './payouts.ts';
 
 /** One night behind a period's hours. Frozen so a later correction cannot rewrite a stub. */
 export type ShiftNight = { date: string; hours: number; isOpener: boolean };
@@ -137,8 +138,8 @@ export function diffPayrollRun(
     });
   }
 
-  const payBefore = snapshot.reduce((s, e) => s + e.totalCompensation, 0);
-  const payAfter  = current.reduce((s, e) => s + e.totalCompensation, 0);
+  const payBefore = sumPay(snapshot.map((e) => e.totalCompensation));
+  const payAfter  = sumPay(current.map((e) => e.totalCompensation));
 
   return {
     isStale: changes.length > 0,

@@ -1,6 +1,7 @@
 'use client';
 
 import { formatMoney } from '@/lib/money';
+import { sumPay, toPay } from '@/lib/payroll/payouts';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { SlidersHorizontal, ChevronRight } from 'lucide-react';
@@ -91,7 +92,7 @@ function accumulate(into: Subtotal, e: PayrollEntry): Subtotal {
     regularPay: into.regularPay + e.regularPay,
     overtimePay: into.overtimePay + e.overtimePay,
     tips: into.tips + e.tipAmount,
-    totalCompensation: into.totalCompensation + e.totalCompensation,
+    totalCompensation: sumPay([into.totalCompensation, e.totalCompensation]),
   };
 }
 
@@ -229,7 +230,7 @@ export default function PayrollTable({
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
                     <span className="tabular-nums text-lg font-semibold text-primary">
-                      {fmt(entry.totalCompensation)}
+                      {fmt(toPay(entry.totalCompensation))}
                     </span>
                     {canAdjust && (
                       <button
@@ -471,7 +472,7 @@ export default function PayrollTable({
                     )}
                   </TableCell>
                   <TableCell className="pr-4 text-right tabular-nums font-semibold text-primary">
-                    {fmt(entry.totalCompensation)}
+                    {fmt(toPay(entry.totalCompensation))}
                   </TableCell>
                   <TableCell className="text-center">
                     <PayoutCell
