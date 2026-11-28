@@ -6,20 +6,22 @@ import { computePayroll } from '../payroll/actions';
 import type { PayrollEntry } from '../payroll/actions';
 import { tablesFor, taxYearForPeriod } from '@/lib/payroll/tax/tables';
 import { computeFica } from '@/lib/payroll/tax/fica';
-import { employerOwesPayrollTax } from '@/lib/payroll/tax/profile';
+import { splitByTaxForm } from '@/lib/payroll/tax/profile';
 import { loadEmployees } from '../payroll/_shared';
 import type { TaxTables } from '@/lib/payroll/tax/types';
 
 export type YearlyPayrollData = {
   year: number;
-  entries: PayrollEntry[];
+  w2: PayrollEntry[];
+  contractors: PayrollEntry[];
 };
 
 export async function getYearlyPayrollData(year: number): Promise<YearlyPayrollData> {
-  return {
-    year,
-    entries: await computePayroll(`${year}-01-01`, `${year}-12-31`),
-  };
+  const [entries, employees] = await Promise.all([
+    computePayroll(`${year}-01-01`, `${year}-12-31`),
+    loadEmployees(),
+  ]);
+  return { year, ...splitByTaxForm(entries, employees) };
 }
 
 export type TaxReportData = {
@@ -122,8 +124,8 @@ export async function getTaxReportData(startDate: string, endDate: string): Prom
   // A 1099 contractor's pay carries no employer FICA or FUTA. The withholding
   // engine already skips them; without this the report charged the bar for
   // them, so the two screens disagreed about the same person.
-  const rowsById = new Map(employeeRows.map((r) => [r.id, r as Record<string, unknown>]));
-  const taxable = (employeeId: string) => employerOwesPayrollTax(rowsById.get(employeeId) ?? {});
+  const { w2 } = splitByTaxForm(payrollEntries, employeeRows);
+  const w2Ids = new Set(w2.map((e) => e.employeeId));
 
   const days = zDays ?? [];
   const totalSales = days.reduce((s, d) => s + (d.total_sales ?? 0), 0);
@@ -150,7 +152,7 @@ export async function getTaxReportData(startDate: string, endDate: string): Prom
     if (!tables) {
       return { ...base, ssWages: null, ssTaxEmployee: null, medicareTaxEmployee: null, employerFICA: null };
     }
-    if (!taxable(e.employeeId)) {
+    if (!w2Ids.has(e.employeeId)) {
       return { ...base, ssWages: 0, ssTaxEmployee: 0, medicareTaxEmployee: 0, employerFICA: 0 };
     }
     // `wages` is already the whole range, so it is the "period" and ytd is 0:
@@ -172,8 +174,7 @@ export async function getTaxReportData(startDate: string, endDate: string): Prom
   const employerFICA   = tables
     ? employeeSummaries.reduce((s, e) => s + (e.employerFICA ?? 0), 0)
     : null;
-  const futatEstimate  =
-    payrollEntries.filter((e) => taxable(e.employeeId)).length * FUTA_WAGE_BASE * FUTA_EFFECTIVE_RATE;
+  const futatEstimate  = w2.length * FUTA_WAGE_BASE * FUTA_EFFECTIVE_RATE;
 
   // Quarterly breakdown
   const quarterMap = new Map<string, { sales: number; tips: number; wages: number }>();
@@ -208,7 +209,7 @@ export async function getTaxReportData(startDate: string, endDate: string): Prom
     totalOvertimePay,
     totalTipsPaid,
     // Feeds "W-2 Forms Required" too, and a contractor gets a 1099, not a W-2.
-    employeeCount: payrollEntries.filter((e) => taxable(e.employeeId)).length,
+    employeeCount: w2.length,
     employerFICA,
     futatEstimate,
     ficaYear,

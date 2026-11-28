@@ -29,6 +29,24 @@ export function employerOwesPayrollTax(row: Record<string, unknown>): boolean {
   return taxProfileFromEmployee(row).classification !== 'contractor_1099';
 }
 
+/**
+ * Which year-end form each paid worker gets. Same decision as above, so the
+ * forms and the tax report cannot disagree. A worker with no classification, or
+ * no employee row at all, stays on the W-2 side: nobody drops off the forms.
+ */
+export function splitByTaxForm<T extends { employeeId: string }>(
+  entries: readonly T[],
+  employees: readonly (Record<string, unknown> & { id: string })[],
+): { w2: T[]; contractors: T[] } {
+  const rows = new Map(employees.map((r) => [r.id, r]));
+  const w2: T[] = [];
+  const contractors: T[] = [];
+  for (const e of entries) {
+    (employerOwesPayrollTax(rows.get(e.employeeId) ?? {}) ? w2 : contractors).push(e);
+  }
+  return { w2, contractors };
+}
+
 export function taxProfileFromEmployee(row: Record<string, unknown>): EmployeeTaxProfile {
   const cls = row.tax_classification as TaxClassification;
   const status = row.w4_filing_status as FilingStatus;

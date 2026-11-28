@@ -7,6 +7,7 @@ import W2Generator from './_components/w2-generator';
 import Form1099 from './_components/form-1099';
 import TaxReport from './_components/tax-report';
 import type { Employee } from '../payroll/actions';
+import { employerOwesPayrollTax } from '@/lib/payroll/tax/profile';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,7 +27,7 @@ export default async function TaxPage({
   const [{ data: employees }, availableYears] = await Promise.all([
     supabase
       .from('employees')
-      .select('id, name, role, hourly_rate, tip_mode')
+      .select('id, name, role, hourly_rate, tip_mode, tax_classification')
       .eq('organization_id', org.id)
       .order('name'),
     getAvailableYears(),
@@ -87,14 +88,13 @@ export default async function TaxPage({
       {tab === 'w2' && (
         <W2Generator
           availableYears={availableYears}
-          employees={empList}
+          employees={empList.filter((e) => employerOwesPayrollTax({ ...e }))}
           orgName={org.name}
         />
       )}
       {tab === '1099' && (
         <Form1099
           availableYears={availableYears}
-          employees={empList}
           orgName={org.name}
         />
       )}

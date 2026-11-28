@@ -33,7 +33,7 @@ export default function W2Generator({ availableYears, employees, orgName }: Prop
   async function generate() {
     setLoading(true);
     try {
-      const { entries: data } = await getYearlyPayrollData(year);
+      const { w2: data } = await getYearlyPayrollData(year);
       setEntries(data);
       if (data.length === 0) toast.error('No payroll data found for this year');
     } catch (err) {
@@ -248,6 +248,10 @@ export default function W2Generator({ availableYears, employees, orgName }: Prop
           </div>
         </div>
       </div>
+
+      <p className="text-xs text-muted-foreground">
+        Workers marked 1099 under Payroll, Employees are on the 1099-NEC tab. Anyone not yet classified is listed here as W-2.
+      </p>
 
       {/* Results */}
       {entries && displayEntries.length === 0 && (

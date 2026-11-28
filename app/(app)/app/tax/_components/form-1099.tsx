@@ -15,11 +15,10 @@ import type { PayrollEntry } from '../../payroll/actions';
 
 interface Props {
   availableYears: number[];
-  employees: { id: string; name: string; role: string | null }[];
   orgName: string;
 }
 
-export default function Form1099({ availableYears, employees, orgName }: Props) {
+export default function Form1099({ availableYears, orgName }: Props) {
   const [year, setYear] = useState(availableYears[0] ?? new Date().getFullYear());
   const [state, setState] = useState('');
   const [city, setCity] = useState('');
@@ -33,10 +32,12 @@ export default function Form1099({ availableYears, employees, orgName }: Props) 
   async function generate() {
     setLoading(true);
     try {
-      const { entries: data } = await getYearlyPayrollData(year);
-      setEntries(data.filter(e => e.totalCompensation >= 600));
-      if (data.filter(e => e.totalCompensation >= 600).length === 0) {
-        toast.error('No workers paid $600+ found for this year');
+      const { contractors } = await getYearlyPayrollData(year);
+      const due = contractors.filter(e => e.totalCompensation >= 600);
+      setEntries(due);
+      setSelected(new Set(due.map(e => e.employeeId)));
+      if (due.length === 0) {
+        toast.error('No 1099 contractors paid $600+ found for this year');
       }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to load data');
@@ -136,6 +137,7 @@ export default function Form1099({ availableYears, employees, orgName }: Props) 
           1099-NEC forms are for <strong>independent contractors</strong> (non-employees) paid $600 or more.
           Regular bar staff on the payroll receive W-2s, not 1099s. Misclassifying employees as contractors carries serious IRS penalties.
           Have a tax professional confirm worker classification before filing.
+          Only workers marked 1099 under Payroll, Employees are listed. Anyone not yet classified is on the W-2 tab.
         </p>
       </div>
 
@@ -186,7 +188,7 @@ export default function Form1099({ availableYears, employees, orgName }: Props) 
 
       {/* Results */}
       {entries && entries.length === 0 && (
-        <p className="text-center text-muted-foreground py-8 text-sm">No workers paid $600+ in {year}.</p>
+        <p className="text-center text-muted-foreground py-8 text-sm">No workers marked 1099 were paid $600+ in {year}.</p>
       )}
 
       {entries && entries.length > 0 && (
