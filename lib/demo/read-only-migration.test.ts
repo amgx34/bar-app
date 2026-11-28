@@ -7,7 +7,10 @@ const DIR = join(process.cwd(), 'supabase/migrations');
 const FILE = '20261127000000_demo_read_only.sql';
 const files = readdirSync(DIR).filter((f) => f.endsWith('.sql'));
 const read = (f: string) => readFileSync(join(DIR, f), 'utf8').replace(/--.*$/gm, '');
-const sql = () => read(FILE);
+// Deliberately NOT in supabase/migrations: it has never run on any Postgres, so no
+// "apply every migration" step may pick it up.
+const OPTIONAL = join(process.cwd(), 'supabase/optional', FILE);
+const sql = () => readFileSync(OPTIONAL, 'utf8').replace(/--.*$/gm, '');
 
 /** name -> { org: has organization_id, parents: referenced tables } for every table any migration creates or alters. */
 function tables() {
@@ -25,6 +28,13 @@ function tables() {
 }
 
 describe('demo read-only migration', () => {
+  it('cannot be applied by accident: outside migrations, one transaction, refuses unless edited to yes', () => {
+    expect(files).not.toContain(FILE);
+    const s = sql().trim();
+    expect(s).toMatch(/^begin;\s*set local rail\.apply_demo_read_only = 'no';\s*do \$\$[\s\S]*?is distinct from 'yes'[\s\S]*?raise exception/i);
+    expect(s).toMatch(/commit;$/i);
+  });
+
   it('maps every table that inherits tenancy through a parent', () => {
     const all = tables();
     const scoped = new Set([...all].filter(([, t]) => t.org).map(([n]) => n));
